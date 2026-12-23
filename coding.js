@@ -2218,7 +2218,7 @@
     canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish);
   }
   function applyCameraRotation(){if(!cameraEl?.object3D)return;const r=cameraEl.object3D.rotation;r.order="YXZ";r.set(cameraPitch*Math.PI/180,cameraYaw*Math.PI/180,0,"YXZ");cameraEl.object3D.updateMatrix();}
-  function focusView(yaw=0,pitch=0){cameraYaw=clamp(yaw,-58,58);cameraPitch=clamp(pitch,-22,53);parallaxTargetYaw=cameraYaw;parallaxTargetPitch=cameraPitch;cameraYawVelocity=0;cameraPitchVelocity=0;applyCameraRotation();updateViewState();}
+  function focusView(yaw=0,pitch=0){cameraYaw=clamp(yaw,-80,80);cameraPitch=clamp(pitch,-30,65);parallaxTargetYaw=cameraYaw;parallaxTargetPitch=cameraPitch;cameraYawVelocity=0;cameraPitchVelocity=0;applyCameraRotation();updateViewState();}
   function isLookingAtVent(){
     // The vent is above and slightly in front of the desk: require a real upward aim, not just a rear/side glance.
     return !cameraOpen&&Math.abs(cameraYaw)<=28&&cameraPitch>=36&&cameraPitch<=68;
