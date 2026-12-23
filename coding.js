@@ -459,7 +459,66 @@
     startAssetLoop("generator_loop",{bus:"sfx",gain:.12});
     function pulse(){if(state!=="playing")return;if(!assetStarted)tone(pick([82,98,110,146]),rand(1.1,2),"sine",.014,rand(-.25,.25),null,"ambience");queueGameEvent(pulse,rand(6500,10500));}queueGameEvent(pulse,3200);
   }
-  function stopAmbience(){ambientNodes.forEach(n=>{try{n.stop()}catch(_){}});ambientNodes=[];if(fanOsc){try{fanOsc.stop()}catch(_){}fanOsc=null;}stopAssetLoop("office_ambience",.28);stopAssetLoop("generator_loop",.22);stopAssetLoop("fan_loop",.18);stopAssetLoop("menu_theme",.3);}
+  function stopAdaptiveScore(){
+    adaptiveScoreActive=false;
+    adaptiveScoreNodes.forEach(node=>{try{node.gain.gain.cancelScheduledValues(audio.currentTime);node.gain.gain.setTargetAtTime(.0001,audio.currentTime,.16);node.osc.stop(audio.currentTime+.8);}catch(_){}});
+    adaptiveScoreNodes=[];
+  }
+  function playAdaptiveNote(frequency,duration,level,wave="sine",pan=0){
+    if(!audio||!musicBus||document.body.classList.contains("muted"))return;
+    try{
+      const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+      osc.type=wave;osc.frequency.setValueAtTime(frequency,now);
+      filter.type="lowpass";filter.frequency.setValueAtTime(wave==="triangle"?820:520,now);filter.Q.value=.55;
+      gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(Math.max(.0001,level),now+Math.min(.9,duration*.3));
+      gain.gain.setTargetAtTime(.0001,now+duration*.55,Math.max(.18,duration*.18));
+      let output=gain;
+      if(audio.createStereoPanner){const panner=audio.createStereoPanner();panner.pan.value=clamp(pan,-.8,.8);gain.connect(panner);output=panner;}
+      osc.connect(filter);filter.connect(gain);output.connect(musicBus);
+      const node={osc,gain};adaptiveScoreNodes.push(node);
+      osc.onended=()=>{adaptiveScoreNodes=adaptiveScoreNodes.filter(item=>item!==node);try{osc.disconnect();filter.disconnect();gain.disconnect();}catch(_){}};
+      osc.start(now);osc.stop(now+duration+1.1);
+    }catch(_){}
+  }
+  function adaptiveDanger(){
+    let danger=0;
+    if(hushAtDoor)danger+=.48;else if(hushApproach>.25)danger+=.18;
+    if(mothActive)danger+=.34;
+    if(usherActive)danger+=.42;
+    if(wickerActive)danger+=.38;
+    if(eyesState==="open")danger+=.52;
+    if(tallowProgress>.2)danger+=.25;
+    if(deskThreatStage>0)danger+=.24;
+    if(power<28)danger+=.16;
+    if(generatorWarning||generatorLoadPenalty)danger+=.12;
+    return clamp(danger,0,1);
+  }
+  function adaptiveScoreTick(){
+    if(!adaptiveScoreActive||state!=="playing")return;
+    const danger=adaptiveDanger(),rootNotes=[55,58.27,51.91,49],root=rootNotes[adaptiveScoreStep%rootNotes.length];
+    const fifth=root*1.498,minorThird=root*1.189,upper=danger>.48?root*1.414:root*2;
+    const base=.012+danger*.012;
+    playAdaptiveNote(root,5.2,base,"sine",-.12);
+    playAdaptiveNote(fifth,4.4,base*.52,"triangle",.14);
+    if(danger>.18)playAdaptiveNote(minorThird*(danger>.62?1.059:1),3.1,base*(.48+danger*.18),"sine",.32);
+    if(adaptiveScoreStep%2===0)playAdaptiveNote(upper,2.8,base*.32,"triangle",-.36);
+    if(danger>.55){
+      const pulse=audio.currentTime;
+      [0,.38].forEach((offset,index)=>{
+        const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+        osc.type="sine";osc.frequency.setValueAtTime(index?42:48,pulse+offset);filter.type="lowpass";filter.frequency.value=115;
+        gain.gain.setValueAtTime(.0001,pulse+offset);gain.gain.linearRampToValueAtTime(.012+danger*.012,pulse+offset+.035);gain.gain.exponentialRampToValueAtTime(.0001,pulse+offset+.28);
+        osc.connect(filter);filter.connect(gain);gain.connect(musicBus);osc.start(pulse+offset);osc.stop(pulse+offset+.31);
+      });
+    }
+    adaptiveScoreStep++;
+    queueGameEvent(adaptiveScoreTick,danger>.55?2900:danger>.2?3800:5200);
+  }
+  function startAdaptiveScore(){
+    if(!audio||adaptiveScoreActive||document.body.classList.contains("muted"))return;
+    adaptiveScoreActive=true;adaptiveScoreStep=0;adaptiveScoreTick();
+  }
+  function stopAmbience(){stopAdaptiveScore();ambientNodes.forEach(n=>{try{n.stop()}catch(_){}});ambientNodes=[];if(fanOsc){try{fanOsc.stop()}catch(_){}fanOsc=null;}stopAssetLoop("office_ambience",.28);stopAssetLoop("generator_loop",.22);stopAssetLoop("fan_loop",.18);stopAssetLoop("menu_theme",.3);}
   function setMuted(){document.body.classList.toggle("muted");const off=document.body.classList.contains("muted");if(sfxBus)sfxBus.gain.value=off?0:settings.volume/100;if(musicBus)musicBus.gain.value=off?0:settings.ambient/100;if(ambienceBus)ambienceBus.gain.value=off?0:settings.environment/100;toast(off?"SOUND OFF":"SOUND ON",1000);if(!off){tone(440,.06,"sine",.04);if(state==="menu")startMenuMusic();}}
   function playStaticWarning(duration=2){
     const d=clamp(duration,1.15,2);
@@ -3302,7 +3361,7 @@
   function stopSystems(){if(loop)clearInterval(loop);loop=null;timers.forEach(clearTimeout);timers=[];clearGameEvents();stopAmbience();stopEyesScanAudio();clearInterval(pupilTimer);phoneRinging=false;}
 
   function beginNight(){
-    if(state!=="intro")return;setHidden("intro",true);state="playing";startSystems();schedulePhoneCall();
+    if(state!=="intro")return;setHidden("intro",true);state="playing";startSystems();startAdaptiveScore();schedulePhoneCall();
     if(customNightActive){
       if(customEntityLevel("eyes")>0)scheduleEyes(true);
       if(customEntityLevel("hush")>0)scheduleHush();
