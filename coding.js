@@ -77,7 +77,7 @@
     power: { title:"The building went dark.", name:"POWER FAILURE", text:"The monitor faded, then the desk fan slowed. Something moved in the silence that followed.", tip:"The base load never drops below one unit. Active systems compound on top of it; an illuminated auxiliary-load bar means the generator has stopped." }
   };
 
-  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, environment:38, hints:false, reduceMotion:true, accessibility:false, clock:"digital" };
+  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, environment:38, hints:false, reduceMotion:true, accessibility:false, clock:"digital", performanceMode:"balanced" };
   let settings = { ...defaultSettings };
   let state = "menu";
   let night = 1, isTutorial = false, hour = 0, power = 100, elapsed = 0, lastTick = 0;
@@ -220,6 +220,7 @@
     settings.ambient = clamp(Number(settings.ambient ?? 24), 0, 100);
     settings.environment = clamp(Number(settings.environment ?? 38), 0, 100);
     settings.clock = settings.clock === "analog" ? "analog" : "digital";
+    settings.performanceMode = ["quality","balanced","performance"].includes(settings.performanceMode) ? settings.performanceMode : "balanced";
   }
   const translations = {
     en:{clockIn:"CLOCK IN",practice:"TUTORIAL",continue:"CONTINUE SHIFT",manual:"FIELD MANUAL",settings:"SETTINGS",archive:"ENTITY ARCHIVE",clockMeta:"NIGHT 1 · BEGIN YOUR SHIFT",tutorialMeta:"NIGHT 0 · LEARN THE SYSTEMS",manualDesc:"Controls & procedures",settingsDesc:"Audio & display",archiveDesc:"Models & recovered files",subtitle:"The building closes at midnight. Your shift does not."},
@@ -238,7 +239,7 @@
   }
   function saveSettings() {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
-    $("languageSetting").value = settings.language; $("clockSetting").value = settings.clock;
+    $("languageSetting").value = settings.language; $("clockSetting").value = settings.clock; $("performanceSetting").value = settings.performanceMode;
     $("sensitivitySetting").value = settings.sensitivity; $("sensitivityOutput").textContent = `${settings.sensitivity}%`;
     $("volumeSetting").value = settings.volume; $("volumeOutput").textContent = `${settings.volume}%`;
     $("ambientSetting").value = settings.ambient; $("ambientOutput").textContent = `${settings.ambient}%`;
@@ -249,6 +250,8 @@
     if (ambienceBus) ambienceBus.gain.value = settings.environment / 100;
     document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
     document.body.classList.toggle("accessibility-on", !!settings.accessibility);
+    document.body.dataset.performance=settings.performanceMode;
+    applyPerformanceMode();
     applyLanguage();
   }
 
@@ -323,7 +326,8 @@
     const bounds=host.getBoundingClientRect?.();
     const width=Math.max(1,Math.round(bounds?.width||window.innerWidth||document.documentElement.clientWidth||1));
     const height=Math.max(1,Math.round(bounds?.height||window.innerHeight||document.documentElement.clientHeight||1));
-    sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));
+    const pixelCap=settings.performanceMode==="performance"?.78:settings.performanceMode==="quality"?1.5:1.15;
+    sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap));
     sceneEl.renderer.setSize(width,height,false);
     const canvas=sceneEl.canvas;if(canvas){canvas.style.width="100%";canvas.style.height="100%";}
     if(sceneEl.camera){sceneEl.camera.aspect=width/height;sceneEl.camera.updateProjectionMatrix();}
@@ -347,6 +351,7 @@
     setTimeout(()=>{panel.hidden=true;panel.classList.remove("loading-out");},320);
   }
   function showBootError(message){
+    hideLoading();
     const panel=$("bootError");if(!panel)return;
     panel.hidden=false;panel.textContent=`NIGHT SHIFT COULD NOT START THE 3D SCENE.\n\n${message}\n\nCheck that the A-Frame library loaded, then reload the CodeHS run page.`;
     console.error("Night Shift startup:",message);
@@ -921,9 +926,21 @@
     officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes";officeDust.visible=true;officeDust.frustumCulled=false;root.object3D.add(officeDust);
   }
 
+  function applyPerformanceMode(){
+    const renderer=sceneEl?.renderer,THREE=window.AFRAME?.THREE;
+    if(renderer){
+      const quality=settings.performanceMode==="quality";
+      renderer.shadowMap.enabled=settings.performanceMode!=="performance";
+      if(THREE)renderer.shadowMap.type=quality?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.performanceMode==="performance"?.78:quality?1.5:1.15));
+    }
+    if(officeDust)officeDust.visible=settings.performanceMode!=="performance";
+    document.body.dataset.performance=settings.performanceMode;
+  }
   function configureSceneRendering(){
     const renderer=sceneEl?.renderer,THREE=window.AFRAME?.THREE;if(!renderer||!THREE)return;
-    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+    renderer.shadowMap.enabled=settings.performanceMode!=="performance";renderer.shadowMap.type=settings.performanceMode==="quality"?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
     if(THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.04;
@@ -934,7 +951,8 @@
       practical.shadow.bias=-.00022;practical.shadow.normalBias=.018;practical.shadow.radius=3;
       if(practical.shadow.camera){practical.shadow.camera.near=.25;practical.shadow.camera.far=7.5;practical.shadow.camera.updateProjectionMatrix();}
     }
-    root?.object3D?.traverse(node=>{if(node.isMesh)node.receiveShadow=true;});
+    root?.object3D?.traverse(node=>{if(node.isMesh)node.receiveShadow=settings.performanceMode!=="performance";});
+    applyPerformanceMode();
   }
 
   function buildWorld() {
@@ -2272,7 +2290,7 @@
         resizeScene();
         // Keep the configured soft-shadow pipeline enabled for the office practicals and animatronic models.
         if(sceneEl.renderer.shadowMap.type!==undefined)sceneEl.renderer.shadowMap.type=window.AFRAME.THREE.PCFSoftShadowMap;
-        sceneInitialized=true;initialized=true;
+        sceneInitialized=true;initialized=true;hideLoading();
         $("bootError").hidden=true;
         startAnimationLoop();
       }catch(error){showBootError(error?.stack||error?.message||String(error));}
@@ -3783,6 +3801,7 @@
     $("cameraFlash").addEventListener("click",cameraFlash);
     $("languageSetting").addEventListener("change",e=>{settings.language=e.target.value;saveSettings();});
     $("clockSetting").addEventListener("change",e=>{settings.clock=e.target.value;saveSettings();});
+    $("performanceSetting").addEventListener("change",e=>{settings.performanceMode=e.target.value;saveSettings();resizeScene();});
     for(const [id,key,out] of [["sensitivitySetting","sensitivity","sensitivityOutput"],["volumeSetting","volume","volumeOutput"],["ambientSetting","ambient","ambientOutput"],["environmentSetting","environment","environmentOutput"]])$(id).addEventListener("input",e=>{settings[key]=Number(e.target.value);$(out).textContent=`${settings[key]}%`;if(key==="volume"&&sfxBus)sfxBus.gain.value=settings.volume/100;if(key==="ambient"&&musicBus)musicBus.gain.value=settings.ambient/100;if(key==="environment"&&ambienceBus)ambienceBus.gain.value=settings.environment/100;saveSettings();});
     $("hintSetting").addEventListener("change",e=>{settings.hints=e.target.checked;saveSettings();});$("motionSetting").addEventListener("change",e=>{settings.reduceMotion=e.target.checked;saveSettings();});$("accessibilitySetting").addEventListener("change",e=>{settings.accessibility=e.target.checked;saveSettings();});
     window.addEventListener("keydown",onKeyDown,true);
@@ -3795,6 +3814,7 @@
     window.addEventListener("error",event=>{
       if(!sceneInitialized&&event?.message)showBootError(event.message);
     });
+    showLoading("LOADING MERIDIAN SECURITY SYSTEMS");
     readSettings();loadProgress();saveSettings();initUI();init3D();renderMenu();loadMenuArtwork();
     document.addEventListener("pointerdown",()=>{if(state==="menu"){ensureAudio();startMenuMusic();}},{passive:true});
     setTimeout(()=>{
