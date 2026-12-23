@@ -494,14 +494,18 @@
     return clamp(danger,0,1);
   }
   function adaptiveScoreTick(){
-    if(!adaptiveScoreActive||state!=="playing")return;
+    if(!adaptiveScoreActive)return;
+    if(state!=="playing"){if(state==="paused")queueGameEvent(adaptiveScoreTick,1000);return;}
     const danger=adaptiveDanger(),rootNotes=[55,58.27,51.91,49],root=rootNotes[adaptiveScoreStep%rootNotes.length];
     const fifth=root*1.498,minorThird=root*1.189,upper=danger>.48?root*1.414:root*2;
-    const base=.012+danger*.012;
+    const melody=[220,261.63,233.08,196,174.61,207.65,185,164.81][adaptiveScoreStep%8];
+    const base=.018+danger*.016;
     playAdaptiveNote(root,5.2,base,"sine",-.12);
     playAdaptiveNote(fifth,4.4,base*.52,"triangle",.14);
     if(danger>.18)playAdaptiveNote(minorThird*(danger>.62?1.059:1),3.1,base*(.48+danger*.18),"sine",.32);
     if(adaptiveScoreStep%2===0)playAdaptiveNote(upper,2.8,base*.32,"triangle",-.36);
+    playAdaptiveNote(melody,2.6,.012+danger*.009,"triangle",.18);
+    if(adaptiveScoreStep%3===1)playAdaptiveNote(melody*1.5,1.7,.0045+danger*.004,"sine",-.24);
     if(danger>.55){
       const pulse=audio.currentTime;
       [0,.38].forEach((offset,index)=>{
