@@ -21,8 +21,11 @@ try {
   await page.waitForSelector("#tutorialCard:not([hidden])", { timeout: 15000 });
   for (let step = 0; step < 7; step++) {
     await page.locator("#skipTutorialStep").click();
-    if (step < 6) await page.waitForTimeout(150);
+    await page.waitForTimeout(300);
+    console.log("tutorial step after skip", step + 1, await page.locator("#tutorialStep").textContent().catch(() => "hidden"), "card hidden:", await page.locator("#tutorialCard").evaluate(el => el.hidden));
   }
+  await page.screenshot({ path: "night-shift-tutorial-state.png", fullPage: true }).catch(error => console.log("tutorial screenshot failed", error.message));
+  console.log("tutorial completion state", await page.evaluate(() => ({ tutorial: document.querySelector("#tutorialCard")?.hidden, end: document.querySelector("#endScreen")?.hidden, endTitle: document.querySelector("#endTitle")?.textContent, bodyText: document.body.innerText.slice(-1200) })));
   await page.waitForSelector("#endScreen:not([hidden])", { timeout: 10000 });
   await page.locator("#endContinue").click();
   await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
@@ -68,7 +71,7 @@ try {
   if (failures.length) throw new Error(failures.slice(0, 12).join("\n"));
   console.log(JSON.stringify({ status: "passed", url, result, browserErrors: failures }, null, 2));
 } catch (error) {
-  await page.screenshot({ path: "night-shift-browser-test-failure.png", fullPage: true }).catch(() => {});
+  await page.screenshot({ path: "night-shift-browser-test-failure.png", fullPage: true }).catch(error => console.log("failure screenshot failed", error.message));
   console.error("NIGHT SHIFT BROWSER TEST FAILED");
   console.error(error);
   console.error(failures.join("\n"));
