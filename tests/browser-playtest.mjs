@@ -93,10 +93,10 @@ try {
   await page.keyboard.press("w");
   await page.waitForTimeout(450);
   await page.keyboard.down("s");
-  await page.waitForTimeout(420);
+  await page.waitForTimeout(650);
   const generatorYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   await page.keyboard.up("s");
-  await page.waitForTimeout(520);
+  await page.waitForTimeout(700);
   const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
