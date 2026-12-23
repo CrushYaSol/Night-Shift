@@ -446,7 +446,7 @@
   }
   function noise(duration=.25,volume=.05,pan=0,cutoff=3400,bus="sfx") {
     if(!audio||document.body.classList.contains("muted"))return;
-    try{const len=Math.max(1,Math.floor(audio.sampleRate*duration)),buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buf;filter.type="bandpass";filter.frequency.value=cutoff;filter.Q.value=.7;gain.gain.value=volume;src.connect(filter);filter.connect(gain);const dest=bus==="music"?musicBus:sfxBus;if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);gain.connect(p);p.connect(dest);}else gain.connect(dest);src.start();}catch(_){}
+    try{const len=Math.max(1,Math.floor(audio.sampleRate*duration)),buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buf;filter.type="bandpass";filter.frequency.value=cutoff;filter.Q.value=.7;gain.gain.value=volume;src.connect(filter);filter.connect(gain);const dest=bus==="music"?musicBus:bus==="ambience"?ambienceBus:sfxBus;if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);gain.connect(p);p.connect(dest);}else gain.connect(dest);src.start();}catch(_){}
   }
   function startAmbience() {
     if(!audio)return;
@@ -519,7 +519,7 @@
     adaptiveScoreActive=true;adaptiveScoreStep=0;adaptiveScoreTick();
   }
   function stopAmbience(){stopAdaptiveScore();ambientNodes.forEach(n=>{try{n.stop()}catch(_){}});ambientNodes=[];if(fanOsc){try{fanOsc.stop()}catch(_){}fanOsc=null;}stopAssetLoop("office_ambience",.28);stopAssetLoop("generator_loop",.22);stopAssetLoop("fan_loop",.18);stopAssetLoop("menu_theme",.3);}
-  function setMuted(){document.body.classList.toggle("muted");const off=document.body.classList.contains("muted");if(sfxBus)sfxBus.gain.value=off?0:settings.volume/100;if(musicBus)musicBus.gain.value=off?0:settings.ambient/100;if(ambienceBus)ambienceBus.gain.value=off?0:settings.environment/100;toast(off?"SOUND OFF":"SOUND ON",1000);if(!off){tone(440,.06,"sine",.04);if(state==="menu")startMenuMusic();}}
+  function setMuted(){document.body.classList.toggle("muted");const off=document.body.classList.contains("muted");if(sfxBus)sfxBus.gain.value=off?0:settings.volume/100;if(musicBus)musicBus.gain.value=off?0:settings.ambient/100;if(ambienceBus)ambienceBus.gain.value=off?0:settings.environment/100;toast(off?"SOUND OFF":"SOUND ON",1000);if(!off){tone(440,.06,"sine",.04);if(state==="menu")startMenuMusic();if(state==="playing")startAdaptiveScore();}}
   function playStaticWarning(duration=2){
     const d=clamp(duration,1.15,2);
     noise(d*.90,.095,0,3400);
