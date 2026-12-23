@@ -3555,7 +3555,7 @@
   function beginTutorial(){state="playing";startSystems();tutorialStep=0;tutorialChannels=new Set();tutorialFlags={left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};$("tutorialCard").hidden=false;$("skipTutorialStep").hidden=false;updateTutorial();toast("TUTORIAL ONLINE · NO THREATS ACTIVE",2200);}
   function updateTutorial(){$("tutorialText").textContent=tutorialSteps[tutorialStep]||"TUTORIAL COMPLETE";$("tutorialStep").textContent=`${tutorialStep+1} / ${tutorialSteps.length}`;}
   function advanceTutorial(){tutorialStep++;if(tutorialStep>=tutorialSteps.length){finishTutorial();return;}updateTutorial();}
-  function skipTutorialStep(){if(!isTutorial||state!=="playing")return;toast("TUTORIAL PART SKIPPED",900);advanceTutorial();}
+  function skipTutorialStep(){const card=$("tutorialCard");if(!card||card.hidden)return;toast("TUTORIAL PART SKIPPED",900);advanceTutorial();}
   function finishTutorial(){state="over";stopSystems();isTutorial=false;$("tutorialCard").hidden=true;$("skipTutorialStep").hidden=true;unlockRecord(0,false);night=1;saveProgress();showEnd("Tutorial complete.","You know the office, shutters, flashlight, monitor, vent and generator. Your first real shift is ready.","TUTORIAL / COMPLETE","CLOCK IN · NIGHT 1","TRAINING LOG — The simulation was last completed by an employee whose file has since been removed.");afterAction="night1";}
 
   function begin3DJumpscare(who){
