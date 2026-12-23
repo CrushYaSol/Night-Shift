@@ -16,10 +16,10 @@
   const LEGACY_SETTINGS_KEYS = ["nightShiftSettings_v5", "nightShiftSettings_v4"];
   const HOTKEY_CAMERAS = ["stage", "dining", "west", "east", "storage", "kitchen", "arcade", "backstage", "loading"];
   const cameraMapPoints = {
-    stage:[256,132], backstage:[106,276], west:[62,466], storage:[132,650], loading:[76,850],
-    dining:[408,282], kitchen:[462,474], east:[386,666], arcade:[438,858]
+    stage:[256,112],backstage:[256,258],arcade:[414,278],west:[104,430],east:[408,430],
+    storage:[104,638],dining:[408,638],loading:[104,842],kitchen:[408,842]
   };
-  const cameraMapLinks = [["stage","backstage"],["backstage","west"],["west","storage"],["storage","loading"],["stage","dining"],["dining","kitchen"],["kitchen","east"],["east","arcade"],["west","east"],["storage","kitchen"]];
+  const cameraMapLinks = [["stage","backstage"],["backstage","arcade"],["stage","west"],["stage","east"],["west","storage"],["east","dining"],["storage","loading"],["dining","kitchen"],["arcade","east"]];
   const cameraLabels = {stage:"MAIN STAGE",dining:"DINING ROOM",west:"WEST HALL",east:"EAST HALL",storage:"PARTS STORAGE",kitchen:"KITCHEN",arcade:"ARCADE",backstage:"BACKSTAGE",loading:"LOADING DOCK"};
   const cameraNumbers = {stage:"01",dining:"02",west:"03",east:"04",storage:"05",kitchen:"06",arcade:"07",backstage:"08",loading:"09"};
 
@@ -113,6 +113,8 @@
   let galleryReelPlaying=false, galleryReelStart=0, galleryReelDuration=3000, galleryReelModel=null, galleryReelBase=null;
   let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventSealStartedAt=0, lastVentPulseAt=0;
   const hallwayLights = [];
+  const cameraRoomMotion={stageCurtains:[],backstageCostumes:[],diningBalloons:[],kitchenPans:[],arcadeScreens:[],loadingBeacons:[]};
+  let nextCctvGlitchAt=0,cctvGlitchUntil=0;
   let entityEls = {}, interactiveEls = {}, lastToastTimer = null, animationFrame = 0, rareFrame = false;
   const animatronicRigs = {};
   let mothWingPivots = [], mothLegPivots = [];
@@ -714,7 +716,8 @@
     box(root,"stageCenterBackdrop","0 2.02 -6.85",[4.8,3.35,.035],"#34352d");
     for(const side of [-1,1]){
       const x=side*3.88;
-      box(root,`stageCurtain${side}`,`${x} 1.88 -6.72`,[.95,3.45,.20],side===-1?"#462a2a":"#332a29",{roughness:.98});
+      const curtain=box(root,`stageCurtain${side}`,`${x} 1.88 -6.72`,[.95,3.45,.20],side===-1?"#462a2a":"#332a29",{roughness:.98});
+      cameraRoomMotion.stageCurtains.push({el:curtain,x,phase:side*.8});
       for(let i=0;i<5;i++)box(root,`stageCurtainFold${side}_${i}`,`${x+side*(i-2)*.15} 1.9 -6.58`,[.065,3.25,.045],side===-1?"#68403a":"#513a35");
       box(root,`stageSpeaker${side}`,`${side*4.65} 1.08 -6.25`,[.42,1.75,.46],"#161c1a",{metalness:.28});
       torus(root,`stageSpeakerCone${side}`,`${side*4.65} 1.28 -5.99`,.18,.025,"#69736c","90 0 0");
@@ -752,7 +755,8 @@
       cylinder(room,`backstageRackBar${x}`,`${x} 3.02 -1.65`,.035,2.2,"#9a927e","0 0 90",{metalness:.5});
       for(let i=0;i<3;i++){
         const px=x-.72+i*.72;
-        box(room,`backstageCostume${x}_${i}`,`${px} 1.95 -1.61`,[.42,1.95,.12],["#46302d","#343c37","#62513c"][(i+Math.round(x))%3+3%3]||"#46302d");
+        const costume=box(room,`backstageCostume${x}_${i}`,`${px} 1.95 -1.61`,[.42,1.95,.12],["#46302d","#343c37","#62513c"][(i+Math.round(x))%3+3%3]||"#46302d");
+        cameraRoomMotion.backstageCostumes.push({el:costume,phase:px*.9+i*.7});
         sphere(room,`backstageHanger${x}_${i}`,`${px} 2.94 -1.61`,[.12,.035,.04],"#a69b83");
       }
     }
@@ -788,7 +792,8 @@
     for(let i=0;i<4;i++)box(room,`kitchenMenuLine${i}`,`-1.65 ${2.75-i*.16} -2.755`,[.72-i*.07,.018,.012],"#b8a881");
     for(let i=0;i<5;i++){
       const x=-1.8+i*.9;
-      cylinder(room,`kitchenPan${i}`,`${x} 2.88 -.75`,.22,.045,"#59645e","90 0 0",{metalness:.72});
+      const pan=cylinder(room,`kitchenPan${i}`,`${x} 2.88 -.75`,.22,.045,"#59645e","90 0 0",{metalness:.72});
+      cameraRoomMotion.kitchenPans.push({el:pan,phase:i*.72});
       cylinder(room,`kitchenPanHandle${i}`,`${x+.23} 2.88 -.75`,.025,.48,"#68736b","0 0 90",{metalness:.65});
     }
     box(room,"kitchenCart","2.02 .56 .95",[.78,.10,1.15],"#46514a",{metalness:.5});
@@ -809,7 +814,8 @@
       const cab=aEntity(room,"a-entity",{position:`${x} 0 ${-1.65+(i%2)*.8}`},`arcadeCabinet${i}`);
       box(cab,`arcadeCabinetBody${i}`,"0 1.05 0",[.88,2.05,.72],"#252a28",{metalness:.25});
       box(cab,`arcadeCabinetTop${i}`,"0 2.0 .05",[.94,.42,.76],colors[i],{metalness:.12});
-      box(cab,`arcadeScreen${i}`,"0 1.45 .375",[.68,.63,.025],"#142c2a",{emissive:colors[i],emissiveIntensity:.72});
+      const screen=box(cab,`arcadeScreen${i}`,"0 1.45 .375",[.68,.63,.025],"#142c2a",{emissive:colors[i],emissiveIntensity:.72});
+      cameraRoomMotion.arcadeScreens.push({el:screen,phase:i*1.6,base:.72});
       box(cab,`arcadeControl${i}`,"0 1.0 .42",[.68,.15,.18],"#151a18",{metalness:.35});
       sphere(cab,`arcadeStick${i}`,"-.18 1.10 .49",[.045,.12,.045],"#b7a275",{metalness:.45});
       for(let b=0;b<3;b++)sphere(cab,`arcadeButton${i}_${b}`,`${.05+b*.13} 1.10 .49`,[.045,.035,.025],["#b64e42","#9c8b54","#4e8174"][b],{emissive:["#7c241d","#625327","#28574a"][b],emissiveIntensity:.28});
@@ -845,6 +851,10 @@
     box(room,"loadingNotice","2.5 2.1 -2.86",[.55,.82,.06],"#8a7a5c");
     canvasLabel(room,{value:"RECEIVING\nAFTER HOURS",align:"center",color:"#29271f",width:.7,position:"2.5 2.12 -2.81"});
     pointLight(room,"loadingSodiumLamp","0 3.0 -1.8","#b78c55",.48,6);
+    const beacon=aEntity(room,"a-entity",{position:"-2.45 2.92 -2.45"},"loadingWarningBeacon");
+    cylinder(beacon,"loadingBeaconBase","0 -.10 0",.16,.12,"#333b35","0 0 0",{metalness:.55});
+    const beaconGlass=sphere(beacon,"loadingBeaconGlass","0 .04 0",[.14,.20,.14],"#8b3028",{emissive:"#b83b2d",emissiveIntensity:.8,roughness:.25});
+    cameraRoomMotion.loadingBeacons.push({el:beaconGlass,phase:0});
   }
 
   function buildFacilityDressing(){
@@ -1071,7 +1081,8 @@
     }
     for(let i=0;i<5;i++){
       const x=-1.7+i*.85;
-      sphere(dining,`partyBalloon${i}`,`${x} ${2.5+(i%2)*.32} 2.8`,[.22,.30,.20],i%2?"#8c5149":"#a88b5b");
+      const balloon=sphere(dining,`partyBalloon${i}`,`${x} ${2.5+(i%2)*.32} 2.8`,[.22,.30,.20],i%2?"#8c5149":"#a88b5b");
+      cameraRoomMotion.diningBalloons.push({el:balloon,y:2.5+(i%2)*.32,phase:i*.9});
       cylinder(dining,`balloonString${i}`,`${x} 2.12 2.8`,.008,.48,"#8c8270");
     }
     pointLight(dining,"diningWarmLight","0 2.9 4.2","#b98b55",.42,6);
@@ -2444,21 +2455,29 @@
     ctx.fillStyle="#c36e62";ctx.beginPath();ctx.arc(w-42,40,7,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#c36e62";ctx.font="bold 17px Courier New";ctx.fillText("REC",w-92,46);
     // Irregular room-and-corridor network; the office is a landmark, not a selectable feed.
-    ctx.strokeStyle="#4c6657";ctx.lineWidth=7;ctx.lineCap="round";
+    // FNaF-style top-down facility plan: room blocks, corridors, then the security office.
+    ctx.fillStyle="#111a15";ctx.strokeStyle="#53685a";ctx.lineWidth=3;
+    for(const [key,[x,y]] of Object.entries(cameraMapPoints)){
+      const rw=key==="stage"?132:118,rh=key==="stage"?92:84;
+      roundedRect(ctx,x-rw/2,y-rh/2,rw,rh,5);ctx.fill();ctx.stroke();
+    }
+    ctx.strokeStyle="#647c68";ctx.lineWidth=13;ctx.lineCap="square";
     for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
-    ctx.strokeStyle="#9b7650";ctx.lineWidth=4;ctx.setLineDash([7,9]);ctx.beginPath();ctx.moveTo(256,465);ctx.lineTo(256,510);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle="#283c32";ctx.strokeStyle="#a58c65";ctx.lineWidth=3;roundedRect(ctx,195,478,122,62,8);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#ddc49a";ctx.font="bold 17px Courier New";ctx.textAlign="center";ctx.fillText("OFFICE",256,503);ctx.font="12px Courier New";ctx.fillText("YOU",256,523);
+    ctx.strokeStyle="#b28a59";ctx.lineWidth=8;ctx.setLineDash([12,10]);
+    ctx.beginPath();ctx.moveTo(152,430);ctx.lineTo(205,488);ctx.lineTo(307,488);ctx.lineTo(360,430);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#283c32";ctx.strokeStyle="#d0aa70";ctx.lineWidth=3;roundedRect(ctx,190,474,132,74,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#e0c99d";ctx.font="bold 19px Courier New";ctx.textAlign="center";ctx.fillText("OFFICE",256,503);ctx.font="12px Courier New";ctx.fillText("SECURITY",256,524);
     const labels=cameraLabels;
     for(const [key,[x,y]] of Object.entries(cameraMapPoints)){
       const active=key===cameraChannel;
-      ctx.fillStyle=active?"#b5cbb6":"#18251f";
-      ctx.strokeStyle=active?"#d7e8d3":"#6b8874";ctx.lineWidth=5;
-      roundedRect(ctx,x-48,y-31,96,62,8);ctx.fill();ctx.stroke();
-      ctx.fillStyle=active?"#101a14":"#a9b9aa";ctx.font="bold 21px Courier New";ctx.textAlign="center";ctx.fillText(cameraNumbers[key],x,y-5);
+      ctx.fillStyle=active?"#b5cbb6":"#1b2921";ctx.strokeStyle=active?"#e0ead8":"#78907a";ctx.lineWidth=4;
+      roundedRect(ctx,x-52,y-31,104,62,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle=active?"#101a14":"#c0cbbd";ctx.font="bold 21px Courier New";ctx.textAlign="center";ctx.fillText(cameraNumbers[key],x,y-5);
       ctx.font="bold 10px Courier New";ctx.fillText(labels[key],x,y+17);
+      const threat=(hushSide&&((key==="west"&&hushSide==="left")||(key==="east"&&hushSide==="right")))||(usherActive&&usherChannel===key)||(wickerActive&&wickerChannel===key)||(attendantActive&&attendantChannel===key)||(tallowWarned&&((key==="west"&&tallowSide==="left")||(key==="east"&&tallowSide==="right")));
+      if(threat){ctx.fillStyle="#e0a15e";ctx.beginPath();ctx.arc(x+42,y-22,6+Math.sin(performance.now()/90)*1.8,0,Math.PI*2);ctx.fill();}
     }
-    ctx.textAlign="left";ctx.fillStyle="#718a79";ctx.font="14px Courier New";ctx.fillText("SELECT ROOM / KEYS 1–9",28,h-25);
+    ctx.textAlign="left";ctx.fillStyle="#8ca18f";ctx.font="bold 13px Courier New";ctx.fillText("SELECT CAMERA  /  1–9",28,h-25);
     monitorMapTexture.needsUpdate=true;
   }
   function drawMonitorFeedHud(){
@@ -2656,15 +2675,15 @@
   }
   function buildCameraViews(){
     cameraViewSpecs={
-      stage:{position:[0,2.62,-5.18],target:[0,1.30,-6.72]},
-      west:{position:[-6.35,1.67,0],target:[-11.1,1.48,0]},
-      dining:{position:[9.025,1.72,2.05],target:[9.025,1.34,5.75]},
-      east:{position:[6.35,1.67,0],target:[11.05,1.48,0]},
-      storage:{position:[-9.025,1.72,2.05],target:[-9.025,1.42,5.85]},
-      kitchen:{position:[14.8,1.72,1.85],target:[14.8,1.35,6.55]},
-      arcade:{position:[14.8,1.76,-1.55],target:[14.8,1.35,-6.65]},
-      backstage:{position:[0,1.78,-14.55],target:[0,1.35,-10.25]},
-      loading:{position:[-14.8,1.82,1.15],target:[-14.8,1.35,6.55]}
+      stage:{position:[-2.65,2.20,-4.92],target:[0,1.28,-6.55]},
+      west:{position:[-6.34,1.78,-.82],target:[-10.88,1.28,.18]},
+      dining:{position:[10.78,1.88,2.38],target:[8.95,1.05,5.32]},
+      east:{position:[6.34,1.78,.82],target:[10.88,1.28,-.18]},
+      storage:{position:[-10.78,1.86,2.20],target:[-8.95,1.12,5.72]},
+      kitchen:{position:[13.08,1.86,1.72],target:[15.35,1.18,4.95]},
+      arcade:{position:[16.36,1.84,-2.08],target:[14.42,1.20,-5.12]},
+      backstage:{position:[2.55,1.88,-14.78],target:[-.55,1.22,-12.05]},
+      loading:{position:[-16.38,1.86,1.35],target:[-14.55,1.14,5.30]}
     };
     for(const name of Object.keys(cameraViewSpecs))cameraFallbackTextures[name]=createCameraFallbackTexture(name);
     applyCameraTexture(cameraFallbackTextures[cameraChannel]||cameraFallbackTextures.stage);
@@ -2675,8 +2694,9 @@
     const spec=cameraViewSpecs[channel],THREE=window.AFRAME?.THREE;
     if(!spec||!THREE||!sceneEl?.object3D||!sceneEl?.renderer)return false;
     try{
-      const cam=new THREE.PerspectiveCamera(58,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,110);
+      const cam=new THREE.PerspectiveCamera(54,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,110);
       cam.position.set(...spec.position);cam.up.set(0,1,0);cam.lookAt(...spec.target);cam.layers.enableAll();cam.updateProjectionMatrix();
+      cam.userData.cctvBasePosition=spec.position.slice();cam.userData.cctvBaseTarget=spec.target.slice();
       sceneEl.object3D.add(cam);cam.updateMatrixWorld(true);cameraRenderCameras[channel]=cam;
       const target=new THREE.WebGLRenderTarget(CAMERA_FEED_WIDTH,CAMERA_FEED_HEIGHT,{depthBuffer:true,stencilBuffer:false});
       if(THREE.SRGBColorSpace)target.texture.colorSpace=THREE.SRGBColorSpace;
@@ -2696,6 +2716,11 @@
     }
     const previousTarget=renderer.getRenderTarget?renderer.getRenderTarget():null;
     const feedWas=monitorFeedMesh?.visible,scanWas=monitorScanMesh?.visible,hudWas=monitorFeedHudMesh?.visible,mapWas=monitorMapMesh?.visible,flashWas=monitorFlashMesh?.visible;
+    const spec=cameraViewSpecs[cameraChannel],base=camera.userData.cctvBasePosition||spec.position,target=camera.userData.cctvBaseTarget||spec.target;
+    const t=now/1000,phase=HOTKEY_CAMERAS.indexOf(cameraChannel)*.73;
+    const microJitter=now<cctvGlitchUntil?Math.sin(t*91)*.026:0;
+    camera.position.set(base[0]+Math.sin(t*.62+phase)*.012+microJitter,base[1]+Math.sin(t*.91+phase)*.008,base[2]+Math.cos(t*.54+phase)*.012);
+    camera.lookAt(target[0]+Math.sin(t*.38+phase)*.012,target[1]+Math.sin(t*.71+phase)*.008,target[2]);
     if(monitorFeedMesh)monitorFeedMesh.visible=false;if(monitorScanMesh)monitorScanMesh.visible=false;if(monitorFeedHudMesh)monitorFeedHudMesh.visible=false;if(monitorMapMesh)monitorMapMesh.visible=false;if(monitorFlashMesh)monitorFlashMesh.visible=false;
     monitorMapHits.forEach(hit=>hit.object3D.visible=false);
     let rendered=false;
@@ -2713,7 +2738,8 @@
     }
     if(!cameraRenderFallback.has(cameraChannel)&&!cameraRenderTested.has(cameraChannel)){
       const attempts=(cameraRenderAttempts[cameraChannel]||0)+1;cameraRenderAttempts[cameraChannel]=attempts;
-      const hasImage=rendered&&attempts<=3&&cameraTargetHasImage(renderer,targetTexture);
+      // Dark hallways are valid CCTV images. Only a failed render should use the fallback drawing.
+      const hasImage=rendered;
       if(hasImage)cameraRenderTested.add(cameraChannel);
       else if(attempts>=3){cameraRenderFallback.add(cameraChannel);cameraRenderFallbackAt[cameraChannel]=now;drawMonitorFeedHud();}
     }
@@ -2841,6 +2867,12 @@
   }
   function answerPhone(){
     if(state!=="playing")return;
+    cameraRoomMotion.stageCurtains.forEach(({el,x,phase})=>{el.object3D.position.x=x+Math.sin(t*.72+phase)*.018;el.object3D.rotation.y=Math.sin(t*.58+phase)*.012;});
+    cameraRoomMotion.backstageCostumes.forEach(({el,phase})=>{el.object3D.rotation.z=Math.sin(t*.84+phase)*.035;});
+    cameraRoomMotion.diningBalloons.forEach(({el,y,phase})=>{el.object3D.position.y=y+Math.sin(t*1.35+phase)*.045;el.object3D.rotation.z=Math.sin(t*.9+phase)*.045;});
+    cameraRoomMotion.kitchenPans.forEach(({el,phase})=>{el.object3D.rotation.z=Math.sin(t*.62+phase)*.025;});
+    cameraRoomMotion.arcadeScreens.forEach(({el,phase,base})=>{const mesh=el.getObject3D("mesh");if(mesh?.material){const flicker=Math.sin(t*3.2+phase)>.94?.18:Math.sin(t*1.4+phase)*.06;mesh.material.emissiveIntensity=Math.max(.24,base+flicker);}});
+    cameraRoomMotion.loadingBeacons.forEach(({el,phase})=>{const mesh=el.getObject3D("mesh");if(mesh?.material){const pulse=.12+.88*(.5+.5*Math.sin(t*4.2+phase));mesh.material.emissiveIntensity=pulse*1.35;el.object3D.scale.y=.92+Math.sin(t*4.2)*.08;}});
     if(phoneRinging){
       phoneRinging=false;phoneAnswered=true;
       tone(470,.12,"sine",.045);setTimeout(()=>tone(315,.20,"sine",.035,0,230),140);
@@ -3210,7 +3242,10 @@
     if(monitorScanTexture&&monitorScanTexture.offset){monitorScanTexture.offset.y=(performance.now()/1000*.035)%1;}
     if(monitorScanMesh?.material){const glitchLeft=monitorSignalGlitchUntil-performance.now();monitorScanMesh.material.opacity=glitchLeft>0?.50+Math.sin(t*74)*.14:.28;}
     if(monitorFlashMesh){const left=monitorFlashUntil-performance.now();monitorFlashMesh.material.opacity=left>0?Math.min(.92,left/230):0;monitorFlashMesh.visible=left>0&&cameraOpen;}
-    if(cameraOpen)renderActiveCameraFeed();
+    if(cameraOpen){
+      if(t>=nextCctvGlitchAt){if(Math.random()<.42)cctvGlitchUntil=performance.now()+rand(75,155);nextCctvGlitchAt=t+rand(10,19);}
+      renderActiveCameraFeed();
+    }
     if(state==="gallery")animateGalleryReel(performance.now());
     if(state==="gallery"&&galleryCurrent&&!galleryReelPlaying){galleryCurrent.rotation.y+=delta*.28;galleryCurrent.rotation.x=Math.sin(performance.now()/1900)*.025;animateAssetModel(galleryCurrent,t,.88);}
     else if(state==="gallery"&&galleryCurrentKey==="all"){Object.values(galleryModels).filter(m=>m.visible).forEach((m,i)=>{m.rotation.y+=delta*.16;m.position.y+=( (m.name.includes("moth")?.78:.34)+Math.sin(t*1.4+i*.8)*.018-m.position.y)*Math.min(1,delta*2);animateAssetModel(m,t,.62);});}
