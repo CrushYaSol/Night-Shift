@@ -833,7 +833,7 @@
 
   function configureSceneRendering(){
     const renderer=sceneEl?.renderer,THREE=window.AFRAME?.THREE;if(!renderer||!THREE)return;
-    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
     if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
     if(THREE.ACESFilmicToneMapping!==undefined)renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.04;
@@ -1891,7 +1891,7 @@
     model.position.y-=bounds.min.y;
     wrapper.add(model);wrapper.scale.setScalar(target/height);wrapper.rotation.y=Math.PI;
     wrapper.userData.assetKey=key;wrapper.userData.assetNormalized=true;
-    wrapper.traverse(node=>{if(node.isMesh){node.frustumCulled=true;node.castShadow=true;node.receiveShadow=true;}});
+    wrapper.traverse(node=>{if(node.isMesh){node.frustumCulled=true;node.castShadow=false;node.receiveShadow=true;}});
     return wrapper;
   }
   function attachGameplayAsset(key,template,outer,proceduralRig){
