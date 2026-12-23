@@ -14,6 +14,8 @@ try {
   if (!response?.ok()) throw new Error(`Game returned HTTP ${response?.status()}`);
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
+  const bootLoading = await page.locator("#loadingScreen").evaluate(el => ({ hidden: el.hidden, display: getComputedStyle(el).display }));
+  if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
 
   // Probe the tutorial skip control, then enter a real shift directly so camera testing
   // is not blocked by an unrelated tutorial-step regression.
@@ -31,8 +33,10 @@ try {
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   await page.locator("#clockIn").click();
+  await page.waitForSelector("#loadingScreen:not([hidden])", { timeout: 5000 });
   await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
   await page.waitForTimeout(2300);
+  if (!(await page.locator("#loadingScreen").evaluate(el => el.hidden))) throw new Error("Loading overlay did not clear after shift initialization");
   await page.waitForFunction(() => {
     const el = document.querySelector("#officeUI");
     return el && !el.hidden && !document.querySelector("#shiftTitleCard");
