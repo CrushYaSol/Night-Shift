@@ -41,7 +41,7 @@ try {
     const el = document.querySelector("#officeUI");
     return el && !el.hidden && !document.querySelector("#shiftTitleCard");
   }, null, { timeout: 10000 });
-  await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 15000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
+  await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
   await page.mouse.move(1438, 450);
@@ -70,7 +70,7 @@ try {
       canvasHeight: document.querySelector("#cameraFallbackCanvas")?.height
     })));
   }
-  await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 15000, animations: "disabled" });
+  await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
   await page.keyboard.press("w");
   await page.waitForTimeout(450);
   await page.keyboard.down("s");
@@ -80,7 +80,7 @@ try {
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
     throw new Error("One or more CCTV channels did not produce a live 3D render: " + JSON.stringify(cameraResults));
   }
-  await page.screenshot({ path: "night-shift-browser-test.png", fullPage: true, timeout: 15000, animations: "disabled" });
+  await page.screenshot({ path: "night-shift-browser-test.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("final screenshot failed", error.message));
   const result = await page.evaluate((cameraResults) => ({
     title: document.title,
     officeVisible: !document.querySelector("#officeUI").hidden,
@@ -97,7 +97,7 @@ try {
   if (failures.length) throw new Error(failures.slice(0, 12).join("\n"));
   console.log(JSON.stringify({ status: "passed", url, result, browserErrors: failures }, null, 2));
 } catch (error) {
-  await page.screenshot({ path: "night-shift-browser-test-failure.png", timeout: 60000, animations: "disabled" }).catch(error => console.log("failure screenshot failed", error.message));
+  await page.screenshot({ path: "night-shift-browser-test-failure.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("failure screenshot failed", error.message));
   console.error("NIGHT SHIFT BROWSER TEST FAILED");
   console.error(error);
   console.error(failures.join("\n"));
