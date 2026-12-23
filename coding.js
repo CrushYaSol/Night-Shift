@@ -91,7 +91,7 @@
   let wickerActive = false, wickerChannel = "storage", wickerFlashes = 0, wickerVersion = 0, wickerEncounters = 0, wickerRequiredFlashes=2;
   let leftDoorClosed = false, rightDoorClosed = false, fanOn = false;
   let generatorOn=true, generatorWarning=false, generatorLoadPenalty=false, generatorTimer=90, generatorRotor=null, generatorStatusLight=null;
-  let generatorCrankWheel=null,generatorHands=null,generatorKeyHeld=false,generatorFacing=false,generatorReturning=false,generatorCranking=false,generatorCrankElapsed=0,generatorCrankDuration=2.45;
+  let generatorCrankWheel=null,generatorHands=null,generatorKeyHeld=false,generatorFacing=false,generatorReturning=false,generatorReturnYaw=0,generatorReturnPitch=0,generatorCranking=false,generatorCrankElapsed=0,generatorCrankDuration=2.45;
   let deskLampOn = false, deskLampEl = null, deskLampBulb = null, phoneIndicator = null, phoneHandset = null;
   let phoneRinging = false, phoneAnswered = false, phoneCallAttempted = false, phoneRingUntil = 0, nextPhoneRingAt = 0;
   let drawerGroup = null, drawerNote = null, drawerNoteHit = null, drawerOpen = false, intercomLight = null, intercomClicks = 0, radioDial = null, radioClicks = 0;
@@ -917,14 +917,14 @@
 
   function buildOfficeDust(){
     const THREE=window.AFRAME?.THREE;if(!THREE||!root||officeDust)return;
-    const count=104,positions=new Float32Array(count*3);
+    const count=52,positions=new Float32Array(count*3);
     for(let i=0;i<count;i++){
       positions[i*3]=rand(-4.9,4.9);
       positions[i*3+1]=rand(.42,3.34);
       positions[i*3+2]=rand(-5.7,1.55);
     }
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    const material=new THREE.PointsMaterial({color:0xd7bd8b,size:.022,transparent:true,opacity:.24,depthWrite:false,sizeAttenuation:true});
+    const material=new THREE.PointsMaterial({color:0x9b927e,size:.0085,transparent:true,opacity:.075,depthWrite:false,sizeAttenuation:true});
     officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes";officeDust.frustumCulled=false;root.object3D.add(officeDust);
   }
 
@@ -2029,11 +2029,10 @@
     });
   }
   function loadAssetsForNight(){
-    // Never hold the opening of a shift for a whole roster of GLB decodes. Hush is the first campaign threat;
-    // other characters load lazily when their encounter is scheduled. Custom Night preloads only its first enabled threat.
-    let first="hush";
-    if(customNightActive){const enabled=CUSTOM_ENTITY_DEFS.filter(def=>customEntityLevel(def.key)>0&&def.key!=="eyes");if(!enabled.length)return;first=enabled[0].key;}
-    if(first)loadGameplayAnimatronicAssets([first]);
+    // Load the known cast in the background; never block the night transition on a model decode.
+    const roster=customNightActive?CUSTOM_ENTITY_DEFS.filter(def=>customEntityLevel(def.key)>0&&def.key!=="eyes").map(def=>def.key):["hush","moth","usher","tallow","wicker","attendant"];
+    loadGameplayAnimatronicAssets(roster);
+    loadGLBTemplate("eyes");
   }
   function loadAssetMotionProfiles(){
     fetch("assets/animations/entity_motions.json").then(response=>{if(!response.ok)throw new Error("Motion profile unavailable");return response.json();}).then(data=>{assetMotionProfiles=data.entities||{};}).catch(error=>console.warn("Night Shift motion profiles unavailable; static model fallback",error));
@@ -2313,7 +2312,7 @@
       // multiplier made the default 55% setting cap horizontal look at only ~62 degrees.
       const sensitivityScale=.96+(sensitivity/100)*.12;
       const earlyTurnX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.035)/.66),.62);
-      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-earlyTurnX*138*sensitivityScale,-126,126);
+      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-earlyTurnX*104*sensitivityScale,-78,78);
       const nextPitch=generatorFacing?clamp(easedY*7*sensitivityScale,-5,5):clamp(easedY>=0?easedY*74*sensitivityScale:easedY*38*sensitivityScale,-36,72);
       // Keep look input active over hotspots too; the pointer should not need to reach a screen edge to see either hall.
       parallaxTargetYaw=nextYaw;
@@ -2390,6 +2389,7 @@
     if(heldFlashlight)heldFlashlight.setAttribute("visible",flashlight&&!cameraOpen);
     const ventInterior=$("ventCeilingRecess");if(ventInterior)ventInterior.setAttribute("material",flashlight?"color:#554a35;roughness:1":"color:#030606;roughness:1");
     $("cameraPanel").hidden=!cameraOpen;
+    const cameraEyes=$("feedEyes");if(cameraEyes){cameraEyes.hidden=!cameraOpen||eyesState==="idle";cameraEyes.classList.toggle("warning",cameraOpen&&eyesState==="warning");cameraEyes.classList.toggle("open",cameraOpen&&eyesState==="open");}
     if(generatorHands)generatorHands.setAttribute("visible",generatorCranking);
     const generatorPrompt=$("generatorPrompt");if(generatorPrompt){generatorPrompt.hidden=!(generatorFacing||generatorReturning||generatorCranking);generatorPrompt.classList.toggle("cranking",generatorCranking);}
     if(monitorFeedMesh)monitorFeedMesh.visible=!!cameraOpen;
@@ -2569,7 +2569,7 @@
     else if(customNightActive&&attendantActive&&attendantChannel===cameraChannel)presence="attendant";
     else if(tallowWarned&&(cameraChannel==="west"||cameraChannel==="east"))presence="tallow";
     if(silhouette){silhouette.className=`feed-animatronic${presence?` show entity-${presence}`:""}`;silhouette.style.setProperty("--approach",String(.72+hushVisualProgress*.28));}
-    const feedEyes=$("feedEyes");if(feedEyes){feedEyes.hidden=true;feedEyes.classList.remove("open","warning");}
+    const feedEyes=$("feedEyes");if(feedEyes){feedEyes.hidden=eyesState==="idle";feedEyes.classList.toggle("warning",eyesState==="warning");feedEyes.classList.toggle("open",eyesState==="open");}
     let status=cameraStatus();
     if($("feedStatus"))$("feedStatus").textContent=status;
     document.querySelectorAll("[data-camera]").forEach(btn=>{
@@ -2719,10 +2719,50 @@
     }catch(error){console.warn("CCTV render target unavailable; showing room fallback",channel,error);return false;}
   }
 
+  const cameraRoomEntityClones={};
+  function cameraEntityAssignments(){
+    const entries=[];
+    if(hushSide)entries.push({key:"hush",channel:hushSide==="left"?"west":"east",mode:"walk",phase:0});
+    if(usherActive)entries.push({key:"usher",channel:usherChannel,mode:"walk",phase:1});
+    if(wickerActive)entries.push({key:"wicker",channel:wickerChannel,mode:"threat",phase:2});
+    if(tallowWarned)entries.push({key:"tallow",channel:tallowSide==="left"?"west":"east",mode:"threat",phase:3});
+    if(mothActive)entries.push({key:"moth",channel:"backstage",mode:"threat",phase:4});
+    if(customNightActive&&attendantActive)entries.push({key:"attendant",channel:attendantChannel,mode:"walk",phase:5});
+    if(eyesState!=="idle")entries.push({key:"eyes",channel:cameraChannel,mode:eyesState==="open"?"threat":"idle",phase:6,allRooms:true});
+    return entries;
+  }
+  function updateCameraRoomEntities(now){
+    if(!sceneEl?.object3D)return;
+    const assignments=cameraEntityAssignments(),active=new Set();
+    for(const entry of assignments){
+      const channels=entry.allRooms?Object.keys(cameraViewSpecs):[entry.channel];
+      const template=assetTemplates[entry.key];
+      if(!template&&entry.key==="eyes")loadGLBTemplate("eyes");
+      if(!template)continue;
+      for(const channel of channels){
+        const id=entry.key+":"+channel;active.add(id);
+        let clone=cameraRoomEntityClones[id];
+        if(!clone){
+          clone=normalizeAssetModel(entry.key,template,entry.key==="eyes"?.72:undefined);
+          applyCharacterTextures(clone,entry.key);
+          clone.name="cctv-"+id.replace(":","-");clone.visible=false;
+          clone.traverse(node=>{node.layers.set(1);if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}});
+          sceneEl.object3D.add(clone);cameraRoomEntityClones[id]=clone;
+        }
+        const spec=cameraViewSpecs[channel];if(!spec)continue;
+        const dx=spec.target[0]-spec.position[0],dz=spec.target[2]-spec.position[2],length=Math.hypot(dx,dz)||1;
+        clone.position.set(spec.target[0]+dx/length*.42,entry.key==="eyes"?spec.target[1]+.45:0.025,spec.target[2]+dz/length*.42);
+        clone.rotation.set(0,Math.atan2(spec.position[0]-clone.position.x,spec.position[2]-clone.position.z)+(entry.key==="hush"?0:Math.PI),0);
+        clone.visible=!!cameraOpen&&channel===cameraChannel;
+        if(clone.visible)animateAssetModel(clone,now/1000+entry.phase,1,entry.mode);
+      }
+    }
+    Object.entries(cameraRoomEntityClones).forEach(([id,clone])=>{if(!active.has(id))clone.visible=false;});
+  }
   function renderActiveCameraFeed(){
     if(!cameraOpen||!sceneEl?.renderer)return;
     if(!ensureCameraView(cameraChannel)){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
-    const now=performance.now();if(now-lastCameraRender<100)return;lastCameraRender=now;
+    const now=performance.now();if(now-lastCameraRender<100)return;lastCameraRender=now;updateCameraRoomEntities(now);
     const renderer=sceneEl.renderer,targetTexture=cameraRenderTargets[cameraChannel],camera=cameraRenderCameras[cameraChannel];
     if(cameraRenderFallback.has(cameraChannel)){
       if(now-(cameraRenderFallbackAt[cameraChannel]||0)<2600){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
@@ -3233,25 +3273,26 @@
     animateScare(delta);
     if(state==="playing"&&!cameraOpen){
       const turnToGenerator=generatorFacing||generatorReturning;
-      const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?0:clamp(parallaxTargetYaw,-112,112);
-      const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-36,72);
-      const yawSpring=turnToGenerator?15.5:7.0;
-      const pitchSpring=turnToGenerator?14.5:7.0;
+      const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?clamp(generatorReturnYaw,-78,78):clamp(parallaxTargetYaw,-78,78);
+      const pitchTarget=turnToGenerator?0:clamp(generatorReturning?generatorReturnPitch:parallaxTargetPitch,-36,72);
+      const returnDistance=Math.abs(yawTarget-cameraYaw);
+      const yawSpring=generatorReturning?28+Math.min(14,returnDistance*.20):generatorFacing?25:9.5;
+      const pitchSpring=turnToGenerator?22:generatorReturning?20:9.5;
       const yawError=yawTarget-cameraYaw;
       const pitchError=pitchTarget-cameraPitch;
       // Critically damped spring: pointer targets remain smooth without the old sluggish, underpowered velocity update.
       cameraYawVelocity+=(yawError*yawSpring*yawSpring-cameraYawVelocity*2*yawSpring)*delta;
       cameraPitchVelocity+=(pitchError*pitchSpring*pitchSpring-cameraPitchVelocity*2*pitchSpring)*delta;
-      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?280:170),turnToGenerator?280:170);
+      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?680:340),turnToGenerator?680:340);
       cameraPitchVelocity=clamp(cameraPitchVelocity,-78,78);
       const yawStep=cameraYawVelocity*delta;
       const pitchStep=cameraPitchVelocity*delta;
-      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:generatorReturning?0:-112,generatorFacing?196:generatorReturning?196:112);
+      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:-78,generatorFacing?196:78);
       const nextPitch=clamp(cameraPitch+pitchStep,turnToGenerator?-3:-36,turnToGenerator?3:72);
       if(Math.abs(nextYaw-cameraYaw)>.018||Math.abs(nextPitch-cameraPitch)>.018){
         cameraYaw=nextYaw;cameraPitch=nextPitch;applyCameraRotation();updateViewState();
       }else{cameraYaw=nextYaw;cameraPitch=nextPitch;}
-      if(generatorReturning&&Math.abs(cameraYaw)<2.5){generatorReturning=false;generatorFacing=false;cameraYaw=0;cameraYawVelocity=0;cameraPitchVelocity=0;parallaxTargetYaw=0;applyCameraRotation();updateViewState();}
+      if(generatorReturning&&Math.abs(cameraYaw-generatorReturnYaw)<1.4&&Math.abs(cameraPitch-generatorReturnPitch)<1.8){generatorReturning=false;generatorFacing=false;cameraYaw=generatorReturnYaw;cameraPitch=generatorReturnPitch;cameraYawVelocity=0;cameraPitchVelocity=0;parallaxTargetYaw=generatorReturnYaw;parallaxTargetPitch=generatorReturnPitch;applyCameraRotation();updateViewState();}
     }
     // Ease the player toward the physical CRT instead of opening a floating camera window.
     if(cameraRig){const desiredZ=-2.05*monitorZoomTarget;cameraRig.object3D.position.z+=(desiredZ-cameraRig.object3D.position.z)*Math.min(1,delta*5.2);monitorZoom=monitorZoomTarget?clamp(-cameraRig.object3D.position.z/2.05,0,1):clamp(-cameraRig.object3D.position.z/2.05,0,1);}
@@ -3474,11 +3515,12 @@
   }
   function faceGenerator(){
     if(state!=="playing"||cameraOpen||generatorFacing||!eyesActionCheck())return;
+    generatorReturnYaw=clamp(cameraYaw,-78,78);generatorReturnPitch=clamp(cameraPitch,-36,72);
     generatorKeyHeld=true;generatorFacing=true;generatorReturning=false;parallaxTargetYaw=180;parallaxTargetPitch=0;updateScene();
   }
   function returnFromGenerator(){
     if(generatorCranking||generatorKeyHeld)return;
-    generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;parallaxTargetPitch=0;
+    generatorFacing=false;generatorReturning=true;parallaxTargetYaw=generatorReturnYaw;parallaxTargetPitch=generatorReturnPitch;
   }
   function beginGeneratorCrank(){
     if(state!=="playing"||!generatorFacing||cameraOpen||generatorCranking||!eyesActionCheck())return;
