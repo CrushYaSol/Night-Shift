@@ -16,10 +16,10 @@
   const LEGACY_SETTINGS_KEYS = ["nightShiftSettings_v5", "nightShiftSettings_v4"];
   const HOTKEY_CAMERAS = ["stage", "dining", "west", "east", "storage", "kitchen", "arcade", "backstage", "loading"];
   const cameraMapPoints = {
-    stage:[256,112],backstage:[256,258],arcade:[414,278],west:[104,430],east:[408,430],
-    storage:[104,638],dining:[408,638],loading:[104,842],kitchen:[408,842]
+    stage:[256,112],arcade:[104,278],backstage:[408,278],west:[104,478],east:[408,478],
+    storage:[104,682],dining:[408,682],loading:[104,862],kitchen:[408,862]
   };
-  const cameraMapLinks = [["stage","backstage"],["backstage","arcade"],["stage","west"],["stage","east"],["west","storage"],["east","dining"],["storage","loading"],["dining","kitchen"],["arcade","east"]];
+  const cameraMapLinks = [["stage","arcade"],["stage","backstage"],["arcade","west"],["backstage","east"],["west","storage"],["east","dining"],["storage","loading"],["dining","kitchen"]];
   const cameraLabels = {stage:"MAIN STAGE",dining:"DINING ROOM",west:"WEST HALL",east:"EAST HALL",storage:"PARTS STORAGE",kitchen:"KITCHEN",arcade:"ARCADE",backstage:"BACKSTAGE",loading:"LOADING DOCK"};
   const cameraNumbers = {stage:"01",dining:"02",west:"03",east:"04",storage:"05",kitchen:"06",arcade:"07",backstage:"08",loading:"09"};
 
@@ -113,7 +113,7 @@
   let galleryReelPlaying=false, galleryReelStart=0, galleryReelDuration=3000, galleryReelModel=null, galleryReelBase=null;
   let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventSealStartedAt=0, lastVentPulseAt=0;
   const hallwayLights = [];
-  const cameraRoomMotion={stageCurtains:[],backstageCostumes:[],diningBalloons:[],kitchenPans:[],arcadeScreens:[],loadingBeacons:[]};
+  const cameraRoomMotion={stageCurtains:[],backstageCostumes:[],diningBalloons:[],kitchenPans:[],kitchenSteam:[],arcadeScreens:[],loadingBeacons:[],storageHanging:[]};
   let nextCctvGlitchAt=0,cctvGlitchUntil=0;
   let entityEls = {}, interactiveEls = {}, lastToastTimer = null, animationFrame = 0, rareFrame = false;
   const animatronicRigs = {};
@@ -690,7 +690,7 @@
     return el;
   }
   function box(parent,id,pos,size,color,opts={}) {
-    return aEntity(parent,"a-box",{position:pos,geometry:`primitive: box; width: ${size[0]}; height: ${size[1]}; depth: ${size[2]}`,material:`color: ${color}; roughness: ${opts.roughness??.88}; metalness: ${opts.metalness??.08}; ${opts.opacity!==undefined?`opacity:${opts.opacity}; transparent:true;`:""} side: double`,...(opts.shadow?{shadow:"cast:true; receive:true"}:{}) ,...(opts.rotation?{rotation:opts.rotation}:{})},id);
+    return aEntity(parent,"a-box",{position:pos,geometry:`primitive: box; width: ${size[0]}; height: ${size[1]}; depth: ${size[2]}`,material:`color: ${color}; roughness: ${opts.roughness??.88}; metalness: ${opts.metalness??.08}; ${opts.emissive?`emissive:${opts.emissive}; emissiveIntensity:${opts.emissiveIntensity??.4};`:""} ${opts.opacity!==undefined?`opacity:${opts.opacity}; transparent:true;`:""} side: double`,...(opts.shadow?{shadow:"cast:true; receive:true"}:{}) ,...(opts.rotation?{rotation:opts.rotation}:{})},id);
   }
   function sphere(parent,id,pos,scale,color,opts={}) {
     return aEntity(parent,"a-sphere",{position:pos,scale:scale.join(" "),material:`color:${color}; roughness:${opts.roughness??.72}; metalness:${opts.metalness??.03}; ${opts.emissive?`emissive:${opts.emissive}; emissiveIntensity:${opts.emissiveIntensity??.4};`:""} side:double`,...(opts.shadow?{shadow:"cast:true; receive:true"}:{})},id);
@@ -800,6 +800,10 @@
     for(const y of [.20,.90])for(const z of [.50,1.40])cylinder(room,`kitchenCartWheel${y}_${z}`,`2.02 ${y} ${z}`,.09,.09,"#151b18","90 0 0",{metalness:.5});
     pointLight(room,"kitchenFluorescent","0 3.0 0","#a7b9aa",.60,6);
     pointLight(room,"kitchenPassLight","0 2.25 2.45","#c49d63",.22,3);
+    for(let i=0;i<4;i++){
+      const puff=aEntity(room,"a-sphere",{position:`${.82+(i%2)*.28} ${1.42+i*.17} ${-1.92+Math.floor(i/2)*.12}`,geometry:"primitive:sphere; radius:.12; segmentsWidth:10; segmentsHeight:8",material:"color:#b9c2bb; opacity:.11; transparent:true; roughness:1; depthWrite:false"},`kitchenSteam${i}`);
+      cameraRoomMotion.kitchenSteam.push({el:puff,baseY:1.42+i*.17,phase:i*.8});
+    }
   }
 
   function buildArcadeRoom() {
@@ -1063,6 +1067,13 @@
     sphere(storage,"spareMaskOne","-1.55 2.26 5.48",[.22,.25,.15],"#bbb49c");
     sphere(storage,"spareMaskTwo",".0 2.26 5.48",[.22,.25,.15],"#8a9a8b");
     sphere(storage,"spareMaskThree","1.55 2.26 5.48",[.22,.25,.15],"#a78c68");
+    const hangingHead=aEntity(storage,"a-entity",{position:"1.72 2.72 2.05"},"storageSuspendedAnimatronicHead");
+    cylinder(hangingHead,"storageHeadCable","0 .22 0",.018,.46,"#59635a");
+    sphere(hangingHead,"storageHeadShell","0 -.12 0",[.30,.34,.27],"#756b56",{roughness:.88});
+    box(hangingHead,"storageHeadFace","0 -.15 .235",[.38,.20,.045],"#242b26");
+    for(const side of [-1,1])sphere(hangingHead,`storageHeadEye${side}`,`${side*.105} -.12 .265`,[.055,.045,.025],"#9a4638",{emissive:"#9a342b",emissiveIntensity:.28});
+    box(hangingHead,"storageHeadJaw","0 -.37 .22",[.28,.09,.10],"#4a4c41");
+    cameraRoomMotion.storageHanging.push({el:hangingHead,phase:1.1});
     // East: dining room, party table, chairs and decorations.
     const dining=aEntity(root,"a-entity",{position:"9.025 0 0"},"diningRoom");
     box(dining,"diningFloor","0 -.02 4.62",[4.7,.08,5.15],"#28241d");
@@ -2871,6 +2882,8 @@
     cameraRoomMotion.backstageCostumes.forEach(({el,phase})=>{el.object3D.rotation.z=Math.sin(t*.84+phase)*.035;});
     cameraRoomMotion.diningBalloons.forEach(({el,y,phase})=>{el.object3D.position.y=y+Math.sin(t*1.35+phase)*.045;el.object3D.rotation.z=Math.sin(t*.9+phase)*.045;});
     cameraRoomMotion.kitchenPans.forEach(({el,phase})=>{el.object3D.rotation.z=Math.sin(t*.62+phase)*.025;});
+    cameraRoomMotion.kitchenSteam.forEach(({el,baseY,phase})=>{const rise=(t*.24+phase)%1;el.object3D.position.y=baseY+rise*.72;const scale=.7+rise*.9;el.object3D.scale.set(scale,scale*1.45,scale);const material=el.getObject3D("mesh")?.material;if(material)material.opacity=.11*(1-rise);});
+    cameraRoomMotion.storageHanging.forEach(({el,phase})=>{el.object3D.rotation.z=Math.sin(t*.72+phase)*.045;el.object3D.rotation.x=Math.sin(t*.48+phase)*.025;});
     cameraRoomMotion.arcadeScreens.forEach(({el,phase,base})=>{const mesh=el.getObject3D("mesh");if(mesh?.material){const flicker=Math.sin(t*3.2+phase)>.94?.18:Math.sin(t*1.4+phase)*.06;mesh.material.emissiveIntensity=Math.max(.24,base+flicker);}});
     cameraRoomMotion.loadingBeacons.forEach(({el,phase})=>{const mesh=el.getObject3D("mesh");if(mesh?.material){const pulse=.12+.88*(.5+.5*Math.sin(t*4.2+phase));mesh.material.emissiveIntensity=pulse*1.35;el.object3D.scale.y=.92+Math.sin(t*4.2)*.08;}});
     if(phoneRinging){
