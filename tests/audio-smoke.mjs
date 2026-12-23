@@ -40,7 +40,7 @@ try {
   }
   await page.locator("#openSettingsMenu").click();
   await page.waitForSelector("#settingsModal:not([hidden])", { timeout: 5000 });
-  await page.locator('[data-close="settingsModal"]').click();
+  await page.locator('#settingsModal button[data-close="settingsModal"]').last().click();
 
   // A real click starts the shift and unlocks Web Audio under browser autoplay rules.
   await page.locator("#clockIn").click();
