@@ -22,5 +22,11 @@
     "scare_eyes": 13729,
     "fan_loop": 75330,
     "generator_loop": 68455
+  },
+  "runtime_layers": {
+    "menu_music": "Original menu theme, routed to the dedicated music bus.",
+    "adaptive_shift_score": "Original procedural minor-key instrumental score synthesized through Web Audio during active shifts. Harmonic tension, upper tones and low pulse density respond to animatronic threats, generator warnings and low power.",
+    "environmental_ambience": "Office room tone, electrical/ventilation drone and machinery loops, routed independently from music.",
+    "mixing": "Separate effects, music and environmental ambience master controls; shared dynamics compression and short-room reverb."
   }
 }
