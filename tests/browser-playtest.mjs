@@ -10,7 +10,6 @@ page.on("console", message => {
 });
 
 try {
-  await page.addInitScript(() => { Math.random = () => 0.5; });
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error(`Game returned HTTP ${response?.status()}`);
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
