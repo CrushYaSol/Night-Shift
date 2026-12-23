@@ -766,3 +766,81 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 }
 
 /* Keep F exclusively assigned to the flashlight/camera flash, never another key handler. */
+
+
+/* Final visual correction: keep the atmosphere, remove ceiling clutter and replace the menu layout. */
+.menu-screen{place-items:center start!important;background:#030605!important;isolation:isolate}
+.menu-artwork{inset:0!important;transform:none!important;filter:brightness(.92) contrast(1.08) saturate(.78)!important;
+  background-image:linear-gradient(90deg,#030605 0%,#030605ed 24%,#030605b8 43%,#03060535 72%,#03060524 100%),
+  linear-gradient(0deg,#030605b8 0%,transparent 40%,#03060545 100%),var(--menu-art,none)!important;
+  background-size:cover!important;background-position:center!important}
+.menu-artwork::before{content:none!important;display:none!important}
+.menu-artwork::after{content:""!important;position:absolute;inset:0!important;width:100%!important;height:100%!important;
+  background:linear-gradient(90deg,transparent 55%,#02050455 100%),radial-gradient(ellipse at 76% 48%,transparent 0%,#0004 76%,#0009 100%)!important}
+.menu-content{justify-self:start!important;align-self:center!important;margin:0 0 0 clamp(26px,8vw,150px)!important;
+  width:min(550px,49vw)!important;max-height:94vh!important;overflow-y:auto!important;padding:0!important;
+  text-align:left!important;background:transparent!important;border:0!important;border-left:0!important;
+  box-shadow:none!important;backdrop-filter:none!important}
+.menu-content .eyebrow{color:#b5b7a5!important;font-size:9px!important;letter-spacing:.24em!important;text-shadow:0 2px 8px #000}
+.menu-content h1{font-size:clamp(68px,8.5vw,126px)!important;line-height:.78!important;letter-spacing:.045em!important;
+  margin:20px 0 16px!important;color:#e5e1d2!important;text-shadow:0 5px 28px #000,0 0 28px #d5c49a22!important}
+.menu-content h1 span{display:block!important;margin-top:10px!important;font-size:.72em!important;letter-spacing:.24em!important;
+  color:#b7b99f!important;text-shadow:0 4px 22px #000!important}
+.menu-content .subtitle{max-width:430px!important;margin:0 0 34px!important;font:italic 15px/1.5 Georgia,serif!important;
+  color:#c2c2b2!important;text-shadow:0 2px 8px #000}
+.menu-section-heading{width:100%!important;margin:0 0 10px!important;color:#b5b7a5!important;font-size:9px!important}
+.menu-section-heading i{background:linear-gradient(90deg,#a99b78aa,transparent)!important}
+.shift-options{width:100%!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin:0!important}
+.shift-card{min-height:104px!important;padding:12px 13px!important;background:linear-gradient(145deg,#151b17ed,#080c0bea)!important;
+  border:1px solid #8a8b7466!important;box-shadow:0 10px 25px #0009!important}
+.shift-card-primary{background:linear-gradient(145deg,#34372b,#101510)!important;border-color:#b2a176!important}
+.shift-card-tutorial{background:linear-gradient(145deg,#202722,#0b100d)!important;border-color:#6c786d!important}
+.shift-card::after{border-color:#ffffff0a!important}
+.shift-card-title{font-size:15px!important;letter-spacing:.15em!important;color:#eee9d8!important}
+.shift-card-index{font-size:7px!important;color:#aeb2a0!important}
+.shift-card-meta{font-size:7px!important;color:#b1b4a7!important}
+.shift-card-mark{border:0!important;background:transparent!important;color:#c2b58f!important}
+.shift-card:hover,.shift-card:focus-visible{border-color:#e0d0a4!important;transform:translateY(-2px)!important}
+.menu-content .continue-button{margin:12px 0 0!important}
+.resources-heading{margin-top:22px!important}
+.menu-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin-top:0!important}
+.utility-card{min-height:52px!important;padding:8px 10px!important;background:#080d0bdc!important;border-color:#64706477!important}
+.utility-icon{flex-basis:27px!important;width:27px!important;height:27px!important;font-size:15px!important}
+.utility-copy b{font-size:8px!important;color:#e0dfd1!important}
+.utility-copy small{font-size:7px!important;color:#9ca699!important}
+.menu-foot{margin-top:15px!important;color:#777e70!important;text-align:left!important}
+@media(max-width:760px){
+ .menu-screen{place-items:center!important}
+ .menu-artwork{background-position:64% center!important}
+ .menu-content{justify-self:center!important;margin:0!important;width:min(540px,90vw)!important;max-height:92vh!important}
+ .menu-content h1{font-size:clamp(58px,13vw,88px)!important}
+ .menu-content .subtitle{margin-bottom:22px!important}
+ .shift-card{min-height:90px!important}
+}
+@media(max-height:700px) and (min-width:761px){
+ .menu-content h1{font-size:66px!important;margin:10px 0!important}
+ .menu-content .subtitle{margin-bottom:16px!important}
+ .shift-card{min-height:80px!important}
+ .resources-heading{margin-top:12px!important}
+ .utility-card{min-height:42px!important}
+}
+
+/* Render the 3D camera canvas as the only room image once the live target is copied.
+   The minimap and CRT effects stay layered above it; all CSS fallback scenery disappears. */
+#cameraFeed[data-live3d="true"]>.camera-fallback-canvas{display:block!important;visibility:visible!important;opacity:1!important;z-index:2!important}
+#cameraFeed[data-live3d="true"]> :not(.camera-fallback-canvas):not(.camera-map):not(.scanlines):not(.feed-flash){
+  display:none!important;visibility:hidden!important}
+#cameraFeed[data-live3d="true"]>.camera-map{display:block!important;visibility:visible!important;z-index:8!important}
+#cameraFeed[data-live3d="true"]>.scanlines,#cameraFeed[data-live3d="true"]>.feed-flash{display:block!important}
+
+/* A separate rechargeable flashlight cell, independent of the building's main power. */
+.flash-battery-hud{display:flex;flex-direction:column;gap:3px;width:72px;min-width:72px;margin:0 3px;color:#aab6a7;font:7px var(--mono);letter-spacing:.12em}
+.flash-battery-hud>span{display:flex;justify-content:space-between;gap:5px;white-space:nowrap}
+.flash-battery-hud b{font-weight:normal;color:#d6d7c3}
+.flash-battery-hud>i{display:block;height:4px;background:#222b25;border:1px solid #56625466;overflow:hidden}
+.flash-battery-hud em{display:block;width:100%;height:100%;background:#a6b98e;transition:width .18s linear}
+.flash-battery-hud.low b{color:#d58c78}
+.flash-battery-hud.low em{background:#b85b4d}
+.flash-battery-hud.charging em{background:#91b69a}
+@media(max-width:520px){.flash-battery-hud{width:52px;min-width:52px;font-size:6px}.hud-right{gap:5px}}
+/* The live 3D frame is a camera image, not a canvas covered by the old CSS room mockup. */
