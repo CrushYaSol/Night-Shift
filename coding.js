@@ -14,20 +14,17 @@
   const SETTINGS_KEY = "nightShift3D_settings_v1";
   const LEGACY_SAVE_KEYS = ["nightShiftSave_v4", "nightShiftSave_v3", "nightShiftSave_v2"];
   const LEGACY_SETTINGS_KEYS = ["nightShiftSettings_v5", "nightShiftSettings_v4"];
-  const HOTKEY_CAMERAS = ["stage", "dining", "west", "east", "storage", "kitchen", "arcade", "backstage", "loading"];
+  // Number cameras from the office outward: nearest pair first, then each deeper pair.
+  const HOTKEY_CAMERAS = ["west", "east", "storage", "loading", "arcade", "kitchen", "stage", "backstage", "dining"];
   const cameraMapPoints = {
     stage:[104,150],backstage:[332,118],dining:[412,310],arcade:[92,390],kitchen:[400,518],
     storage:[98,676],loading:[406,710],west:[188,822],east:[334,822]
   };
   const cameraMapLinks = [["stage","backstage"],["backstage","dining"],["stage","arcade"],["arcade","storage"],["storage","west"],["dining","kitchen"],["kitchen","loading"],["loading","east"],["west","east"]];
   const cameraLabels = {stage:"MAIN STAGE",dining:"DINING ROOM",west:"WEST HALL",east:"EAST HALL",storage:"PARTS STORAGE",kitchen:"KITCHEN",arcade:"ARCADE",backstage:"BACKSTAGE",loading:"LOADING DOCK"};
-  const cameraNumbers = {stage:"01",dining:"02",west:"03",east:"04",storage:"05",kitchen:"06",arcade:"07",backstage:"08",loading:"09"};
+  const cameraNumbers = {west:"01",east:"02",storage:"03",loading:"04",arcade:"05",kitchen:"06",stage:"07",backstage:"08",dining:"09"};
 
-  const cameraNames = {
-    stage: "CAM 01 / MAIN STAGE", dining: "CAM 02 / DINING ROOM", west: "CAM 03 / WEST HALL",
-    east: "CAM 04 / EAST HALL", storage: "CAM 05 / PARTS STORAGE", kitchen: "CAM 06 / KITCHEN",
-    arcade: "CAM 07 / ARCADE", backstage: "CAM 08 / BACKSTAGE", loading: "CAM 09 / LOADING DOCK"
-  };
+  const cameraNames = Object.fromEntries(Object.entries(cameraLabels).map(([key,label])=>[key,`CAM ${cameraNumbers[key]} / ${label}`]));
 
   const records = [
     { id:0, title:"STAFF MEMO 01", rarity:"COMMON", text:"The dining lights are to remain on until the last employee leaves. Do not count the chairs after midnight. The manager says the old building makes noises. The manager has never worked a night shift." },
@@ -920,8 +917,9 @@
       positions[i*3+2]=rand(-5.7,1.55);
     }
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    const material=new THREE.PointsMaterial({color:0x9b927e,size:.0085,transparent:true,opacity:.075,depthWrite:false,sizeAttenuation:true});
-    officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes";officeDust.frustumCulled=false;root.object3D.add(officeDust);
+    // Disable free-floating dust motes: they read as unexplained objects in the office.
+    const material=new THREE.PointsMaterial({color:0x9b927e,size:.004,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
+    officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes-disabled";officeDust.visible=false;officeDust.frustumCulled=false;root.object3D.add(officeDust);
   }
 
   function configureSceneRendering(){
@@ -1246,24 +1244,17 @@
     sphere(mascot,"mascotHead","0 .42 0",[.42,.38,.34],"#49352a");sphere(mascot,"mascotBody","0 -.05 0",[.32,.48,.29],"#4a372c");
     sphere(mascot,"mascotEyeL","-.15 .48 .29",[.055,.075,.035],"#eee2c4");sphere(mascot,"mascotEyeR",".15 .48 .29",[.055,.075,.035],"#eee2c4");cylinder(mascot,"mascotHat","0 .83 0",.25,.12,"#161a18");
     const mascotHit=sphere(mascot,"mascotHitbox","0 .35 .05",[.48,.75,.42],"#ffffff",{opacity:0});mascotHit.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double");mascotHit.classList.add("secret-target");mascotHit.dataset.action="mascot";interactiveEls.mascot=mascotHit;
-    // Centered caged pendant: a compact warm practical with a defined reflector and protective bars.
-    // Its spot is aimed at the office floor and falls off before the side-hall entrances.
+    // A slim rectangular industrial pendant: no circular cage or eye-like reflector.
+    // The warm tube is shielded by a shallow metal hood and lights only the desk-side floor.
     const pendant=aEntity(root,"a-entity",{position:"0 3.59 .12"},"officePendantAssembly");
-    cylinder(pendant,"pendantCanopy","0 .015 0",.17,.055,"#3c443d","0 0 0",{metalness:.56});
-    cylinder(pendant,"pendantCord","0 -.235 0",.018,.43,"#252c27","0 0 0",{metalness:.38});
-    cylinder(pendant,"pendantNeck","0 -.455 0",.095,.10,"#555a4b","0 0 0",{metalness:.62});
-    aEntity(pendant,"a-entity",{geometry:"primitive: cone; radiusBottom:.34; radiusTop:.14; height:.24; segments:24",position:"0 -.61 0",material:"color:#4a4b3d; roughness:.48; metalness:.52; side:double"},"pendantReflector");
-    cylinder(pendant,"pendantLowerRim","0 -.735 0",.345,.045,"#68644d","0 0 0",{metalness:.62});
-    sphere(pendant,"pendantBulb","0 -.80 0",[.105,.105,.105],"#e3c58b",{emissive:"#d9a45d",emissiveIntensity:.85,roughness:.24});
-    torus(pendant,"pendantCageUpper","0 -.75 0",.285,.014,"#8b8b75","90 0 0");
-    torus(pendant,"pendantCageLower","0 -.99 0",.285,.014,"#777866","90 0 0");
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4,x=Math.cos(a)*.285,z=Math.sin(a)*.285;
-      cylinder(pendant,`pendantCageBar${i}`,`${x} -.87 ${z}`,.012,.25,"#777b69","0 0 0",{metalness:.72});
-    }
-    sphere(pendant,"pendantFinial","0 -1.035 0",[.055,.05,.055],"#68634d",{metalness:.58});
+    box(pendant,"pendantCanopy","0 .015 0",[.52,.07,.24],"#353d36",{metalness:.58});
+    for(const x of [-.19,.19])cylinder(pendant,`pendantSuspension${x}`,`${x} -.22 0`,.012,.40,"#252c27","0 0 0",{metalness:.48});
+    box(pendant,"pendantHousing","0 -.43 0",[1.18,.18,.48],"#3a433c",{metalness:.62,roughness:.5});
+    box(pendant,"pendantShade","0 -.535 0",[1.05,.055,.39],"#6c6a55",{metalness:.48,roughness:.55});
+    box(pendant,"pendantDiffuser","0 -.572 0",[.86,.018,.22],"#d3bd8c",{emissive:"#c6a66b",emissiveIntensity:.42,roughness:.32});
+    for(const x of [-.48,.48])box(pendant,`pendantEndCap${x}`,`${x} -.54 0`,[.06,.075,.43],"#252e29",{metalness:.62});
     aEntity(root,"a-entity",{position:"0 .34 .12"},"pendantAim");
-    lampEl=aEntity(root,"a-entity",{position:"0 2.98 .12",light:"type: spot; color: #d9b47e; intensity: 1.02; angle: 46; penumbra: .82; distance: 5.1; decay: 2; target: #pendantAim; castShadow: true"},"ceilingLamp");
+    lampEl=aEntity(root,"a-entity",{position:"0 2.98 .12",light:"type: spot; color: #d9b47e; intensity: .92; angle: 42; penumbra: .84; distance: 4.7; decay: 2; target: #pendantAim; castShadow: true"},"ceilingLamp");
     pointLight(root,"posterWash","-3.4 3.1 -5.7","#806b4b",.016,2.8);pointLight(root,"deskGlow","0 2.7 -3.6","#a68b60",.022,2.6);
     for(const side of [-1,1])pointLight(root,`officeSconce${side}`,`${side*5.4} 2.4 -1.0`,side===-1?"#a34c3e":"#687f76",.004,1.25);
     // Compact rear service alcove with clear architectural boundaries and a practical work light.
@@ -2899,6 +2890,7 @@
       if(cameraTransitionTimer)clearTimeout(cameraTransitionTimer);
       cameraTransitionTimer=queueGameEvent(()=>{monitorClosing=false;cameraTransitionTimer=null;updateScene();},380);
     }else{
+      if(flashlight){flashlight=false;updateHUD();}
       cameraOpen=true;monitorClosing=false;monitorZoomTarget=1;cameraChannel="stage";lastCameraRender=0;
       applyCameraTexture(cameraFallbackTextures.stage);
       focusView(0,0);
@@ -3720,7 +3712,7 @@
     else if(k==="d"){e.preventDefault();toggleDoor("right");}
     else if(k==="s"){e.preventDefault();faceGenerator();}
     else if(k==="w"){e.preventDefault();toggleMonitor();}
-    else if(k==="f"){e.preventDefault();cameraOpen?cameraFlash():toggleFlashlight();}
+    else if(k==="f"){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();cameraOpen?cameraFlash():toggleFlashlight();}
     else if(k===" "){e.preventDefault();sealVent();}
     else if(cameraOpen&&["1","2","3","4","5","6","7","8","9"].includes(k)){selectCamera(HOTKEY_CAMERAS[Number(k)-1],true);}
   }
@@ -3751,8 +3743,8 @@
     $("clockSetting").addEventListener("change",e=>{settings.clock=e.target.value;saveSettings();});
     for(const [id,key,out] of [["sensitivitySetting","sensitivity","sensitivityOutput"],["volumeSetting","volume","volumeOutput"],["ambientSetting","ambient","ambientOutput"],["environmentSetting","environment","environmentOutput"]])$(id).addEventListener("input",e=>{settings[key]=Number(e.target.value);$(out).textContent=`${settings[key]}%`;if(key==="volume"&&sfxBus)sfxBus.gain.value=settings.volume/100;if(key==="ambient"&&musicBus)musicBus.gain.value=settings.ambient/100;if(key==="environment"&&ambienceBus)ambienceBus.gain.value=settings.environment/100;saveSettings();});
     $("hintSetting").addEventListener("change",e=>{settings.hints=e.target.checked;saveSettings();});$("motionSetting").addEventListener("change",e=>{settings.reduceMotion=e.target.checked;saveSettings();});$("accessibilitySetting").addEventListener("change",e=>{settings.accessibility=e.target.checked;saveSettings();});
-    document.addEventListener("keydown",onKeyDown);
-    document.addEventListener("keyup",onKeyUp);
+    document.addEventListener("keydown",onKeyDown,true);
+    document.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
   function loadMenuArtwork(){fetch("assets/images/menu_background.jpg.b64").then(response=>{if(!response.ok)throw new Error("Menu artwork unavailable");return response.text();}).then(data=>{const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",`url("data:image/jpeg;base64,${data.trim()}")`);}).catch(error=>console.warn("Menu artwork unavailable; using CSS background",error));}
