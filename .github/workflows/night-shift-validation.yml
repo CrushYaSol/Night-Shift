@@ -44,7 +44,7 @@ jobs:
           for (const key of Object.keys(audioManifest.files)) exists(path.join('assets/audio', key + '.ogg'));
 
           const html = fs.readFileSync('index.html', 'utf8');
-          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
           console.log('All manifests, entry points, model/audio/texture assets, and HTML IDs passed.');
