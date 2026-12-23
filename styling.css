@@ -482,6 +482,7 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 
 /* Shift loading interstitial */
 .loading-screen{position:absolute;z-index:150;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1b2921 0,#080e0c 48%,#010303 100%);opacity:1;transition:opacity .28s ease}
+.loading-screen[hidden]{display:none!important}
 .loading-screen.loading-out{opacity:0;pointer-events:none}
 .loading-grain{position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 .loading-frame{position:relative;z-index:1;width:min(460px,84vw);padding:30px 26px;border:1px solid #65796b;background:linear-gradient(145deg,#111c16ed,#050908ed);box-shadow:0 20px 70px #000d,inset 0 0 30px #9ab99b0b;text-align:center}
