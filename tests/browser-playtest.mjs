@@ -10,6 +10,7 @@ page.on("console", message => {
 });
 
 try {
+  await page.addInitScript(() => { Math.random = () => 0.5; });
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error(`Game returned HTTP ${response?.status()}`);
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
@@ -50,7 +51,7 @@ try {
   await page.waitForTimeout(700);
 
   // Let the first-night AI event window begin; ensure the scene remains responsive.
-  await page.waitForTimeout(65000);
+  await page.waitForTimeout(78000);
   await page.screenshot({ path: "night-shift-browser-test.png", fullPage: true });
   const result = await page.evaluate(() => ({
     title: document.title,
