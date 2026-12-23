@@ -80,7 +80,7 @@
     power: { title:"The building went dark.", name:"POWER FAILURE", text:"The monitor faded, then the desk fan slowed. Something moved in the silence that followed.", tip:"The base load never drops below one unit. Active systems compound on top of it; an illuminated auxiliary-load bar means the generator has stopped." }
   };
 
-  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, hints:false, reduceMotion:true, accessibility:false, clock:"digital" };
+  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, environment:38, hints:false, reduceMotion:true, accessibility:false, clock:"digital" };
   let settings = { ...defaultSettings };
   let state = "menu";
   let night = 1, isTutorial = false, hour = 0, power = 100, elapsed = 0, lastTick = 0;
@@ -103,7 +103,7 @@
   let customNightLevels={...DEFAULT_CUSTOM_LEVELS},customNightRunLevels={...DEFAULT_CUSTOM_LEVELS},customNightActive=false,customNightWins=0,customNightBest=0;
   let attendantActive=false,attendantProgress=0,attendantChannel="loading",attendantLastStage=0,attendantVersion=0;
   const AUDIO_ASSET_NAMES=["menu_theme","office_ambience","eyes_scan","moth_duct","hush_steps","shutter_close","vent_seal","generator_start","fan_switch","monitor_toggle","camera_flash","scare_hush","scare_moth","scare_usher","scare_tallow","scare_wicker","scare_sleeper","scare_eyes","fan_loop","generator_loop"];
-  let audio = null, sfxBus = null, musicBus = null, audioCompressor=null, audioReverb=null, audioReverbReturn=null, audioBuffers=new Map(), audioBufferPromises=new Map(), audioPreloadStarted=false, ambientNodes = [], fanOsc = null, eyesScanNodes = [], eyesScanGain = null;
+  let audio = null, sfxBus = null, musicBus = null, ambienceBus=null, audioCompressor=null, audioReverb=null, audioReverbReturn=null, audioBuffers=new Map(), audioBufferPromises=new Map(), audioPreloadStarted=false, ambientNodes = [], adaptiveScoreNodes=[], adaptiveScoreActive=false, adaptiveScoreStep=0, fanOsc = null, eyesScanNodes = [], eyesScanGain = null;
   let assetLoopPlayers = new Map(), assetTemplates = {}, assetTemplatePromises = {}, assetMotionProfiles = {}, assetVisuals = {}, galleryAssetLoads = new Set(), environmentTextureCache = {}, characterTexturesRequested=false;
   let sceneEl, cameraEl, cameraRig, root, torchEl, torchFillEl, heldFlashlight, lampEl, fanRotor, clockHourHand, clockMinuteHand, leftShutter, rightShutter, ventCover, eyesGroup, eyesOpenGroup, eyesClosedGroup;
   let sceneInitialized = false, officeDust = null;
@@ -218,6 +218,7 @@
     settings.sensitivity = clamp(Number(settings.sensitivity) || 55, 10, 100);
     settings.volume = clamp(Number(settings.volume ?? 65), 0, 100);
     settings.ambient = clamp(Number(settings.ambient ?? 24), 0, 100);
+    settings.environment = clamp(Number(settings.environment ?? 38), 0, 100);
     settings.clock = settings.clock === "analog" ? "analog" : "digital";
   }
   const translations = {
@@ -241,9 +242,11 @@
     $("sensitivitySetting").value = settings.sensitivity; $("sensitivityOutput").textContent = `${settings.sensitivity}%`;
     $("volumeSetting").value = settings.volume; $("volumeOutput").textContent = `${settings.volume}%`;
     $("ambientSetting").value = settings.ambient; $("ambientOutput").textContent = `${settings.ambient}%`;
+    $("environmentSetting").value = settings.environment; $("environmentOutput").textContent = `${settings.environment}%`;
     $("hintSetting").checked = !!settings.hints; $("motionSetting").checked = !!settings.reduceMotion; $("accessibilitySetting").checked = !!settings.accessibility;
     if (sfxBus) sfxBus.gain.value = settings.volume / 100;
     if (musicBus) musicBus.gain.value = settings.ambient / 100;
+    if (ambienceBus) ambienceBus.gain.value = settings.environment / 100;
     document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
     document.body.classList.toggle("accessibility-on", !!settings.accessibility);
     applyLanguage();
@@ -340,12 +343,12 @@
     try {
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       if(!audio){
-        audio=new AC();sfxBus=audio.createGain();musicBus=audio.createGain();
-        sfxBus.gain.value=settings.volume/100;musicBus.gain.value=settings.ambient/100;
+        audio=new AC();sfxBus=audio.createGain();musicBus=audio.createGain();ambienceBus=audio.createGain();
+        sfxBus.gain.value=settings.volume/100;musicBus.gain.value=settings.ambient/100;ambienceBus.gain.value=settings.environment/100;
         audioCompressor=audio.createDynamicsCompressor();
         audioCompressor.threshold.value=-19;audioCompressor.knee.value=16;audioCompressor.ratio.value=2.35;
         audioCompressor.attack.value=.004;audioCompressor.release.value=.24;
-        sfxBus.connect(audioCompressor);musicBus.connect(audioCompressor);audioCompressor.connect(audio.destination);
+        sfxBus.connect(audioCompressor);musicBus.connect(audioCompressor);ambienceBus.connect(audioCompressor);audioCompressor.connect(audio.destination);
         audioReverb=audio.createConvolver();
         const length=Math.max(1,Math.floor(audio.sampleRate*.82)),impulse=audio.createBuffer(2,length,audio.sampleRate);
         for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++){const decay=Math.pow(1-i/length,2.8);data[i]=(Math.random()*2-1)*decay*.42;}}
@@ -370,7 +373,7 @@
     AUDIO_ASSET_NAMES.forEach(name=>loadAssetBuffer(name));
   }
   function connectAssetOutput(amp,panner,bus,reverbSend=.075){
-    const destination=bus==="music"?musicBus:sfxBus,output=panner||amp;
+    const destination=bus==="music"?musicBus:bus==="ambience"?ambienceBus:sfxBus,output=panner||amp;
     if(panner)amp.connect(panner);
     output.connect(destination);
     let send=null;
@@ -437,7 +440,7 @@
       const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;osc.type=type;osc.frequency.setValueAtTime(Math.max(1,freq),now);
       if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),now+duration);
       gain.gain.setValueAtTime(Math.max(.0001,volume),now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-      const dest=bus==="music"?musicBus:sfxBus;if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);osc.connect(gain);gain.connect(p);p.connect(dest);}else{osc.connect(gain);gain.connect(dest);}
+      const dest=bus==="music"?musicBus:bus==="ambience"?ambienceBus:sfxBus;if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);osc.connect(gain);gain.connect(p);p.connect(dest);}else{osc.connect(gain);gain.connect(dest);}
       osc.start(now);osc.stop(now+duration);
     }catch(_){}
   }
@@ -447,17 +450,17 @@
   }
   function startAmbience() {
     if(!audio)return;
-    const assetStarted=startAssetLoop("office_ambience",{bus:"music",gain:.68});
+    const assetStarted=startAssetLoop("office_ambience",{bus:"ambience",gain:.68});
     if(!assetStarted&&!ambientNodes.length){
       const a=audio.createOscillator(),b=audio.createOscillator(),g1=audio.createGain(),g2=audio.createGain(),filter=audio.createBiquadFilter();
       a.type="sine";a.frequency.value=43;b.type="triangle";b.frequency.value=52;g1.gain.value=.13;g2.gain.value=.055;filter.type="lowpass";filter.frequency.value=180;
-      a.connect(g1);b.connect(g2);g1.connect(filter);g2.connect(filter);filter.connect(musicBus);a.start();b.start();ambientNodes=[a,b];
+      a.connect(g1);b.connect(g2);g1.connect(filter);g2.connect(filter);filter.connect(ambienceBus);a.start();b.start();ambientNodes=[a,b];
     }
     startAssetLoop("generator_loop",{bus:"sfx",gain:.12});
-    function pulse(){if(state!=="playing")return;if(!assetStarted)tone(pick([82,98,110,146]),rand(1.1,2),"sine",.014,rand(-.25,.25),null,"music");queueGameEvent(pulse,rand(6500,10500));}queueGameEvent(pulse,3200);
+    function pulse(){if(state!=="playing")return;if(!assetStarted)tone(pick([82,98,110,146]),rand(1.1,2),"sine",.014,rand(-.25,.25),null,"ambience");queueGameEvent(pulse,rand(6500,10500));}queueGameEvent(pulse,3200);
   }
   function stopAmbience(){ambientNodes.forEach(n=>{try{n.stop()}catch(_){}});ambientNodes=[];if(fanOsc){try{fanOsc.stop()}catch(_){}fanOsc=null;}stopAssetLoop("office_ambience",.28);stopAssetLoop("generator_loop",.22);stopAssetLoop("fan_loop",.18);stopAssetLoop("menu_theme",.3);}
-  function setMuted(){document.body.classList.toggle("muted");const off=document.body.classList.contains("muted");if(sfxBus)sfxBus.gain.value=off?0:settings.volume/100;if(musicBus)musicBus.gain.value=off?0:settings.ambient/100;toast(off?"SOUND OFF":"SOUND ON",1000);if(!off){tone(440,.06,"sine",.04);if(state==="menu")startMenuMusic();}}
+  function setMuted(){document.body.classList.toggle("muted");const off=document.body.classList.contains("muted");if(sfxBus)sfxBus.gain.value=off?0:settings.volume/100;if(musicBus)musicBus.gain.value=off?0:settings.ambient/100;if(ambienceBus)ambienceBus.gain.value=off?0:settings.environment/100;toast(off?"SOUND OFF":"SOUND ON",1000);if(!off){tone(440,.06,"sine",.04);if(state==="menu")startMenuMusic();}}
   function playStaticWarning(duration=2){
     const d=clamp(duration,1.15,2);
     noise(d*.90,.095,0,3400);
@@ -3521,7 +3524,7 @@
     $("cameraFlash").addEventListener("click",cameraFlash);
     $("languageSetting").addEventListener("change",e=>{settings.language=e.target.value;saveSettings();});
     $("clockSetting").addEventListener("change",e=>{settings.clock=e.target.value;saveSettings();});
-    for(const [id,key,out] of [["sensitivitySetting","sensitivity","sensitivityOutput"],["volumeSetting","volume","volumeOutput"],["ambientSetting","ambient","ambientOutput"]])$(id).addEventListener("input",e=>{settings[key]=Number(e.target.value);$(out).textContent=`${settings[key]}%`;if(key==="volume"&&sfxBus)sfxBus.gain.value=settings.volume/100;if(key==="ambient"&&musicBus)musicBus.gain.value=settings.ambient/100;saveSettings();});
+    for(const [id,key,out] of [["sensitivitySetting","sensitivity","sensitivityOutput"],["volumeSetting","volume","volumeOutput"],["ambientSetting","ambient","ambientOutput"],["environmentSetting","environment","environmentOutput"]])$(id).addEventListener("input",e=>{settings[key]=Number(e.target.value);$(out).textContent=`${settings[key]}%`;if(key==="volume"&&sfxBus)sfxBus.gain.value=settings.volume/100;if(key==="ambient"&&musicBus)musicBus.gain.value=settings.ambient/100;if(key==="environment"&&ambienceBus)ambienceBus.gain.value=settings.environment/100;saveSettings();});
     $("hintSetting").addEventListener("change",e=>{settings.hints=e.target.checked;saveSettings();});$("motionSetting").addEventListener("change",e=>{settings.reduceMotion=e.target.checked;saveSettings();});$("accessibilitySetting").addEventListener("change",e=>{settings.accessibility=e.target.checked;saveSettings();});
     document.addEventListener("keydown",onKeyDown);
     document.addEventListener("keyup",onKeyUp);
