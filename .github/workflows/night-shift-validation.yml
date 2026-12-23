@@ -1,0 +1,39 @@
+name: Night Shift validation
+
+on:
+  push:
+    branches:
+      - main
+      - night-shift-v18-dev
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check coding.js
+      - name: Validate asset manifests
+        run: |
+          node -e "for (const file of ['assets/asset_manifest.json', 'assets/models/model_manifest.json', 'assets/audio/audio_manifest.json', 'assets/animations/entity_motions.json']) { JSON.parse(require('node:fs').readFileSync(file, 'utf8')); console.log('Valid JSON:', file); }"
+      - name: Verify required entry points and core assets
+        run: |
+          test -s index.html
+          test -s styling.css
+          test -s coding.js
+          test -s assets/models/hush.glb
+          test -s assets/models/moth.glb
+          test -s assets/models/usher.glb
+          test -s assets/models/tallow.glb
+          test -s assets/models/wicker.glb
+          test -s assets/models/sleeper.glb
+          test -s assets/models/eyes.glb
+          test -s assets/audio/eyes_scan.ogg
