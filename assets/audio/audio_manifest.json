@@ -1,0 +1,26 @@
+{
+  "format": "ogg-vorbis",
+  "sample_rate": 44100,
+  "files": {
+    "menu_theme": 222453,
+    "office_ambience": 172169,
+    "eyes_scan": 65445,
+    "moth_duct": 18778,
+    "hush_steps": 10005,
+    "shutter_close": 10252,
+    "vent_seal": 11540,
+    "generator_start": 15235,
+    "fan_switch": 7261,
+    "monitor_toggle": 7169,
+    "camera_flash": 6635,
+    "scare_hush": 15590,
+    "scare_moth": 15181,
+    "scare_usher": 16143,
+    "scare_tallow": 16004,
+    "scare_wicker": 16545,
+    "scare_sleeper": 14730,
+    "scare_eyes": 13729,
+    "fan_loop": 75330,
+    "generator_loop": 68455
+  }
+}

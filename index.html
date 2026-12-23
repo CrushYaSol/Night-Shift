@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#050709">
+  <title>Night Shift — 3D Web Edition</title>
+  <link rel="stylesheet" href="styling.css">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="coding.js" defer></script>
+</head>
+<body>
+  <main id="game">
+    <section id="menu" class="screen menu-screen">
+      <div class="menu-grain"></div>
+      <div class="menu-content">
+        <p class="eyebrow">MERIDIAN FAMILY ENTERTAINMENT · STAFF TERMINAL 04</p>
+        <h1>NIGHT <span>SHIFT</span></h1>
+        <p class="subtitle">The building closes at midnight. Your shift does not.</p>
+        <div class="menu-section-heading"><span>SHIFT ACCESS</span><i></i></div>
+        <div class="shift-options" aria-label="Choose a shift">
+          <button id="clockIn" class="shift-card shift-card-primary" type="button">
+            <span class="shift-card-top"><span class="shift-card-index">01 / STANDARD SHIFT</span><span class="shift-card-mark" aria-hidden="true">▶</span></span>
+            <span class="shift-card-title" id="clockInLabel">CLOCK IN</span>
+            <span class="shift-card-meta" id="clockInMeta">NIGHT 1 · BEGIN YOUR SHIFT</span>
+          </button>
+          <button id="practice" class="shift-card shift-card-tutorial" type="button">
+            <span class="shift-card-top"><span class="shift-card-index">00 / ORIENTATION</span><span class="shift-card-mark tutorial-mark" aria-hidden="true">⌁</span></span>
+            <span class="shift-card-title" id="practiceLabel">TUTORIAL</span>
+            <span class="shift-card-meta" id="practiceMeta">NIGHT 0 · LEARN THE SYSTEMS</span>
+          </button>
+        </div>
+        <button id="continueShift" class="secondary-button continue-button" hidden>CONTINUE SHIFT</button>
+        <button id="customNightCard" class="shift-card custom-night-entry" type="button" hidden>
+          <span class="shift-card-top"><span class="shift-card-index">POST-CAMPAIGN / FREE CONFIGURATION</span><span class="shift-card-mark" aria-hidden="true">⚙</span></span>
+          <span class="shift-card-title">CUSTOM NIGHT</span>
+          <span class="shift-card-meta">CHOOSE THE ROSTER · SET EACH DIFFICULTY</span>
+        </button>
+        <div class="menu-section-heading resources-heading"><span>TERMINAL RESOURCES</span><i></i></div>
+        <div class="menu-links" aria-label="Terminal resources">
+          <button id="openManual" class="utility-card" type="button">
+            <span class="utility-icon" aria-hidden="true">▤</span><span class="utility-copy"><b id="openManualLabel">FIELD MANUAL</b><small id="openManualDesc">Controls &amp; procedures</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button id="openSettingsMenu" class="utility-card" type="button">
+            <span class="utility-icon" aria-hidden="true">⚙</span><span class="utility-copy"><b id="openSettingsLabel">SETTINGS</b><small id="openSettingsDesc">Audio &amp; display</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button id="openArchive" class="utility-card" type="button">
+            <span class="utility-icon" aria-hidden="true">▣</span><span class="utility-copy"><b id="openArchiveLabel">ENTITY ARCHIVE</b><small id="openArchiveDesc">Models &amp; recovered files</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div id="archivePanel" class="archive-panel" hidden>
+          <div class="panel-head"><span>ARCHIVE / RECOVERED</span><button id="closeArchive" class="close-button">×</button></div>
+          <div id="archiveEntries" class="archive-entries"></div>
+          <div id="sightingSummary" class="sighting-summary" hidden></div>
+        </div>
+        <div id="lessonPanel" class="lesson-panel" hidden>
+          <div class="panel-head">LESSONS LEARNED</div>
+          <div id="lessonEntries"></div>
+        </div>
+        <p class="menu-foot">FIVE NIGHTS · SEVEN PRESENCES · ONE SEALED PERSONNEL FILE</p>
+      </div>
+    </section>
+
+    <section id="officeUI" class="screen office-ui" hidden>
+      <a-scene id="world" embedded fog="type: exponential; color: #010302; density: 0.032" renderer="antialias: false; colorManagement: true; physicallyCorrectLights: false; sortObjects: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+        <a-entity id="worldRoot"></a-entity>
+        <a-entity id="cameraRig" position="0 1.58 0">
+          <a-entity id="playerCamera" camera="active: true; fov: 52" look-controls="enabled: false" wasd-controls="enabled: false">
+            <a-entity id="mouseCursor" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable, .secret-target; far: 22"></a-entity>
+            <a-entity id="torchLight" light="type: spot; color: #fff0cf; intensity: 0; angle: 33; penumbra: 0.72; distance: 19; decay: 1.18; target: #torchAim; castShadow: false" position="0.34 -0.27 -0.81" rotation="0 0 0"></a-entity>
+            <a-entity id="torchAim" position="0.34 -0.27 -12.8"></a-entity>
+            <a-entity id="torchFill" light="type: point; color: #ffe7be; intensity: 0; distance: 3.8; decay: 2" position="0.34 -0.27 -0.81"></a-entity>
+          </a-entity>
+        </a-entity>
+      </a-scene>
+
+      <header class="hud">
+        <div class="hud-left">
+          <div id="digitalClock" class="digital-clock">12 AM</div>
+          <div id="nightLabel" class="night-label">NIGHT 1</div>
+        </div>
+        <div class="hud-center">
+          <div class="power-line"><span id="powerValue">100%</span><span class="power-label">POWER</span></div>
+          <div class="power-track"><i id="powerBar"></i></div>
+          <div id="usageMeter" class="usage-meter" title="Power usage"><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div><div id="generatorLoad" class="generator-load" title="Additional load while the generator is offline"></div><small id="generatorReadout" class="generator-readout" hidden>GENERATOR ONLINE</small>
+        </div>
+        <div class="hud-right">
+          <span id="flashIndicator" class="flash-indicator" title="Flashlight off">◉</span>
+          <button id="settingsButton" class="hud-button" title="Settings">⚙</button>
+          <button id="manualButton" class="hud-button" title="Field manual">?</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast" aria-live="polite"></div>
+      <div id="eyesEventOverlay" class="eyes-event-overlay" hidden aria-hidden="true">
+        <div class="eyes-event-glass">
+          <div class="eyes-event-static"></div>
+          <div class="eyes-event-row">
+            <span class="event-eye eye-small"><i></i></span>
+            <span class="event-eye eye-mid"><i></i></span>
+            <span class="event-eye eye-main"><i></i></span>
+            <span class="event-eye eye-mid"><i></i></span>
+            <span class="event-eye eye-small"><i></i></span>
+          </div>
+          <div class="eyes-event-scanline"></div>
+        </div>
+      </div>
+      <div id="cursorLabel" class="cursor-label" hidden></div>
+      <div id="generatorPrompt" class="generator-prompt" hidden aria-live="polite">
+        <strong>MANUAL GENERATOR</strong><span>Hold the crank wheel to restore the drive.</span>
+        <div class="generator-progress"><i id="generatorCrankFill"></i></div>
+        <small id="generatorCrankStatus">HOLD S TO FACE THE GENERATOR</small>
+      </div>
+      <div id="cameraPanel" class="camera-panel" hidden>
+        <div class="monitor-shell">
+          <div class="monitor-header"><span id="cameraName">CAM 01 / MAIN STAGE</span><span class="rec"><i></i> REC</span><span id="cameraTime">12 AM</span></div>
+          <div id="cameraFeed" class="camera-feed feed-stage">
+            <canvas id="cameraFallbackCanvas" class="camera-fallback-canvas" aria-hidden="true"></canvas>
+            <div class="feed-ceiling"></div><div class="feed-wall back"></div><div class="feed-wall left"></div><div class="feed-wall right"></div><div class="feed-floor"></div>
+            <div class="feed-prop prop-one"></div><div class="feed-prop prop-two"></div><div id="feedAnimatronic" class="feed-animatronic"></div><div id="feedEyes" class="feed-eyes" hidden><i></i><i></i><i></i><i></i><i></i></div>
+            <div id="feedFlash" class="feed-flash"></div><div class="scanlines"></div>
+          </div>
+          <div class="camera-controls">
+            <div class="camera-map" aria-label="Camera map">
+              <svg viewBox="0 0 240 124" class="map-lines" aria-hidden="true"><path d="M120 16V37H46V57M120 37H194V57M46 76V93H120M194 76V93H120V111"/></svg>
+              <button class="map-node stage active" data-camera="stage"><b>01</b><small>STAGE</small></button>
+              <button class="map-node dining" data-camera="dining"><b>02</b><small>DINING</small></button>
+              <button class="map-node west" data-camera="west"><b>03</b><small>WEST HALL</small></button>
+              <button class="map-node east" data-camera="east"><b>04</b><small>EAST HALL</small></button>
+              <button class="map-node storage" data-camera="storage"><b>05</b><small>STORAGE</small></button>
+              <button class="map-node kitchen" data-camera="kitchen"><b>06</b><small>KITCHEN</small></button>
+              <button class="map-node arcade" data-camera="arcade"><b>07</b><small>ARCADE</small></button>
+              <button class="map-node backstage" data-camera="backstage"><b>08</b><small>BACKSTAGE</small></button>
+              <button class="map-node loading" data-camera="loading"><b>09</b><small>LOADING</small></button>
+            </div>
+            <div class="camera-actions"><span id="feedStatus">NO MOVEMENT</span><button id="cameraFlash" class="camera-flash">FLASH <kbd>F</kbd></button><span class="camera-hint">1–9 · W LOWER</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="modelGalleryPanel" class="model-gallery-panel" hidden>
+        <div class="model-gallery-head"><span>MERIDIAN / ENTITY ARCHIVE</span><button id="closeModelGallery" class="gallery-close">RETURN</button></div>
+        <div class="gallery-tabs">
+          <button data-gallery-tab="models" class="selected">ENTITY GALLERY</button>
+          <button data-gallery-tab="records">RECOVERED FILES & LESSONS</button>
+          <span id="galleryProgress">FILES RECOVERED 0 / 16</span>
+        </div>
+        <div id="galleryModelsPanel">
+          <div class="model-gallery-info"><strong id="galleryModelName">ALL KNOWN ENTITIES</strong><span id="galleryModelDescription">Seven catalogued presences · drag to inspect the 3D lineup</span></div>
+          <div class="model-gallery-selectors">
+            <button data-gallery-model="all" class="selected">ALL ENTITIES</button>
+            <button data-gallery-model="hush">HUSH</button>
+            <button data-gallery-model="moth">MOTH</button>
+            <button data-gallery-model="usher">THE USHER</button>
+            <button data-gallery-model="tallow">TALLOW</button>
+            <button data-gallery-model="wicker">THE WICKER</button>
+            <button data-gallery-model="sleeper">THE SLEEPER</button>
+            <button data-gallery-model="eyes">THE EYES</button>
+            <button data-gallery-model="attendant" hidden>THE ATTENDANT</button>
+          </div>
+          <section id="galleryKnowledge" class="gallery-knowledge" aria-live="polite">
+            <div class="gallery-knowledge-head"><b>FIELD INTELLIGENCE</b><span id="galleryKnowledgeStatus">SELECT AN ENTITY</span></div>
+            <div class="gallery-knowledge-grid">
+              <article><b>OBSERVED BEHAVIOR</b><p id="galleryBehavior">Select an entity to review its known behavior.</p></article>
+              <article><b>RECOMMENDED RESPONSE</b><p id="galleryCountermeasure">Select an entity to review the response.</p></article>
+              <article class="wide"><b>FIELD NOTES</b><p id="galleryEvidence">Recovered knowledge and notable observations appear here.</p></article>
+            </div>
+            <section class="gallery-reel-section" aria-label="Recovered scare animation">
+              <div class="gallery-reel-heading"><b>RECOVERED SCARE REEL</b><span>INCIDENT FOOTAGE / ARCHIVE</span></div>
+              <div id="galleryVideoPlayer" class="gallery-video-player locked" data-entity="all" aria-live="polite">
+                <div class="gallery-video-noise"></div>
+                <div id="galleryVideoSilhouette" class="gallery-video-silhouette" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div id="galleryVideoLock" class="gallery-video-lock">
+                  <span class="gallery-lock-symbol" aria-hidden="true">🔒</span>
+                  <b id="galleryVideoLockTitle">SELECT A PRESENCE</b>
+                  <small id="galleryVideoLockHint">Choose an entity to inspect its animation unlock requirement.</small>
+                </div>
+                <div class="gallery-video-meta"><span id="galleryVideoTitle">NO REEL SELECTED</span><span id="galleryVideoStatus">AWAITING SELECTION</span></div>
+                <div class="gallery-video-controls"><span class="gallery-video-rec"><i></i> REC</span><div class="gallery-video-track"><span id="galleryVideoProgress"></span></div><small id="galleryVideoTime">00:00 / 00:03</small></div>
+              </div>
+              <div class="gallery-reel-actions"><button id="galleryAnimationButton" type="button">OPEN SCARE REEL</button><p id="galleryAnimationHint">Select an entity. Recovered scare footage is earned through incident reports.</p></div>
+            </section>
+          </section>
+          <div class="model-gallery-foot">DRAG TO ROTATE · SELECT A SPECIMEN FOR FIELD NOTES</div>
+        </div>
+        <div id="galleryRecordsPanel" class="gallery-records-panel" hidden>
+          <div class="gallery-records-meta"><span>EMPLOYEE ARCHIVE / RECOVERED</span><span id="gallerySightingSummary">UNREGISTERED SIGHTINGS · 0 / 3</span></div>
+          <div id="galleryArchiveEntries" class="gallery-archive-entries"></div>
+          <div class="gallery-records-lessons"><b>LESSONS LEARNED</b><div id="galleryLessonEntries"></div></div>
+        </div>
+      </div>
+      <div id="tutorialCard" class="tutorial-card" hidden><span>TUTORIAL</span><b id="tutorialText"></b><div class="tutorial-card-foot"><small id="tutorialStep">1 / 7</small><button id="skipTutorialStep" class="tutorial-skip" type="button">SKIP THIS PART →</button></div></div>
+      <div id="bottom-hint" class="bottom-hint"><span id="viewName"></span><span id="keyHint">A / D SHUTTERS · W MONITOR · F LIGHT / CAMERA FLASH · SPACE VENT · S GENERATOR · M SOUND</span></div>
+    </section>
+
+    <section id="endScreen" class="screen end-screen" hidden>
+      <div class="end-overlay"></div>
+      <div class="end-card">
+        <p id="endEyebrow" class="eyebrow">SHIFT REPORT / NIGHT 1</p>
+        <h2 id="endTitle">The shift is over.</h2>
+        <p id="endText"></p>
+        <p id="endTip" class="end-tip" hidden></p>
+        <div id="endRecord" class="end-record" hidden></div>
+        <div class="end-actions"><button id="endContinue" class="primary-button">CONTINUE</button><button id="endMenu" class="secondary-button">MAIN MENU</button></div>
+      </div>
+    </section>
+  </main>
+
+
+  <div id="customNightPanel" class="modal custom-night-modal" hidden>
+    <div class="modal-card custom-night-card">
+      <div class="panel-head"><span>CUSTOM NIGHT / CONFIGURATION</span><button id="closeCustomNight" class="close-button" type="button">×</button></div>
+      <h2>Build your shift.</h2>
+      <p class="custom-night-intro">Set each animatronic from 0–20. Zero disables it. Higher values increase how often it acts, how quickly it advances, and how little time you have to respond.</p>
+      <div id="customNightRoster" class="custom-night-roster"></div>
+      <p id="customSecretLocked" class="custom-secret-locked">THE EIGHTH ROSTER SLOT IS SEALED. Recover all 16 personnel records to reveal it.</p>
+      <p id="customNightSecretHint" class="custom-secret-hint"></p>
+      <div id="customNightBest" class="custom-night-best">CUSTOM CLEARS 0 · BEST TOTAL 0</div>
+      <div class="custom-night-actions"><button id="startCustomNight" class="primary-button" type="button">START CUSTOM NIGHT</button><button id="cancelCustomNight" class="secondary-button" type="button">BACK TO TERMINAL</button></div>
+    </div>
+  </div>
+  <div id="manualModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="panel-head"><span>FIELD MANUAL / NIGHT STAFF</span><button class="close-button" data-close="manualModal">×</button></div>
+      <h2>Make it to 6 AM.</h2>
+      <div class="manual-grid">
+        <p><kbd>A</kbd> Close / open west door</p><p><kbd>D</kbd> Close / open east door</p>
+        <p><kbd>W</kbd> Raise / lower monitor</p><p><kbd>F</kbd> Flashlight / camera flash</p>
+        <p><kbd>SPACE</kbd> Seal vent while facing it</p><p><kbd>S</kbd> Hold to face the rear generator</p><p><kbd>M</kbd> Mute / unmute</p>
+        <p><kbd>ESC</kbd> Return view to desk / close panels</p><p><kbd>1–9</kbd> Change camera channel</p>
+        <p><kbd>MOUSE</kbd> Move the pointer to shift the view; up / down tilts</p><p><kbd>?</kbd> Open this manual</p>
+      </div>
+      <p class="manual-note">Move the mouse pointer toward a side to look into that hall; moving it upward looks toward the ceiling. Rear-facing views are not available. The ceiling vent can be illuminated with F, but sealing it only requires aiming at the grille and pressing SPACE or clicking it. Scraping that shifts from side to side means something is moving through the duct. The Eyes may begin during any activity: static warns that they are about to open, and a continuous mechanical scan means they are open. Do not operate the shutters, monitor, flashlight, camera controls or vent seal until the scan stops. Mouse movement and ordinary office interactables remain safe. Hold S to face the rear generator. Hold the pointer on its crank wheel to turn it; releasing the wheel stops, and releasing S returns you to the office.</p>
+      <div id="learnedTips" class="learned-tips" hidden></div>
+      <button class="primary-button modal-done" data-close="manualModal">BACK TO SHIFT</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-card settings-card">
+      <div class="panel-head"><span>SETTINGS / TERMINAL</span><button class="close-button" data-close="settingsModal">×</button></div>
+      <h2>Make the room yours.</h2>
+      <div class="settings-grid">
+        <label>Language<select id="languageSetting"><option value="en">English</option><option value="es">Español</option></select></label>
+        <label>Clock<select id="clockSetting"><option value="digital">Digital</option><option value="analog">Analog (world clock)</option></select></label>
+        <label>Mouse sensitivity <output id="sensitivityOutput">55%</output><input id="sensitivitySetting" type="range" min="10" max="100" value="55"></label>
+        <label>Sound volume <output id="volumeOutput">65%</output><input id="volumeSetting" type="range" min="0" max="100" value="65"></label>
+        <label>Ambient volume <output id="ambientOutput">24%</output><input id="ambientSetting" type="range" min="0" max="100" value="24"></label>
+        <label class="check-row"><input id="hintSetting" type="checkbox"> Extra contextual hints</label>
+        <label class="check-row"><input id="motionSetting" type="checkbox" checked> Reduce motion</label>
+        <label class="check-row"><input id="accessibilitySetting" type="checkbox"> Accessibility mode (off by default)</label>
+      </div>
+      <button class="primary-button modal-done" data-close="settingsModal">DONE</button>
+    </div>
+  </div>
+
+  <div id="hallRevealJolt" class="hall-reveal-jolt" hidden aria-hidden="true"></div>
+  <div id="scareScreen" class="scare-screen" hidden><div id="scareFigure" class="scare-figure"></div><div class="scare-flash"></div></div>
+  <div id="bootError" class="boot-error" hidden>3D engine did not load. Check that this CodeHS project is an HTML / A-Frame program and that external libraries are allowed.</div>
+</body>
+</html>

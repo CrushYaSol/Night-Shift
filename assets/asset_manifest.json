@@ -1,0 +1,92 @@
+{
+  "project": "Night Shift",
+  "asset_pack_version": "1.4",
+  "entry_points": [
+    "index.html",
+    "styling.css",
+    "coding.js"
+  ],
+  "runtime_requirements": {
+    "framework": "A-Frame 1.6.0 loaded by index.html",
+    "asset_root": "assets/",
+    "required_path_rule": "Keep the assets directory beside index.html."
+  },
+  "directories": {
+    "models": {
+      "format": "glTF Binary (.glb)",
+      "files": [
+        "hush.glb",
+        "moth.glb",
+        "usher.glb",
+        "tallow.glb",
+        "wicker.glb",
+        "sleeper.glb",
+        "eyes.glb",
+        "attendant.glb"
+      ],
+      "purpose": "Saved articulated animatronic mascot rigs and the secret Attendant model for gameplay, jumpscares, Custom Night, and the Entity Archive."
+    },
+    "animations": {
+      "files": [
+        "entity_motions.json"
+      ],
+      "purpose": "Named-joint idle, walking, threat and scare motion profiles consumed by coding.js."
+    },
+    "textures": {
+      "files": [
+        "concrete_base.jpg",
+        "concrete_normal.jpg",
+        "steel_base.jpg",
+        "steel_normal.jpg",
+        "leather_base.jpg",
+        "leather_normal.jpg",
+        "plaster_base.jpg",
+        "plaster_normal.jpg",
+        "mascot_velvet_base.jpg",
+        "mascot_velvet_normal.jpg",
+        "mascot_painted_metal_base.jpg",
+        "mascot_painted_metal_normal.jpg",
+        "animatronic_endoskeleton_base.jpg",
+        "animatronic_endoskeleton_normal.jpg",
+        "animatronic_bellows_base.jpg",
+        "animatronic_bellows_normal.jpg"
+      ],
+      "purpose": "Original base-color and normal maps for environment materials, costume fabrics, chipped enamel, exposed endoskeleton steel and rubber bellows."
+    },
+    "audio": {
+      "format": "OGG Vorbis",
+      "manifest": "audio_manifest.json",
+      "purpose": "Original music, ambience, looping environmental sounds, interactions and entity-specific scare cues."
+    },
+    "custom_night": {
+      "unlock": "Complete all five campaign nights.",
+      "secret_roster_unlock": "Recover all 16 lore records, including File Zero.",
+      "secret_animatronic": "The Attendant",
+      "purpose": "Configure each animatronic independently from difficulty 0\u201320."
+    }
+  },
+  "fallbacks": {
+    "models": "The procedural character models remain available if a GLB fails to load.",
+    "audio": "Synthesized fallback cues remain for missing audio assets.",
+    "textures": "Original flat material colors remain if texture loading fails."
+  },
+  "notes": "Keep the complete assets/ directory beside index.html, styling.css and coding.js. The vent seal requires looking directly at the ceiling grille; flashlight is only needed to inspect the dark interior. The newest animatronic texture pass uses separate costume velvet, chipped enamel, endoskeleton steel and ribbed bellows surfaces. The central caged ceiling lamp now provides a short-range office light pool; corridor fixtures remain intentionally dim so the flashlight is the only useful hall search light.",
+  "feedback": {
+    "vent_seal": "Mechanical grille snap/rebound animation, pulsing green latch lamp, animated VENT SEALED status banner, and vent_seal.ogg playback."
+  },
+  "environment_lighting": {
+    "central_practical": "A caged hanging industrial lamp at the center of the office, with a downward short-range warm spot. Its range ends before both hall entrances.",
+    "hallways": "Very low ambient fill and nearly unlit fixtures. A handheld directional flashlight is required to search the halls."
+  },
+  "runtime_audio": {
+    "format": "OGG Vorbis",
+    "playback": "Audio assets are predecoded to Web Audio buffers when supported, with media-element fallback.",
+    "mixing": "Dynamics compression, subtle short-room convolution reverb, stereo panning, and fade-out handling for continuous loops.",
+    "eyes_scan": "The existing mechanical scan loop runs for the open-eye window and fades out when the Eyes close."
+  },
+  "rendering": {
+    "cctv": "Persistent per-room 3D render targets drive both the physical CRT and the raised CCTV panel canvas. Live captures include the actual positioned GLB animatronics; a stylized fallback remains for browsers that cannot read render targets.",
+    "lighting": "The centered warm pendant has short falloff; office ambient fill is restrained and hallways remain intentionally dark.",
+    "surface_detail": "Existing base-color and normal maps remain in use; shadow receiving is enabled for scene meshes and soft shadows are configured for the central practical light."
+  }
+}

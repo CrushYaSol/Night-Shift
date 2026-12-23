@@ -1,0 +1,805 @@
+{
+  "version": 2,
+  "entities": {
+    "hush": {
+      "loop": "crawler",
+      "parts": {
+        "hush_HeadPivot": {
+          "axis": "z",
+          "amp": 0.05,
+          "speed": 1.2,
+          "phase": 1.1
+        },
+        "hush_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.15,
+          "speed": 2.8,
+          "phase": 0
+        },
+        "hush_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.15,
+          "speed": 2.8,
+          "phase": 3.14
+        },
+        "hush_Forearm-1Pivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 2.8,
+          "phase": 1.1
+        },
+        "hush_Forearm1Pivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 2.8,
+          "phase": 4.24
+        }
+      },
+      "scare": {
+        "scalePunch": 1.45,
+        "duration": 1.25
+      },
+      "walkParts": {
+        "hush_BodyPivot": {
+          "axis": "z",
+          "amp": 0.055,
+          "speed": 7.2,
+          "phase": 0
+        },
+        "hush_HeadPivot": {
+          "axis": "z",
+          "amp": 0.085,
+          "speed": 5.5,
+          "phase": 0.3
+        },
+        "hush_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.48,
+          "speed": 5.6,
+          "phase": 0
+        },
+        "hush_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.48,
+          "speed": 5.6,
+          "phase": 3.1416
+        },
+        "hush_Forearm-1Pivot": {
+          "axis": "x",
+          "amp": 0.34,
+          "speed": 5.6,
+          "phase": 1.2
+        },
+        "hush_Forearm1Pivot": {
+          "axis": "x",
+          "amp": 0.34,
+          "speed": 5.6,
+          "phase": 4.3416
+        }
+      },
+      "scareParts": {
+        "hush_HeadPivot": {
+          "axis": "z",
+          "amp": 0.22,
+          "speed": 18,
+          "phase": 0.2
+        },
+        "hush_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.78,
+          "speed": 13,
+          "phase": 0
+        },
+        "hush_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.78,
+          "speed": 13,
+          "phase": 1.0
+        },
+        "hush_Forearm-1Pivot": {
+          "axis": "x",
+          "amp": 0.58,
+          "speed": 16,
+          "phase": 1.3
+        },
+        "hush_Forearm1Pivot": {
+          "axis": "x",
+          "amp": 0.58,
+          "speed": 16,
+          "phase": 2.1
+        }
+      }
+    },
+    "moth": {
+      "loop": "wingbeat",
+      "parts": {
+        "moth_Forewing-1Pivot": {
+          "axis": "z",
+          "amp": 0.72,
+          "speed": 10.5,
+          "phase": 0
+        },
+        "moth_Forewing1Pivot": {
+          "axis": "z",
+          "amp": 0.72,
+          "speed": 10.5,
+          "phase": 3.14
+        },
+        "moth_Hindwing-1Pivot": {
+          "axis": "z",
+          "amp": 0.5,
+          "speed": 10.5,
+          "phase": 0.6
+        },
+        "moth_Hindwing1Pivot": {
+          "axis": "z",
+          "amp": 0.5,
+          "speed": 10.5,
+          "phase": 3.74
+        },
+        "moth_ThoraxPivot": {
+          "axis": "y",
+          "amp": 0.045,
+          "speed": 1.4,
+          "phase": 0
+        }
+      },
+      "scare": {
+        "scalePunch": 1.7,
+        "duration": 1.15
+      },
+      "threatParts": {
+        "moth_Forewing-1Pivot": {
+          "axis": "z",
+          "amp": 0.94,
+          "speed": 12,
+          "phase": 0
+        },
+        "moth_Forewing1Pivot": {
+          "axis": "z",
+          "amp": 0.94,
+          "speed": 12,
+          "phase": 3.1416
+        },
+        "moth_Hindwing-1Pivot": {
+          "axis": "z",
+          "amp": 0.66,
+          "speed": 12,
+          "phase": 0.6
+        },
+        "moth_Hindwing1Pivot": {
+          "axis": "z",
+          "amp": 0.66,
+          "speed": 12,
+          "phase": 3.74
+        },
+        "moth_ThoraxPivot": {
+          "axis": "y",
+          "amp": 0.085,
+          "speed": 3.2,
+          "phase": 0
+        }
+      },
+      "scareParts": {
+        "moth_Forewing-1Pivot": {
+          "axis": "z",
+          "amp": 1.18,
+          "speed": 19,
+          "phase": 0
+        },
+        "moth_Forewing1Pivot": {
+          "axis": "z",
+          "amp": 1.18,
+          "speed": 19,
+          "phase": 3.1416
+        },
+        "moth_Hindwing-1Pivot": {
+          "axis": "z",
+          "amp": 0.88,
+          "speed": 19,
+          "phase": 0.6
+        },
+        "moth_Hindwing1Pivot": {
+          "axis": "z",
+          "amp": 0.88,
+          "speed": 19,
+          "phase": 3.74
+        },
+        "moth_ThoraxPivot": {
+          "axis": "y",
+          "amp": 0.18,
+          "speed": 8,
+          "phase": 0
+        }
+      }
+    },
+    "usher": {
+      "loop": "stiff_walk",
+      "parts": {
+        "usher_HeadPivot": {
+          "axis": "y",
+          "amp": 0.08,
+          "speed": 0.65,
+          "phase": 0
+        },
+        "usher_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 1.1,
+          "phase": 0
+        },
+        "usher_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 1.1,
+          "phase": 3.14
+        },
+        "usher_HatPivot": {
+          "axis": "z",
+          "amp": 0.035,
+          "speed": 0.8,
+          "phase": 0
+        }
+      },
+      "scare": {
+        "scalePunch": 1.4,
+        "duration": 1.35
+      },
+      "walkParts": {
+        "usher_HeadPivot": {
+          "axis": "y",
+          "amp": 0.13,
+          "speed": 2.1,
+          "phase": 0
+        },
+        "usher_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.34,
+          "speed": 4.6,
+          "phase": 0
+        },
+        "usher_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.34,
+          "speed": 4.6,
+          "phase": 3.1416
+        },
+        "usher_HatPivot": {
+          "axis": "z",
+          "amp": 0.055,
+          "speed": 2.3,
+          "phase": 0.7
+        },
+        "usher_Leg-1Pivot": {
+          "axis": "x",
+          "amp": 0.28,
+          "speed": 4.6,
+          "phase": 3.1416
+        },
+        "usher_Leg1Pivot": {
+          "axis": "x",
+          "amp": 0.28,
+          "speed": 4.6,
+          "phase": 0
+        }
+      },
+      "scareParts": {
+        "usher_HeadPivot": {
+          "axis": "y",
+          "amp": 0.28,
+          "speed": 14,
+          "phase": 0
+        },
+        "usher_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.72,
+          "speed": 10,
+          "phase": 0
+        },
+        "usher_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.72,
+          "speed": 10,
+          "phase": 2.1
+        },
+        "usher_HatPivot": {
+          "axis": "z",
+          "amp": 0.18,
+          "speed": 17,
+          "phase": 0.4
+        }
+      }
+    },
+    "tallow": {
+      "loop": "heavy_idle",
+      "parts": {
+        "tallow_HeadPivot": {
+          "axis": "x",
+          "amp": 0.055,
+          "speed": 0.7,
+          "phase": 0
+        },
+        "tallow_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.07,
+          "speed": 0.8,
+          "phase": 0
+        },
+        "tallow_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.07,
+          "speed": 0.8,
+          "phase": 3.14
+        },
+        "tallow_TorsoPivot": {
+          "axis": "z",
+          "amp": 0.018,
+          "speed": 1.4,
+          "phase": 0
+        }
+      },
+      "scare": {
+        "scalePunch": 1.35,
+        "duration": 1.4
+      },
+      "threatParts": {
+        "tallow_HeadPivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 2.5,
+          "phase": 0
+        },
+        "tallow_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.16,
+          "speed": 1.5,
+          "phase": 0
+        },
+        "tallow_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.16,
+          "speed": 1.5,
+          "phase": 3.1416
+        },
+        "tallow_TorsoPivot": {
+          "axis": "z",
+          "amp": 0.035,
+          "speed": 2.3,
+          "phase": 0
+        }
+      },
+      "scareParts": {
+        "tallow_HeadPivot": {
+          "axis": "x",
+          "amp": 0.32,
+          "speed": 15,
+          "phase": 0
+        },
+        "tallow_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.42,
+          "speed": 11,
+          "phase": 0
+        },
+        "tallow_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.42,
+          "speed": 11,
+          "phase": 2.8
+        },
+        "tallow_TorsoPivot": {
+          "axis": "z",
+          "amp": 0.11,
+          "speed": 13,
+          "phase": 0
+        }
+      }
+    },
+    "wicker": {
+      "loop": "wrong_angle",
+      "parts": {
+        "wicker_HeadPivot": {
+          "axis": "z",
+          "amp": 0.1,
+          "speed": 1.35,
+          "phase": 0
+        },
+        "wicker_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.08,
+          "speed": 0.6,
+          "phase": 0
+        },
+        "wicker_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.08,
+          "speed": 0.6,
+          "phase": 2.3
+        },
+        "wicker_TorsoPivot": {
+          "axis": "y",
+          "amp": 0.035,
+          "speed": 0.9,
+          "phase": 0.7
+        }
+      },
+      "scare": {
+        "scalePunch": 1.5,
+        "duration": 1.2
+      },
+      "threatParts": {
+        "wicker_HeadPivot": {
+          "axis": "z",
+          "amp": 0.23,
+          "speed": 3.6,
+          "phase": 0
+        },
+        "wicker_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.17,
+          "speed": 1.6,
+          "phase": 0
+        },
+        "wicker_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.17,
+          "speed": 1.6,
+          "phase": 2.3
+        },
+        "wicker_TorsoPivot": {
+          "axis": "y",
+          "amp": 0.09,
+          "speed": 2.1,
+          "phase": 0.7
+        }
+      },
+      "scareParts": {
+        "wicker_HeadPivot": {
+          "axis": "z",
+          "amp": 0.4,
+          "speed": 17,
+          "phase": 0
+        },
+        "wicker_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.42,
+          "speed": 11,
+          "phase": 0
+        },
+        "wicker_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.42,
+          "speed": 11,
+          "phase": 2.3
+        },
+        "wicker_TorsoPivot": {
+          "axis": "y",
+          "amp": 0.22,
+          "speed": 14,
+          "phase": 0.7
+        }
+      }
+    },
+    "sleeper": {
+      "loop": "underdesk_reach",
+      "parts": {
+        "sleeper_HeadPivot": {
+          "axis": "x",
+          "amp": 0.1,
+          "speed": 1.2,
+          "phase": 0
+        },
+        "sleeper_Arm-1Pivot": {
+          "axis": "z",
+          "amp": 0.11,
+          "speed": 2.0,
+          "phase": 0
+        },
+        "sleeper_Arm1Pivot": {
+          "axis": "z",
+          "amp": 0.11,
+          "speed": 2.0,
+          "phase": 3.14
+        }
+      },
+      "scare": {
+        "scalePunch": 1.4,
+        "duration": 1.2
+      },
+      "threatParts": {
+        "sleeper_HeadPivot": {
+          "axis": "x",
+          "amp": 0.2,
+          "speed": 2.8,
+          "phase": 0
+        },
+        "sleeper_Arm-1Pivot": {
+          "axis": "z",
+          "amp": 0.25,
+          "speed": 3.7,
+          "phase": 0
+        },
+        "sleeper_Arm1Pivot": {
+          "axis": "z",
+          "amp": 0.25,
+          "speed": 3.7,
+          "phase": 3.1416
+        }
+      },
+      "scareParts": {
+        "sleeper_HeadPivot": {
+          "axis": "x",
+          "amp": 0.38,
+          "speed": 16,
+          "phase": 0
+        },
+        "sleeper_Arm-1Pivot": {
+          "axis": "z",
+          "amp": 0.65,
+          "speed": 13,
+          "phase": 0
+        },
+        "sleeper_Arm1Pivot": {
+          "axis": "z",
+          "amp": 0.65,
+          "speed": 13,
+          "phase": 3.1416
+        }
+      }
+    },
+    "eyes": {
+      "loop": "watch",
+      "parts": {
+        "eyes_Eye0Pivot": {
+          "axis": "x",
+          "amp": 0.035,
+          "speed": 0.6,
+          "phase": 0
+        },
+        "eyes_Eye1Pivot": {
+          "axis": "y",
+          "amp": 0.05,
+          "speed": 0.45,
+          "phase": 0.7
+        },
+        "eyes_Eye2Pivot": {
+          "axis": "y",
+          "amp": 0.05,
+          "speed": 0.51,
+          "phase": 1.4
+        },
+        "eyes_Eye3Pivot": {
+          "axis": "x",
+          "amp": 0.04,
+          "speed": 0.68,
+          "phase": 2.1
+        },
+        "eyes_Eye4Pivot": {
+          "axis": "x",
+          "amp": 0.04,
+          "speed": 0.55,
+          "phase": 2.8
+        }
+      },
+      "scare": {
+        "scalePunch": 1.7,
+        "duration": 1.0
+      },
+      "scareParts": {
+        "eyes_Eye0Pivot": {
+          "axis": "x",
+          "amp": 0.22,
+          "speed": 12,
+          "phase": 0
+        },
+        "eyes_Eye1Pivot": {
+          "axis": "y",
+          "amp": 0.26,
+          "speed": 16,
+          "phase": 0.7
+        },
+        "eyes_Eye2Pivot": {
+          "axis": "y",
+          "amp": 0.26,
+          "speed": 17,
+          "phase": 1.4
+        },
+        "eyes_Eye3Pivot": {
+          "axis": "x",
+          "amp": 0.2,
+          "speed": 14,
+          "phase": 2.1
+        },
+        "eyes_Eye4Pivot": {
+          "axis": "x",
+          "amp": 0.2,
+          "speed": 15,
+          "phase": 2.8
+        }
+      }
+    },
+    "attendant": {
+      "loop": "servo-idle",
+      "parts": {
+        "attendant_BodyPivot": {
+          "axis": "z",
+          "amp": 0.018,
+          "speed": 0.7,
+          "phase": 0
+        },
+        "attendant_HeadPivot": {
+          "axis": "y",
+          "amp": 0.06,
+          "speed": 0.42,
+          "phase": 0.4
+        },
+        "attendant_HatPivot": {
+          "axis": "z",
+          "amp": 0.025,
+          "speed": 1.6,
+          "phase": 0.0
+        },
+        "attendant_JawPivot": {
+          "axis": "x",
+          "amp": 0.018,
+          "speed": 1.3,
+          "phase": 0.3
+        },
+        "attendant_CablePivot": {
+          "axis": "x",
+          "amp": 0.12,
+          "speed": 3.7,
+          "phase": 0.0
+        }
+      },
+      "walkParts": {
+        "attendant_BodyPivot": {
+          "axis": "x",
+          "amp": 0.055,
+          "speed": 6.0,
+          "phase": 0
+        },
+        "attendant_HeadPivot": {
+          "axis": "z",
+          "amp": 0.07,
+          "speed": 2.4,
+          "phase": 0.7
+        },
+        "attendant_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.25,
+          "speed": 3.2,
+          "phase": 0
+        },
+        "attendant_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.25,
+          "speed": 3.2,
+          "phase": 3.14
+        },
+        "attendant_Forearm-1Pivot": {
+          "axis": "x",
+          "amp": 0.18,
+          "speed": 3.2,
+          "phase": 0.5
+        },
+        "attendant_Forearm1Pivot": {
+          "axis": "x",
+          "amp": 0.18,
+          "speed": 3.2,
+          "phase": 3.64
+        },
+        "attendant_Leg-1Pivot": {
+          "axis": "x",
+          "amp": 0.26,
+          "speed": 3.2,
+          "phase": 0
+        },
+        "attendant_Leg1Pivot": {
+          "axis": "x",
+          "amp": 0.26,
+          "speed": 3.2,
+          "phase": 3.14
+        },
+        "attendant_Shin-1Pivot": {
+          "axis": "x",
+          "amp": 0.22,
+          "speed": 3.2,
+          "phase": 0.5
+        },
+        "attendant_Shin1Pivot": {
+          "axis": "x",
+          "amp": 0.22,
+          "speed": 3.2,
+          "phase": 3.64
+        },
+        "attendant_CablePivot": {
+          "axis": "z",
+          "amp": 0.16,
+          "speed": 4.4,
+          "phase": 0.2
+        }
+      },
+      "threatParts": {
+        "attendant_BodyPivot": {
+          "axis": "x",
+          "amp": 0.08,
+          "speed": 1.7,
+          "phase": 0
+        },
+        "attendant_HeadPivot": {
+          "axis": "z",
+          "amp": 0.11,
+          "speed": 1.9,
+          "phase": 0.7
+        },
+        "attendant_JawPivot": {
+          "axis": "x",
+          "amp": 0.13,
+          "speed": 8.5,
+          "phase": 0
+        },
+        "attendant_CablePivot": {
+          "axis": "z",
+          "amp": 0.22,
+          "speed": 5.2,
+          "phase": 1.1
+        }
+      },
+      "scare": {
+        "scalePunch": 1.34,
+        "duration": 1.3
+      },
+      "scareParts": {
+        "attendant_BodyPivot": {
+          "axis": "x",
+          "amp": 0.24,
+          "speed": 15,
+          "phase": 0
+        },
+        "attendant_HeadPivot": {
+          "axis": "z",
+          "amp": 0.22,
+          "speed": 19,
+          "phase": 0.4
+        },
+        "attendant_JawPivot": {
+          "axis": "x",
+          "amp": 0.46,
+          "speed": 24,
+          "phase": 0
+        },
+        "attendant_Arm-1Pivot": {
+          "axis": "x",
+          "amp": 0.82,
+          "speed": 13,
+          "phase": 0
+        },
+        "attendant_Arm1Pivot": {
+          "axis": "x",
+          "amp": 0.82,
+          "speed": 13,
+          "phase": 1.1
+        },
+        "attendant_Forearm-1Pivot": {
+          "axis": "x",
+          "amp": 0.58,
+          "speed": 17,
+          "phase": 0.4
+        },
+        "attendant_Forearm1Pivot": {
+          "axis": "x",
+          "amp": 0.58,
+          "speed": 17,
+          "phase": 1.5
+        },
+        "attendant_CablePivot": {
+          "axis": "z",
+          "amp": 0.34,
+          "speed": 21,
+          "phase": 0.8
+        }
+      }
+    }
+  }
+}
