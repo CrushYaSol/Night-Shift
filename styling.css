@@ -555,6 +555,7 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 #officeUI>.hud{z-index:110!important}
 #officeUI>.eyes-event-overlay:not([hidden]){z-index:120!important}
 #officeUI>.modal:not([hidden]){z-index:140!important}
-#cameraFeed>.camera-fallback-canvas{display:block!important;z-index:2!important}
+#cameraFeed>.camera-fallback-canvas{display:none!important;z-index:2!important}
+#cameraFeed[data-live3d="true"]>.camera-fallback-canvas{display:block!important}
 #cameraFeed>.feed-eyes:not([hidden]){display:block!important;z-index:8!important;opacity:.95!important}
 #cameraFeed>.scanlines{z-index:10!important;pointer-events:none!important}
