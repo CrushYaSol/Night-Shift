@@ -844,3 +844,34 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 .flash-battery-hud.charging em{background:#91b69a}
 @media(max-width:520px){.flash-battery-hud{width:52px;min-width:52px;font-size:6px}.hud-right{gap:5px}}
 /* The live 3D frame is a camera image, not a canvas covered by the old CSS room mockup. */
+
+
+/* Mobile-first touch layer: large hit targets, no keyboard dependency for core actions. */
+.gallery-menu-card{border-color:#a99a725e!important}
+.touch-controls{display:none}
+@media (pointer:coarse) and (max-width:900px){
+  .touch-controls{position:absolute;z-index:32;left:8px;right:8px;bottom:max(12px,env(safe-area-inset-bottom));
+    display:flex;justify-content:space-between;align-items:flex-end;gap:6px;pointer-events:none}
+  .touch-control-group{display:flex;gap:5px;pointer-events:auto}
+  .touch-controls button{min-width:48px;min-height:46px;padding:8px 9px;border:1px solid #a5ad9366;border-radius:5px;
+    background:linear-gradient(180deg,#1c2620ed,#080d0bec);color:#e0e1d4;font:9px var(--mono);letter-spacing:.08em;
+    box-shadow:0 4px 16px #0009;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .touch-controls button:active{background:#68765d;color:#fff;border-color:#d1d6bd}
+  .bottom-hint{bottom:68px;opacity:.72}
+  .hud{padding-top:max(9px,env(safe-area-inset-top))}
+  .camera-panel{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .model-gallery-panel{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse) and (max-width:430px){
+  .touch-controls{left:5px;right:5px;gap:3px}
+  .touch-control-group{gap:3px}
+  .touch-controls button{min-width:42px;min-height:44px;padding:7px 6px;font-size:8px}
+  .bottom-hint{display:none}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  .touch-controls{left:6px;right:6px;bottom:max(5px,env(safe-area-inset-bottom))}
+  .touch-controls button{min-height:38px;min-width:43px;padding:5px}
+  .bottom-hint{display:none}
+  .hud{padding:5px 9px}
+  .model-gallery-panel{max-height:88dvh}
+}
