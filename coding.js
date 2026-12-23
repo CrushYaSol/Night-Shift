@@ -16,10 +16,10 @@
   const LEGACY_SETTINGS_KEYS = ["nightShiftSettings_v5", "nightShiftSettings_v4"];
   const HOTKEY_CAMERAS = ["stage", "dining", "west", "east", "storage", "kitchen", "arcade", "backstage", "loading"];
   const cameraMapPoints = {
-    stage:[256,112],arcade:[104,278],backstage:[408,278],west:[104,478],east:[408,478],
-    storage:[104,682],dining:[408,682],loading:[104,862],kitchen:[408,862]
+    stage:[104,150],backstage:[332,118],dining:[412,310],arcade:[92,390],kitchen:[400,518],
+    storage:[98,676],loading:[406,710],west:[188,822],east:[334,822]
   };
-  const cameraMapLinks = [["stage","arcade"],["stage","backstage"],["arcade","west"],["backstage","east"],["west","storage"],["east","dining"],["storage","loading"],["dining","kitchen"]];
+  const cameraMapLinks = [["stage","backstage"],["backstage","dining"],["stage","arcade"],["arcade","storage"],["storage","west"],["dining","kitchen"],["kitchen","loading"],["loading","east"],["west","east"]];
   const cameraLabels = {stage:"MAIN STAGE",dining:"DINING ROOM",west:"WEST HALL",east:"EAST HALL",storage:"PARTS STORAGE",kitchen:"KITCHEN",arcade:"ARCADE",backstage:"BACKSTAGE",loading:"LOADING DOCK"};
   const cameraNumbers = {stage:"01",dining:"02",west:"03",east:"04",storage:"05",kitchen:"06",arcade:"07",backstage:"08",loading:"09"};
 
@@ -2311,8 +2311,9 @@
       const easedY=Math.sign(ny)*Math.pow(Math.max(0,(Math.abs(ny)-.05)/.95),1.30);
       // Sensitivity adjusts response, not the maximum camera travel. The previous direct
       // multiplier made the default 55% setting cap horizontal look at only ~62 degrees.
-      const sensitivityScale=.75+(sensitivity/100)*.5;
-      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-easedX*112*sensitivityScale,-112,112);
+      const sensitivityScale=.82+(sensitivity/100)*.36;
+      const earlyTurnX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.035)/.66),.72);
+      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-earlyTurnX*126*sensitivityScale,-126,126);
       const nextPitch=generatorFacing?clamp(easedY*7*sensitivityScale,-5,5):clamp(easedY>=0?easedY*74*sensitivityScale:easedY*38*sensitivityScale,-36,72);
       const cursor=$("mouseCursor");
       const hits=cursor?.components?.raycaster?.intersectedEls||[];
@@ -2471,17 +2472,17 @@
     // FNaF-style top-down facility plan. Corridors are drawn first so room blocks sit cleanly over them.
     ctx.lineCap="square";ctx.strokeStyle="#26382e";ctx.lineWidth=19;
     for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(150,478);ctx.lineTo(190,511);ctx.moveTo(322,511);ctx.lineTo(362,478);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(188,822);ctx.lineTo(188,884);ctx.lineTo(334,884);ctx.lineTo(334,822);ctx.stroke();
     ctx.strokeStyle="#647c68";ctx.lineWidth=11;
     for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(150,478);ctx.lineTo(190,511);ctx.moveTo(322,511);ctx.lineTo(362,478);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(188,822);ctx.lineTo(188,884);ctx.lineTo(334,884);ctx.lineTo(334,822);ctx.stroke();
     ctx.fillStyle="#111a15";ctx.strokeStyle="#53685a";ctx.lineWidth=3;
     for(const [key,[x,y]] of Object.entries(cameraMapPoints)){
-      const rw=key==="stage"?132:118,rh=key==="stage"?92:84;
+      const rw=(key==="west"||key==="east")?124:118,rh=(key==="west"||key==="east")?64:82;
       roundedRect(ctx,x-rw/2,y-rh/2,rw,rh,5);ctx.fill();ctx.stroke();
     }
-    ctx.fillStyle="#283c32";ctx.strokeStyle="#d0aa70";ctx.lineWidth=3;roundedRect(ctx,190,474,132,74,5);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#e0c99d";ctx.font="bold 19px Courier New";ctx.textAlign="center";ctx.fillText("OFFICE",256,503);ctx.font="12px Courier New";ctx.fillText("SECURITY",256,524);
+    ctx.fillStyle="#283c32";ctx.strokeStyle="#d0aa70";ctx.lineWidth=3;roundedRect(ctx,170,884,172,58,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#e0c99d";ctx.font="bold 19px Courier New";ctx.textAlign="center";ctx.fillText("OFFICE",256,909);ctx.font="12px Courier New";ctx.fillText("SECURITY",256,928);
     const labels=cameraLabels;
     for(const [key,[x,y]] of Object.entries(cameraMapPoints)){
       const active=key===cameraChannel;
@@ -2544,6 +2545,7 @@
       }
       ctx.putImageData(cameraPanelImageData,0,0);
       panelCanvas.dataset.live3d="true";
+      const feed=$("cameraFeed");if(feed)feed.dataset.live3d="true";
       return true;
     }catch(error){
       delete panelCanvas.dataset.live3d;
@@ -2553,6 +2555,7 @@
   function updateCameraPanelFallback(){
     const panelCanvas=$("cameraFallbackCanvas");if(!panelCanvas)return;
     delete panelCanvas.dataset.live3d;
+    const feed=$("cameraFeed");if(feed)delete feed.dataset.live3d;
     const tex=cameraFallbackTextures[cameraChannel];const source=tex?.image;
     if(panelCanvas.width!==CAMERA_FEED_WIDTH)panelCanvas.width=CAMERA_FEED_WIDTH;if(panelCanvas.height!==CAMERA_FEED_HEIGHT)panelCanvas.height=CAMERA_FEED_HEIGHT;
     const ctx=panelCanvas.getContext("2d");if(!ctx)return;
@@ -2560,7 +2563,7 @@
   }
   function updateCameraFeed(){
     const feed=$("cameraFeed");
-    if(feed){feed.className=`camera-feed feed-${cameraChannel}`;$("cameraName").textContent=cameraNames[cameraChannel];}
+    if(feed){feed.className=`camera-feed feed-${cameraChannel}`;delete feed.dataset.live3d;$("cameraName").textContent=cameraNames[cameraChannel];}
     updateCameraPanelFallback();
     const silhouette=$("feedAnimatronic");
     let presence="";
@@ -3236,14 +3239,14 @@
       const turnToGenerator=generatorFacing||generatorReturning;
       const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?0:clamp(parallaxTargetYaw,-112,112);
       const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-36,72);
-      const yawSpring=turnToGenerator?7.2:7.0;
-      const pitchSpring=turnToGenerator?7.6:7.0;
+      const yawSpring=turnToGenerator?15.5:7.0;
+      const pitchSpring=turnToGenerator?14.5:7.0;
       const yawError=yawTarget-cameraYaw;
       const pitchError=pitchTarget-cameraPitch;
       // Critically damped spring: pointer targets remain smooth without the old sluggish, underpowered velocity update.
       cameraYawVelocity+=(yawError*yawSpring*yawSpring-cameraYawVelocity*2*yawSpring)*delta;
       cameraPitchVelocity+=(pitchError*pitchSpring*pitchSpring-cameraPitchVelocity*2*pitchSpring)*delta;
-      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?145:170),turnToGenerator?145:170);
+      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?280:170),turnToGenerator?280:170);
       cameraPitchVelocity=clamp(cameraPitchVelocity,-78,78);
       const yawStep=cameraYawVelocity*delta;
       const pitchStep=cameraPitchVelocity*delta;
@@ -3669,11 +3672,13 @@
     document.addEventListener("keyup",onKeyUp);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
+  function loadMenuArtwork(){fetch("assets/images/menu_background.jpg.b64").then(response=>{if(!response.ok)throw new Error("Menu artwork unavailable");return response.text();}).then(data=>{const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",`url("data:image/jpeg;base64,${data.trim()}")`);}).catch(error=>console.warn("Menu artwork unavailable; using CSS background",error));}
+
   function boot(){
     window.addEventListener("error",event=>{
       if(!sceneInitialized&&event?.message)showBootError(event.message);
     });
-    readSettings();loadProgress();saveSettings();initUI();init3D();renderMenu();
+    readSettings();loadProgress();saveSettings();initUI();init3D();renderMenu();loadMenuArtwork();
     document.addEventListener("pointerdown",()=>{if(state==="menu"){ensureAudio();startMenuMusic();}},{passive:true});
     setTimeout(()=>{
       if(!sceneInitialized){
