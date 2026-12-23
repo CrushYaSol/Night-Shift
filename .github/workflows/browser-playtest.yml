@@ -32,7 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: night-shift-browser-playtest
-          path: night-shift-browser-test*.png
+          path: night-shift-*.png
           if-no-files-found: ignore
           retention-days: 7
 
