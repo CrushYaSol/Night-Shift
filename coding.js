@@ -2311,15 +2311,14 @@
       const easedY=Math.sign(ny)*Math.pow(Math.max(0,(Math.abs(ny)-.05)/.95),1.30);
       // Sensitivity adjusts response, not the maximum camera travel. The previous direct
       // multiplier made the default 55% setting cap horizontal look at only ~62 degrees.
-      const sensitivityScale=.82+(sensitivity/100)*.36;
-      const earlyTurnX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.035)/.66),.72);
-      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-earlyTurnX*126*sensitivityScale,-126,126);
+      const sensitivityScale=.96+(sensitivity/100)*.12;
+      const earlyTurnX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.035)/.66),.62);
+      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivityScale,164,196):clamp(-earlyTurnX*138*sensitivityScale,-126,126);
       const nextPitch=generatorFacing?clamp(easedY*7*sensitivityScale,-5,5):clamp(easedY>=0?easedY*74*sensitivityScale:easedY*38*sensitivityScale,-36,72);
       const cursor=$("mouseCursor");
       const hits=cursor?.components?.raycaster?.intersectedEls||[];
       const overInteractable=hits.some(hit=>hit.classList?.contains("clickable")||hit.classList?.contains("secret-target"));
-      // Let the pointer settle on a prop without the scene sliding away beneath it.
-      if(overInteractable)return;
+      // Keep look input active over hotspots too; the pointer should not need to reach a screen edge to see either hall.
       parallaxTargetYaw=nextYaw;
       parallaxTargetPitch=nextPitch;
     });
