@@ -56,8 +56,8 @@
           <button id="openSettingsMenu" class="utility-card" type="button">
             <span class="utility-icon" aria-hidden="true">⚙</span><span class="utility-copy"><b id="openSettingsLabel">SETTINGS</b><small id="openSettingsDesc">Audio &amp; display</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
           </button>
-          <button id="openArchive" class="utility-card" type="button">
-            <span class="utility-icon" aria-hidden="true">▣</span><span class="utility-copy"><b id="openArchiveLabel">ENTITY ARCHIVE</b><small id="openArchiveDesc">Models &amp; recovered files</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
+          <button id="openArchive" class="utility-card gallery-menu-card" type="button" aria-label="Open entity gallery and recovered archive">
+            <span class="utility-icon" aria-hidden="true">▣</span><span class="utility-copy"><b id="openArchiveLabel">ENTITY GALLERY</b><small id="openArchiveDesc">Animatronic models · recovered files</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
         <div id="archivePanel" class="archive-panel" hidden>
@@ -205,6 +205,21 @@
           <div class="gallery-records-lessons"><b>LESSONS LEARNED</b><div id="galleryLessonEntries"></div></div>
         </div>
       </div>
+      <nav id="touchControls" class="touch-controls" aria-label="Touch gameplay controls">
+        <div class="touch-control-group">
+          <button type="button" data-touch-action="left" aria-label="Toggle left shutter">LEFT</button>
+          <button type="button" data-touch-action="right" aria-label="Toggle right shutter">RIGHT</button>
+        </div>
+        <div class="touch-control-group">
+          <button type="button" data-touch-action="monitor" aria-label="Raise or lower monitor">CAM</button>
+          <button type="button" data-touch-action="flashlight" aria-label="Toggle flashlight or camera flash">LIGHT</button>
+          <button type="button" data-touch-action="vent" aria-label="Seal ceiling vent">VENT</button>
+        </div>
+        <div class="touch-control-group">
+          <button type="button" data-touch-action="generator" aria-label="Turn to generator">TURN</button>
+          <button type="button" data-touch-action="mute" aria-label="Toggle sound">SOUND</button>
+        </div>
+      </nav>
       <div id="tutorialCard" class="tutorial-card" hidden><span>TUTORIAL</span><b id="tutorialText"></b><div class="tutorial-card-foot"><small id="tutorialStep">1 / 7</small><button id="skipTutorialStep" class="tutorial-skip" type="button">SKIP THIS PART →</button></div></div>
       <div id="bottom-hint" class="bottom-hint"><span id="viewName"></span><span id="keyHint">A / D SHUTTERS · W MONITOR · F LIGHT / CAMERA FLASH · SPACE VENT · S GENERATOR · M SOUND</span></div>
     </section>
