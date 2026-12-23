@@ -82,7 +82,7 @@
   let state = "menu";
   let night = 1, isTutorial = false, hour = 0, power = 100, elapsed = 0, lastTick = 0;
   let loop = null, timers = [], view = "front", cameraYaw = 0, cameraPitch = 0, parallaxTargetYaw = 0, parallaxTargetPitch = 0, cameraYawVelocity=0, cameraPitchVelocity=0;
-  let cameraOpen = false, cameraChannel = "stage", flashlight = false, flashExposure = 0, tallowWarned = false, tallowSide = "left", tallowProgress = 0;
+  let cameraOpen = false, cameraChannel = "stage", flashlight = false, flashlightBattery = 100, flashExposure = 0, tallowWarned = false, tallowSide = "left", tallowProgress = 0;
   let eyesState = "idle", eyeTimer = 0, pupilTimer = 0, hushSide = "", hushAtDoor = false, hushVersion = 0;
   let mothActive = false, mothVersion = 0, mothMovementStep = 0, ventSealed = false, usherActive = false, usherChannel = "stage", usherProgress = 0, usherWatch = 0, usherVersion = 0;
   let wickerActive = false, wickerChannel = "storage", wickerFlashes = 0, wickerVersion = 0, wickerEncounters = 0, wickerRequiredFlashes=2;
@@ -873,9 +873,7 @@
     }
     for(const x of [-.46,.46])for(const y of [1.58,2.54])cylinder(panel,`officeBreakerScrew${x}_${y}`,`${x} ${y} .125`,.025,.014,"#b3a88d","90 0 0",{metalness:.8});
     // The former rota prop was removed because its tiny unreadable text looked like a floating panel.
-    // Cable tray drops from ceiling to the desk; conduit bends are visible in silhouette.
-    box(root,"officeCableTrayDrop","4.82 3.23 -3.18",[.15,.14,5.90],"#252e29",{metalness:.58});
-    for(let i=0;i<4;i++)cylinder(root,`officeHangingCable${i}`,`${4.28+i*.13} 2.85 -4.45`,.018,.78,i%2?"#675643":"#202a26","0 0 0",{metalness:.18});
+    // The long ceiling tray and dangling cable bundle were removed; they read as stray poles.
     box(root,"officePowerStrip","3.55 .065 -2.80",[1.05,.10,.24],"#171e1b",{metalness:.25});
     for(let i=0;i<5;i++)sphere(root,`officePowerStripLed${i}`,`${3.16+i*.19} .125 -2.80`,[.025,.018,.018],i===4?"#a44c40":"#678b73",{emissive:i===4?"#72291f":"#31533c",emissiveIntensity:.20});
     // A worn fluorescent housing contrasts with the warm desk lamp without brightening the room.
@@ -917,9 +915,9 @@
       positions[i*3+2]=rand(-5.7,1.55);
     }
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    // Disable free-floating dust motes: they read as unexplained objects in the office.
-    const material=new THREE.PointsMaterial({color:0x9b927e,size:.004,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
-    officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes-disabled";officeDust.visible=false;officeDust.frustumCulled=false;root.object3D.add(officeDust);
+    // Fine atmospheric dust is intentional; the distracting objects were ceiling hardware.
+    const material=new THREE.PointsMaterial({color:0x9b927e,size:.0085,transparent:true,opacity:.075,depthWrite:false,sizeAttenuation:true});
+    officeDust=new THREE.Points(geometry,material);officeDust.name="office-dust-motes";officeDust.visible=true;officeDust.frustumCulled=false;root.object3D.add(officeDust);
   }
 
   function configureSceneRendering(){
@@ -1103,7 +1101,8 @@
     ventCover=box(root,"ventCover","0 3.76 -2.05",[2.18,.075,1.62],"#39443e",{metalness:.62,roughness:.48});
     ventCover.classList.add("clickable");ventCover.dataset.action="vent";interactiveEls.vent=ventCover;
     ventCover.object3D.rotation.x=0;ventCover.object3D.visible=false;
-    ventSealIndicator=sphere(root,"ventSealIndicator","1.02 3.56 -2.67",[.045,.035,.025],"#473b2b",{emissive:"#8b4d2e",emissiveIntensity:.08});
+    // Flush rectangular indicator beside the vent; no loose ball on the ceiling.
+    ventSealIndicator=box(root,"ventSealIndicator","1.02 3.565 -2.67",[.14,.025,.045],"#473b2b",{emissive:"#8b4d2e",emissiveIntensity:.08});
     const ventGlow=pointLight(root,"ventEmergency","0 3.38 -2.05","#986d42",0,2.8);ventGlow.dataset.role="vent-glow";
     buildStageSet();
     buildBackstageRoom();
@@ -1246,13 +1245,12 @@
     const mascotHit=sphere(mascot,"mascotHitbox","0 .35 .05",[.48,.75,.42],"#ffffff",{opacity:0});mascotHit.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double");mascotHit.classList.add("secret-target");mascotHit.dataset.action="mascot";interactiveEls.mascot=mascotHit;
     // A slim rectangular industrial pendant: no circular cage or eye-like reflector.
     // The warm tube is shielded by a shallow metal hood and lights only the desk-side floor.
-    const pendant=aEntity(root,"a-entity",{position:"0 3.59 .12"},"officePendantAssembly");
-    box(pendant,"pendantCanopy","0 .015 0",[.52,.07,.24],"#353d36",{metalness:.58});
-    for(const x of [-.19,.19])cylinder(pendant,`pendantSuspension${x}`,`${x} -.22 0`,.012,.40,"#252c27","0 0 0",{metalness:.48});
-    box(pendant,"pendantHousing","0 -.43 0",[1.18,.18,.48],"#3a433c",{metalness:.62,roughness:.5});
-    box(pendant,"pendantShade","0 -.535 0",[1.05,.055,.39],"#6c6a55",{metalness:.48,roughness:.55});
-    box(pendant,"pendantDiffuser","0 -.572 0",[.86,.018,.22],"#d3bd8c",{emissive:"#c6a66b",emissiveIntensity:.42,roughness:.32});
-    for(const x of [-.48,.48])box(pendant,`pendantEndCap${x}`,`${x} -.54 0`,[.06,.075,.43],"#252e29",{metalness:.62});
+    const pendant=aEntity(root,"a-entity",{position:"0 3.77 .12"},"officePendantAssembly");
+    box(pendant,"pendantCanopy","0 0 0",[.56,.055,.28],"#353d36",{metalness:.58});
+    box(pendant,"pendantHousing","0 -.34 0",[1.18,.18,.48],"#3a433c",{metalness:.62,roughness:.5});
+    box(pendant,"pendantShade","0 -.445 0",[1.05,.055,.39],"#6c6a55",{metalness:.48,roughness:.55});
+    box(pendant,"pendantDiffuser","0 -.482 0",[.86,.018,.22],"#d3bd8c",{emissive:"#c6a66b",emissiveIntensity:.42,roughness:.32});
+    for(const x of [-.48,.48])box(pendant,`pendantEndCap${x}`,`${x} -.45 0`,[.06,.075,.43],"#252e29",{metalness:.62});
     aEntity(root,"a-entity",{position:"0 .34 .12"},"pendantAim");
     lampEl=aEntity(root,"a-entity",{position:"0 2.98 .12",light:"type: spot; color: #d9b47e; intensity: .92; angle: 42; penumbra: .84; distance: 4.7; decay: 2; target: #pendantAim; castShadow: true"},"ceilingLamp");
     pointLight(root,"posterWash","-3.4 3.1 -5.7","#806b4b",.016,2.8);pointLight(root,"deskGlow","0 2.7 -3.6","#a68b60",.022,2.6);
@@ -2343,7 +2341,7 @@
     if(canRepelUnderDesk())repelUnderDesk();
     const frontFacing=Math.abs(cameraYaw)<35;
   }
-  function currentLoad(){return 1+(deskLampOn?1:0)+(cameraOpen?1:0)+(flashlight?1:0)+(leftDoorClosed?1:0)+(rightDoorClosed?1:0)+(generatorLoadPenalty?1:0);}
+  function currentLoad(){return 1+(deskLampOn?1:0)+(cameraOpen?1:0)+(leftDoorClosed?1:0)+(rightDoorClosed?1:0)+(generatorLoadPenalty?1:0);}
   function updateHUD(){
     const h=["12 AM","1 AM","2 AM","3 AM","4 AM","5 AM","6 AM"][Math.min(6,hour)];
     $("digitalClock").textContent=h;$("digitalClock").hidden=settings.clock!=="digital";
@@ -2353,6 +2351,10 @@
     updateGeneratorVisuals();
     $("usageMeter").dataset.load=String(load);
     $("usageMeter").title=`Power usage: ${load} units`;$("flashIndicator").classList.toggle("on",flashlight);$("flashIndicator").title=flashlight?"Flashlight on":"Flashlight off";
+    const battery=Math.max(0,Math.round(flashlightBattery));
+    $("flashBatteryValue").textContent=`${battery}%`;$("flashBatteryBar").style.width=`${battery}%`;
+    $("flashBatteryHUD").classList.toggle("low",battery<20);$("flashBatteryHUD").classList.toggle("charging",!flashlight&&battery<100);
+    $("flashBatteryHUD").title=flashlight?"Flashlight battery draining":battery<100?"Flashlight battery recharging":"Flashlight battery full";
     $("cameraTime").textContent=h;
     if(clockHourHand&&clockMinuteHand)updateClockHands();
   }
@@ -2541,6 +2543,7 @@
         cameraPanelImageData.data.set(cameraPanelPixelBuffer.subarray(source,source+rowBytes),row*rowBytes);
       }
       ctx.putImageData(cameraPanelImageData,0,0);
+      panelCanvas.style.visibility="visible";panelCanvas.style.opacity="1";
       panelCanvas.dataset.live3d="true";
       const feed=$("cameraFeed");if(feed)feed.dataset.live3d="true";
       return true;
@@ -2890,7 +2893,6 @@
       if(cameraTransitionTimer)clearTimeout(cameraTransitionTimer);
       cameraTransitionTimer=queueGameEvent(()=>{monitorClosing=false;cameraTransitionTimer=null;updateScene();},380);
     }else{
-      if(flashlight){flashlight=false;updateHUD();}
       cameraOpen=true;monitorClosing=false;monitorZoomTarget=1;cameraChannel="stage";lastCameraRender=0;
       document.querySelectorAll(".camera-map .map-node").forEach(node=>node.classList.toggle("active",node.dataset.camera==="stage"));
       applyCameraTexture(cameraFallbackTextures.stage);
@@ -2914,13 +2916,13 @@
   }
   function toggleFlashlight(){
     if(state!=="playing"||!eyesActionCheck()||cameraOpen)return;
+    if(!flashlight&&flashlightBattery<=0){toast("FLASHLIGHT BATTERY EMPTY · LET IT RECHARGE",1500);return;}
     flashlight=!flashlight;
-    if(flashlight){if(!isTutorial)power=Math.max(0,power-.055);tone(320,.075,"square",.045,0,210);noise(.045,.015,0,1750);}
+    if(flashlight){tone(320,.075,"square",.045,0,210);noise(.045,.015,0,1750);}
     else{tone(205,.07,"square",.035,0,145);noise(.035,.010,0,1250);}
     if(canRepelUnderDesk())repelUnderDesk();
-    updateScene();
+    updateScene();updateHUD();
     if(isTutorial&&tutorialStep===3&&flashlight)tutorialFlags.flash=true;else if(isTutorial&&tutorialStep===3&&tutorialFlags.flash)advanceTutorial();
-    if(power<=0)scare("power");
   }
   function cameraFlash(){
     if(state!=="playing"||!eyesActionCheck()||!cameraOpen)return;
@@ -3251,8 +3253,18 @@
     if(deskThreatStage>=2&&canRepelUnderDesk()){repelUnderDesk();return;}
     if(deskExposure>=killAt){scare("underdesk");}
   }
-  function drainPower(delta){if(isTutorial)return;const base=.12+night*.013,cameraDrain=cameraOpen ? .115 : 0,lightDrain=flashlight ? .23 : 0,doorDrain=(leftDoorClosed ? .085 : 0)+(rightDoorClosed ? .085 : 0),deskLampDrain=deskLampOn ? .035 : 0,generatorDrain=generatorLoadPenalty?.105:0;power=Math.max(0,power-(base+cameraDrain+lightDrain+doorDrain+deskLampDrain+generatorDrain)*delta);if(power<=0)scare("power");}
-  function tick(){if(state!=="playing")return;const now=performance.now(),delta=clamp((now-lastTick)/1000,0,.35);lastTick=now;elapsed+=delta*1000;updateAttendant(delta);if(state!=="playing")return;const next=Math.min(6,Math.floor(elapsed/HOUR_MS));if(next!==hour){hour=next;tone(620,.4,"sine",.025,0,420);if(hour>=6){if(isTutorial){hour=5;elapsed=5*HOUR_MS;toast("TRAINING COMPLETE · FINISH THE LAST DRILL",1800);}else winNight();return;}}updateGenerator(delta);drainPower(delta);if(state!=="playing")return;updateTallow(delta);if(state!=="playing")return;updateUnderDesk(delta);if(state!=="playing")return;updateClockHands();updateHUD();}
+  function drainPower(delta){if(isTutorial)return;const base=.12+night*.013,cameraDrain=cameraOpen ? .115 : 0,doorDrain=(leftDoorClosed ? .085 : 0)+(rightDoorClosed ? .085 : 0),deskLampDrain=deskLampOn ? .035 : 0,generatorDrain=generatorLoadPenalty?.105:0;power=Math.max(0,power-(base+cameraDrain+doorDrain+deskLampDrain+generatorDrain)*delta);if(power<=0)scare("power");}
+  function updateFlashlightBattery(delta){
+    if(isTutorial){flashlightBattery=100;return;}
+    const before=flashlightBattery;
+    flashlightBattery=clamp(flashlightBattery+(flashlight?-.34:.28)*delta,0,100);
+    if(before>0&&flashlightBattery<=0&&flashlight){
+      flashlight=false;
+      tone(125,.18,"square",.045,0,55);noise(.12,.025,0,520);
+      toast("FLASHLIGHT BATTERY DEPLETED",1500);updateScene();
+    }
+  }
+  function tick(){if(state!=="playing")return;const now=performance.now(),delta=clamp((now-lastTick)/1000,0,.35);lastTick=now;elapsed+=delta*1000;updateAttendant(delta);if(state!=="playing")return;const next=Math.min(6,Math.floor(elapsed/HOUR_MS));if(next!==hour){hour=next;tone(620,.4,"sine",.025,0,420);if(hour>=6){if(isTutorial){hour=5;elapsed=5*HOUR_MS;toast("TRAINING COMPLETE · FINISH THE LAST DRILL",1800);}else winNight();return;}}updateGenerator(delta);drainPower(delta);updateFlashlightBattery(delta);if(state!=="playing")return;updateTallow(delta);if(state!=="playing")return;updateUnderDesk(delta);if(state!=="playing")return;updateClockHands();updateHUD();}
   function animateScare(delta){
     if(!activeScare)return;
     const s=activeScare;s.elapsed+=delta;
@@ -3531,7 +3543,7 @@
     }
     scheduleEyes(true);scheduleHush();if(night>=3)scheduleMoth();if(night>=4)startWicker();if(night>=5)startUsher();
   }
-  function startShift(target,tutorial=false,custom=false){showLoading(`PREPARING NIGHT ${tutorial?"0":target} · CHECKING SYSTEMS`);customNightActive=!!custom;customNightRunLevels={...customNightLevels};attendantActive=false;attendantProgress=0;attendantChannel="loading";attendantLastStage=0;attendantVersion++;stopSystems();generatorKeyHeld=false;generatorFacing=false;generatorReturning=false;generatorCranking=false;generatorCrankElapsed=0;if(generatorHands)generatorHands.setAttribute("visible",false);cameraOpen=false;monitorClosing=false;monitorZoomTarget=0;if(root?.object3D)root.object3D.visible=true;if(galleryRoot)galleryRoot.visible=false;document.body.classList.remove("gallery-mode");$("modelGalleryPanel").hidden=true;monitorZoom=0;monitorZoomTarget=0;if(cameraRig)cameraRig.object3D.position.z=0;if(cameraEl?.components?.camera?.camera){cameraEl.components.camera.camera.fov=52;cameraEl.components.camera.camera.updateProjectionMatrix();}clearTimeout(eyeTimer);clearInterval(pupilTimer);isTutorial=tutorial;night=tutorial?0:target;state="intro";hour=0;power=100;elapsed=0;cameraYaw=0;cameraPitch=0;parallaxTargetYaw=0;parallaxTargetPitch=0;view="front";cameraOpen=false;cameraChannel="stage";flashlight=false;flashExposure=0;tallowWarned=false;tallowSide="left";tallowProgress=0;eyesState="idle";hushSide="";hushApproach=0;hushVisualProgress=0;hushRevealTriggered=false;hushAtDoor=false;mothActive=false;mothMovementStep=0;mothVersion++;attendantActive=false;attendantProgress=0;attendantChannel="loading";monitorClosing=false;rareFrame=false;ventSealed=false;generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimer=90-(Math.max(1,night)-1)*9;generatorCranking=false;generatorCrankElapsed=0;usherActive=false;wickerActive=false;wickerEncounters=0;deskExposure=0;deskThreatStage=0;deskThreatCooldownUntil=0;deskThreatSoundAt=0;leftDoorClosed=false;rightDoorClosed=false;leftDoorImpactAt=-10;rightDoorImpactAt=-10;clear3DJumpscare();$("cameraPanel").classList.remove("lowering");setFanState(false);ventCover?.object3D&&(ventCover.object3D.position.y=3.88,ventCover.object3D.rotation.x=-.24,ventCover.object3D.visible=false);if(ventSealIndicator){ventSealIndicator.setAttribute("material","color:#473b2b;emissive:#8b4d2e;emissiveIntensity:.08");ventSealIndicator.object3D.scale.setScalar(1);}ventSealStartedAt=0;
+  function startShift(target,tutorial=false,custom=false){showLoading(`PREPARING NIGHT ${tutorial?"0":target} · CHECKING SYSTEMS`);customNightActive=!!custom;customNightRunLevels={...customNightLevels};attendantActive=false;attendantProgress=0;attendantChannel="loading";attendantLastStage=0;attendantVersion++;stopSystems();generatorKeyHeld=false;generatorFacing=false;generatorReturning=false;generatorCranking=false;generatorCrankElapsed=0;if(generatorHands)generatorHands.setAttribute("visible",false);cameraOpen=false;monitorClosing=false;monitorZoomTarget=0;if(root?.object3D)root.object3D.visible=true;if(galleryRoot)galleryRoot.visible=false;document.body.classList.remove("gallery-mode");$("modelGalleryPanel").hidden=true;monitorZoom=0;monitorZoomTarget=0;if(cameraRig)cameraRig.object3D.position.z=0;if(cameraEl?.components?.camera?.camera){cameraEl.components.camera.camera.fov=52;cameraEl.components.camera.camera.updateProjectionMatrix();}clearTimeout(eyeTimer);clearInterval(pupilTimer);isTutorial=tutorial;night=tutorial?0:target;state="intro";hour=0;power=100;flashlightBattery=100;elapsed=0;cameraYaw=0;cameraPitch=0;parallaxTargetYaw=0;parallaxTargetPitch=0;view="front";cameraOpen=false;cameraChannel="stage";flashlight=false;flashExposure=0;tallowWarned=false;tallowSide="left";tallowProgress=0;eyesState="idle";hushSide="";hushApproach=0;hushVisualProgress=0;hushRevealTriggered=false;hushAtDoor=false;mothActive=false;mothMovementStep=0;mothVersion++;attendantActive=false;attendantProgress=0;attendantChannel="loading";monitorClosing=false;rareFrame=false;ventSealed=false;generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimer=90-(Math.max(1,night)-1)*9;generatorCranking=false;generatorCrankElapsed=0;usherActive=false;wickerActive=false;wickerEncounters=0;deskExposure=0;deskThreatStage=0;deskThreatCooldownUntil=0;deskThreatSoundAt=0;leftDoorClosed=false;rightDoorClosed=false;leftDoorImpactAt=-10;rightDoorImpactAt=-10;clear3DJumpscare();$("cameraPanel").classList.remove("lowering");setFanState(false);ventCover?.object3D&&(ventCover.object3D.position.y=3.88,ventCover.object3D.rotation.x=-.24,ventCover.object3D.visible=false);if(ventSealIndicator){ventSealIndicator.setAttribute("material","color:#473b2b;emissive:#8b4d2e;emissiveIntensity:.08");ventSealIndicator.object3D.scale.setScalar(1);}ventSealStartedAt=0;
     deskLampOn=false;phoneRinging=false;phoneAnswered=false;phoneCallAttempted=false;phoneRingUntil=0;nextPhoneRingAt=0;drawerOpen=false;storageDoorOpen=false;diningDoorOpen=false;
     if(drawerGroup)drawerGroup.object3D.position.z=0;if(drawerNote)drawerNote.object3D.visible=false;if(drawerNoteHit)drawerNoteHit.object3D.visible=false;
     if(storageDoorGroup)storageDoorGroup.object3D.rotation.y=0;if(diningDoorGroup)diningDoorGroup.object3D.rotation.y=0;
@@ -3749,7 +3761,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){fetch("assets/images/menu_background.jpg.b64").then(response=>{if(!response.ok)throw new Error("Menu artwork unavailable");return response.text();}).then(data=>{const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",`url("data:image/jpeg;base64,${data.trim()}")`);}).catch(error=>console.warn("Menu artwork unavailable; using CSS background",error));}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.svg?v=nightshift-20261223-battery1")');}
 
   function boot(){
     window.addEventListener("error",event=>{
