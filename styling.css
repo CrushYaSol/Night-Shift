@@ -889,3 +889,36 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 @keyframes loadingPulse{50%{opacity:.3;box-shadow:0 0 2px #9ac9a1}}
 body[data-performance="performance"] .loading-grain{opacity:.035}
 @media(pointer:coarse) and (orientation:portrait){.loading-frame{width:min(430px,90vw);padding:26px 20px}.loading-brand{font-size:clamp(40px,13vw,58px)}.loading-substatus{font-size:6px}}
+
+/* Portrait gameplay is a supported layout, not a rotated landscape viewport. */
+@media (pointer:coarse) and (orientation:portrait) {
+  #game{min-height:100svh}
+  .hud{left:0;right:0;min-height:54px;padding-left:7px;padding-right:7px;grid-template-columns:minmax(64px,1fr) minmax(78px,1.15fr) minmax(95px,1fr);gap:5px}
+  .hud-left,.hud-right{gap:4px}
+  .digital-clock{font-size:clamp(15px,5vw,20px)}
+  .night-label{font-size:7px}
+  .hud-center{min-width:0;max-width:none}
+  .power-line{font-size:10px}
+  .flash-battery-hud{width:48px;min-width:48px}
+  .hud-right .hud-button{width:30px;height:30px}
+  .touch-controls{left:5px;right:5px;bottom:max(7px,env(safe-area-inset-bottom));align-items:center;gap:3px}
+  .touch-control-group{gap:3px}
+  .touch-controls button{min-width:0;min-height:44px;padding:7px 5px;font-size:8px;letter-spacing:.02em}
+  .touch-control-group:first-child,.touch-control-group:last-child{flex:0 0 auto}
+  .touch-control-group:nth-child(2){flex:1 1 auto;justify-content:center}
+  .camera-panel{inset:58px 5px 62px;width:auto;height:auto;min-height:0;padding:0}
+  .monitor-shell{width:100%;height:100%;max-height:none;grid-template-rows:24px minmax(0,1fr) 46px}
+  .camera-feed{min-height:0}
+  .camera-map{height:clamp(70px,15vh,115px)}
+  .model-gallery-panel{inset:5px 5px max(5px,env(safe-area-inset-bottom));max-height:none;overflow:auto}
+  .gallery-tabs,.model-gallery-selectors{flex-wrap:wrap}
+  .gallery-knowledge-grid{grid-template-columns:1fr}
+  .gallery-knowledge-grid .wide{grid-column:auto}
+  .bottom-hint{display:none}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:390px) {
+  .hud{grid-template-columns:minmax(58px,.8fr) minmax(68px,1fr) minmax(84px,1fr)}
+  .flash-battery-hud{display:none}
+  .touch-controls button{font-size:7px;padding-left:3px;padding-right:3px}
+  .camera-panel{inset:55px 3px 60px}
+}
