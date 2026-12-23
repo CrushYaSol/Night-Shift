@@ -95,6 +95,7 @@
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
   let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], deskExposure=0, deskThreatStage=0, deskThreatCooldownUntil=0, deskRepels=0, deskThreatSoundAt=0;
   let galleryTab="models";
+  let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
   let finishedWeek = false, afterAction = "menu", tutorialStep = 0, tutorialChannels = new Set(), tutorialFlags = {left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};
   let customNightLevels={...DEFAULT_CUSTOM_LEVELS},customNightRunLevels={...DEFAULT_CUSTOM_LEVELS},customNightActive=false,customNightWins=0,customNightBest=0;
@@ -2286,6 +2287,11 @@
   function bindMouseLook(canvas) {
     if(!canvas||canvas.dataset.mouseBound)return;canvas.dataset.mouseBound="1";
     canvas.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="touch"&&state==="playing"&&!cameraOpen&&$("modelGalleryPanel").hidden&&$("settingsModal").hidden&&$("manualModal").hidden){
+        touchLookPointerId=e.pointerId;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
+        try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+        e.preventDefault();return;
+      }
       if(e.button!==0||state!=="gallery")return;
       galleryDrag=true;galleryLastX=e.clientX;galleryLastY=e.clientY;
       try{canvas.setPointerCapture(e.pointerId);}catch(_){}
@@ -2296,6 +2302,15 @@
         if(galleryCurrent){galleryCurrent.rotation.y+=dx*.012;galleryCurrent.rotation.x=clamp(galleryCurrent.rotation.x+dy*.008,-.35,.35);}
         else if(galleryCurrentKey==="all"){Object.values(galleryModels).filter(m=>m.visible).forEach(m=>{m.rotation.y+=dx*.012;m.rotation.x=clamp(m.rotation.x+dy*.008,-.24,.24);});}
         return;
+      }
+      if(e.pointerType==="touch"&&touchLookPointerId===e.pointerId&&state==="playing"&&!cameraOpen){
+        const dx=e.clientX-touchLookLastX,dy=e.clientY-touchLookLastY;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
+        if(generatorFacing){if(Math.abs(dx)>8&&!generatorCranking){generatorKeyHeld=false;returnFromGenerator();}return;}
+        if(generatorReturning)return;
+        const dragScale=(0.22+settings.sensitivity/100*0.30);
+        parallaxTargetYaw=clamp(parallaxTargetYaw-dx*dragScale,-78,78);
+        parallaxTargetPitch=clamp(parallaxTargetPitch+dy*dragScale,-36,72);
+        e.preventDefault();return;
       }
       if(state!=="playing"||cameraOpen)return;
       const rect=canvas.getBoundingClientRect();
@@ -2317,7 +2332,7 @@
       parallaxTargetYaw=nextYaw;
       parallaxTargetPitch=nextPitch;
     });
-    const finish=()=>{galleryDrag=false;};
+    const finish=e=>{galleryDrag=false;if(touchLookPointerId===e.pointerId)touchLookPointerId=null;};
     canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish);
   }
   function applyCameraRotation(){if(!cameraEl?.object3D)return;const r=cameraEl.object3D.rotation;r.order="YXZ";r.set(cameraPitch*Math.PI/180,cameraYaw*Math.PI/180,0,"YXZ");cameraEl.object3D.updateMatrix();}
@@ -3745,11 +3760,8 @@
     $("closeArchive").addEventListener("click",()=>$("archivePanel").hidden=true);
     document.querySelectorAll("[data-touch-action]").forEach(button=>{
       const action=button.dataset.touchAction;
-      if(action==="generator"){
-        button.addEventListener("pointerdown",event=>{event.preventDefault();if(state==="playing")faceGenerator();});
-        const release=()=>{if(!generatorCranking&&generatorKeyHeld){generatorKeyHeld=false;returnFromGenerator();}};
-        button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
-      }else button.addEventListener("click",()=>{
+      if(action==="generator")button.addEventListener("click",()=>{if(state!=="playing")return;if(generatorFacing){generatorKeyHeld=false;returnFromGenerator();}else{faceGenerator();generatorKeyHeld=false;}});
+      else button.addEventListener("click",()=>{
         if(state!=="playing")return;
         if(action==="left")toggleDoor("left");
         else if(action==="right")toggleDoor("right");
