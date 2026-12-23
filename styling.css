@@ -694,3 +694,24 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 .feed-eyes.open{animation:eyesFeedPulse .7s ease-in-out infinite alternate}
 .feed-eyes.open i:nth-child(3){animation:centralEyeScan 1.6s ease-in-out infinite alternate}
 @keyframes centralEyeScan{from{transform:scale(1) translateX(-4px)}to{transform:scale(1.04) translateX(4px)}}
+
+
+/* Rebuild the on-screen Eyes event around a single dominant iris and staggered satellites. */
+.eyes-event-row{display:block!important;inset:0!important;padding:0!important;gap:0!important}
+.event-eye{position:absolute!important;left:auto;top:auto;flex:none!important;width:13%!important;height:35%!important;
+  border:2px solid #a4b2a1!important;border-radius:48% 52% 50% 50% / 56% 54% 46% 44%!important;
+  background:radial-gradient(ellipse at 38% 28%,#fffce9 0 7%,#d9dfd1 26%,#899789 63%,#1b241e 100%)!important;
+  box-shadow:0 0 19px #d4dfc455,inset 0 -7px 12px #111912!important;overflow:hidden}
+.event-eye i{left:50%!important;top:50%!important;width:28%!important;height:58%!important;
+  transform:translate(-50%,-50%)!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 27%,#b99c69 0 8%,#44331d 31%,#090a07 74%)!important;
+  box-shadow:0 0 10px #b99b5d77!important}
+.eyes-event-row .event-eye:nth-child(1){left:13%!important;top:23%!important;--tilt:-16deg;transform:rotate(-16deg) scale(.76)!important}
+.eyes-event-row .event-eye:nth-child(2){left:29%!important;top:62%!important;--tilt:12deg;transform:rotate(12deg) scale(.66)!important}
+.eyes-event-row .event-eye:nth-child(3){left:39%!important;top:12%!important;width:25%!important;height:76%!important;
+  border-width:4px!important;box-shadow:0 0 34px #d5dfbd88,inset 0 -12px 18px #101712!important}
+.eyes-event-row .event-eye:nth-child(3) i{width:23%!important;height:66%!important}
+.eyes-event-row .event-eye:nth-child(4){right:29%!important;top:64%!important;--tilt:-11deg;transform:rotate(-11deg) scale(.68)!important}
+.eyes-event-row .event-eye:nth-child(5){right:12%!important;top:21%!important;--tilt:17deg;transform:rotate(17deg) scale(.78)!important}
+.eyes-event-overlay.open .eyes-event-row{filter:none!important}
+.eyes-event-overlay.open .event-eye:nth-child(3){animation:centralEyeScan 1.35s ease-in-out infinite alternate}
