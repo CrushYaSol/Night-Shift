@@ -21,19 +21,31 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: node --check coding.js
-      - name: Validate asset manifests
+      - name: Validate manifests and referenced assets
         run: |
-          node -e "for (const file of ['assets/asset_manifest.json', 'assets/models/model_manifest.json', 'assets/audio/audio_manifest.json', 'assets/animations/entity_motions.json']) { JSON.parse(require('node:fs').readFileSync(file, 'utf8')); console.log('Valid JSON:', file); }"
-      - name: Verify required entry points and core assets
-        run: |
-          test -s index.html
-          test -s styling.css
-          test -s coding.js
-          test -s assets/models/hush.glb
-          test -s assets/models/moth.glb
-          test -s assets/models/usher.glb
-          test -s assets/models/tallow.glb
-          test -s assets/models/wicker.glb
-          test -s assets/models/sleeper.glb
-          test -s assets/models/eyes.glb
-          test -s assets/audio/eyes_scan.ogg
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+          const exists = file => {
+            if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+              throw new Error('Missing required asset: ' + file);
+            }
+          };
+          const assetManifest = readJson('assets/asset_manifest.json');
+          const modelManifest = readJson('assets/models/model_manifest.json');
+          const audioManifest = readJson('assets/audio/audio_manifest.json');
+          readJson('assets/animations/entity_motions.json');
+
+          for (const file of assetManifest.entry_points) exists(file);
+          for (const file of assetManifest.directories.models.files) exists(path.join('assets/models', file));
+          for (const file of assetManifest.directories.textures.files) exists(path.join('assets/textures', file));
+          for (const key of Object.keys(modelManifest.models)) exists(path.join('assets/models', key + '.glb'));
+          for (const key of Object.keys(audioManifest.files)) exists(path.join('assets/audio', key + '.ogg'));
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+          console.log('All manifests, entry points, model/audio/texture assets, and HTML IDs passed.');
+          NODE
