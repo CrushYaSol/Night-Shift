@@ -1,0 +1,51 @@
+name: Night Shift validation
+
+on:
+  push:
+    branches:
+      - main
+      - night-shift-v18-dev
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check coding.js
+      - name: Validate manifests and referenced assets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+          const exists = file => {
+            if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+              throw new Error('Missing required asset: ' + file);
+            }
+          };
+          const assetManifest = readJson('assets/asset_manifest.json');
+          const modelManifest = readJson('assets/models/model_manifest.json');
+          const audioManifest = readJson('assets/audio/audio_manifest.json');
+          readJson('assets/animations/entity_motions.json');
+
+          for (const file of assetManifest.entry_points) exists(file);
+          for (const file of assetManifest.directories.models.files) exists(path.join('assets/models', file));
+          for (const file of assetManifest.directories.textures.files) exists(path.join('assets/textures', file));
+          for (const key of Object.keys(modelManifest.models)) exists(path.join('assets/models', key + '.glb'));
+          for (const key of Object.keys(audioManifest.files)) exists(path.join('assets/audio', key + '.ogg'));
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+          console.log('All manifests, entry points, model/audio/texture assets, and HTML IDs passed.');
+          NODE

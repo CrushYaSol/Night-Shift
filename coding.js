@@ -108,7 +108,7 @@
   let sceneEl, cameraEl, cameraRig, root, torchEl, torchFillEl, heldFlashlight, lampEl, fanRotor, clockHourHand, clockMinuteHand, leftShutter, rightShutter, ventCover, eyesGroup, eyesOpenGroup, eyesClosedGroup;
   let sceneInitialized = false, officeDust = null;
   let monitorFeedMesh=null, monitorMapMesh=null, monitorFlashMesh=null, monitorScanMesh=null, monitorFeedHudMesh=null, monitorMapCanvas=null, monitorMapContext=null, monitorMapTexture=null, monitorScanTexture=null, monitorFeedHudCanvas=null, monitorFeedHudContext=null, monitorFeedHudTexture=null;
-  let cameraRenderTargets={}, cameraRenderCameras={}, cameraFallbackTextures={}, cameraViewSpecs={}, cameraRenderTested=new Set(), cameraRenderFallback=new Set(), cameraRenderAttempts={}, cameraRenderFallbackAt={}, monitorMapHits=[], monitorZoom=0, monitorZoomTarget=0, monitorFlashUntil=0, monitorSignalGlitchUntil=0, lastCameraRender=0, cameraPanelPixelBuffer=null, cameraPanelImageData=null;
+  let cameraRenderTargets={}, cameraRenderCameras={}, cameraFallbackTextures={}, cameraViewSpecs={}, cameraRenderTested=new Set(), cameraRenderFallback=new Set(), cameraRenderAttempts={}, cameraRenderFallbackAt={}, monitorMapHits=[], monitorZoom=0, monitorZoomTarget=0, monitorFlashUntil=0, monitorSignalGlitchUntil=0, lastCameraRender=0, lastCameraPanelCopy=0, cameraPanelPixelBuffer=null, cameraPanelImageData=null;
   let galleryRoot=null, galleryModels={}, galleryCurrent=null, galleryCurrentKey="hush", galleryDrag=false, galleryLastX=0, galleryLastY=0, galleryBigPedestal=null, galleryRing=null, gallerySmallPedestals=[];
   let galleryReelPlaying=false, galleryReelStart=0, galleryReelDuration=3000, galleryReelModel=null, galleryReelBase=null;
   let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventSealStartedAt=0, lastVentPulseAt=0;
@@ -2166,7 +2166,7 @@
         buildWorld();buildOfficeDetailPass();buildEyes();buildPlayerFlashlight();configureSceneRendering();bindInteractive();
         loadEnvironmentTextures();loadAssetMotionProfiles();
         resizeScene();
-        sceneEl.renderer.shadowMap.enabled=false;
+        // Keep the configured soft-shadow pipeline enabled for the office practicals and animatronic models.
         if(sceneEl.renderer.shadowMap.type!==undefined)sceneEl.renderer.shadowMap.type=window.AFRAME.THREE.PCFSoftShadowMap;
         sceneInitialized=true;initialized=true;
         $("bootError").hidden=true;
@@ -2555,10 +2555,20 @@
   function cameraTargetHasImage(renderer,target){
     try{
       if(!renderer.readRenderTargetPixels)return true;
-      const size=20,pixels=new Uint8Array(size*size*4),x=Math.max(0,Math.floor((target.width-size)/2)),y=Math.max(0,Math.floor((target.height-size)/2));
-      renderer.readRenderTargetPixels(target,x,y,size,size,pixels);
-      let lit=0;for(let i=0;i<pixels.length;i+=4){if(pixels[i]+pixels[i+1]+pixels[i+2]>12)lit++;}
-      return lit>8;
+      const width=target.width,height=target.height;
+      if(!width||!height)return false;
+      const pixels=new Uint8Array(width*height*4);
+      renderer.readRenderTargetPixels(target,0,0,width,height,pixels);
+      // Sample across the entire frame. A centered-only test mistakes intentionally dark hallways
+      // for a failed render and incorrectly replaces a valid live camera with its static fallback.
+      let lit=0;
+      for(let gy=1;gy<=8;gy++)for(let gx=1;gx<=12;gx++){
+        const x=Math.min(width-1,Math.floor(gx*width/13));
+        const y=Math.min(height-1,Math.floor(gy*height/9));
+        const offset=(y*width+x)*4;
+        if(pixels[offset]+pixels[offset+1]+pixels[offset+2]>12)lit++;
+      }
+      return lit>=3;
     }catch(_){return false;}
   }
   function buildCameraViews(){
@@ -2628,7 +2638,7 @@
     else{
       applyCameraTexture(targetTexture.texture);
       // The raised CCTV panel mirrors the same live 3D render target (including the actual GLB animatronics).
-      copyCameraRenderToPanel(renderer,targetTexture);
+      if(now-lastCameraPanelCopy>=180){copyCameraRenderToPanel(renderer,targetTexture);lastCameraPanelCopy=now;}
     }
   }
 
@@ -2690,7 +2700,7 @@
   }
   function selectCamera(channel,fromHotkey=false){
     if(state!=="playing"||!cameraOpen||!cameraNames[channel]||!eyesActionCheck())return;
-    cameraChannel=channel;rareFrame=false;lastCameraRender=0;
+    cameraChannel=channel;rareFrame=false;lastCameraRender=0;lastCameraPanelCopy=0;
     if(wickerActive&&cameraChannel===wickerChannel)monitorSignalGlitchUntil=performance.now()+680;
     applyCameraTexture(cameraFallbackTextures[channel]);
     // Ordinary unregistered camera frames are uncommon; the armed prop demonstration is 1 in 500.
