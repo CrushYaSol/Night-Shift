@@ -715,3 +715,14 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 .eyes-event-row .event-eye:nth-child(5){right:12%!important;top:21%!important;--tilt:17deg;transform:rotate(17deg) scale(.78)!important}
 .eyes-event-overlay.open .eyes-event-row{filter:none!important}
 .eyes-event-overlay.open .event-eye:nth-child(3){animation:centralEyeScan 1.35s ease-in-out infinite alternate}
+
+/* CCTV is a near-fullscreen monitor in both normal browser view and F11/fullscreen. */
+#officeUI>.camera-panel:not([hidden]){
+  width:96vw!important;height:94vh!important;height:94dvh!important;min-width:0!important;min-height:0!important;
+  max-width:96vw!important;max-height:94dvh!important;left:50%!important;top:50%!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;box-sizing:border-box!important;
+}
+#officeUI>.camera-panel:not([hidden])>.monitor-shell{
+  grid-template-rows:24px minmax(0,1fr) 150px!important;min-height:0!important;height:100%!important;
+}
+#officeUI>.camera-panel:not([hidden]) .camera-feed{min-height:0!important;height:100%!important}
