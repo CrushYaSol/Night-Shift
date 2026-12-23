@@ -20,7 +20,10 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check coding.js
+        run: |
+          node --check coding.js
+          node --check tests/browser-playtest.mjs
+          node --check tests/audio-smoke.mjs
       - name: Validate manifests and referenced assets
         run: |
           node <<'NODE'
