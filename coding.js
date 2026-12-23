@@ -2166,7 +2166,7 @@
         buildWorld();buildOfficeDetailPass();buildEyes();buildPlayerFlashlight();configureSceneRendering();bindInteractive();
         loadEnvironmentTextures();loadAssetMotionProfiles();
         resizeScene();
-        sceneEl.renderer.shadowMap.enabled=false;
+        // Keep the configured soft-shadow pipeline enabled for the office practicals and animatronic models.
         if(sceneEl.renderer.shadowMap.type!==undefined)sceneEl.renderer.shadowMap.type=window.AFRAME.THREE.PCFSoftShadowMap;
         sceneInitialized=true;initialized=true;
         $("bootError").hidden=true;
