@@ -3745,8 +3745,8 @@
     $("clockSetting").addEventListener("change",e=>{settings.clock=e.target.value;saveSettings();});
     for(const [id,key,out] of [["sensitivitySetting","sensitivity","sensitivityOutput"],["volumeSetting","volume","volumeOutput"],["ambientSetting","ambient","ambientOutput"],["environmentSetting","environment","environmentOutput"]])$(id).addEventListener("input",e=>{settings[key]=Number(e.target.value);$(out).textContent=`${settings[key]}%`;if(key==="volume"&&sfxBus)sfxBus.gain.value=settings.volume/100;if(key==="ambient"&&musicBus)musicBus.gain.value=settings.ambient/100;if(key==="environment"&&ambienceBus)ambienceBus.gain.value=settings.environment/100;saveSettings();});
     $("hintSetting").addEventListener("change",e=>{settings.hints=e.target.checked;saveSettings();});$("motionSetting").addEventListener("change",e=>{settings.reduceMotion=e.target.checked;saveSettings();});$("accessibilitySetting").addEventListener("change",e=>{settings.accessibility=e.target.checked;saveSettings();});
-    document.addEventListener("keydown",onKeyDown,true);
-    document.addEventListener("keyup",onKeyUp,true);
+    window.addEventListener("keydown",onKeyDown,true);
+    window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
   function loadMenuArtwork(){fetch("assets/images/menu_background.jpg.b64").then(response=>{if(!response.ok)throw new Error("Menu artwork unavailable");return response.text();}).then(data=>{const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",`url("data:image/jpeg;base64,${data.trim()}")`);}).catch(error=>console.warn("Menu artwork unavailable; using CSS background",error));}
