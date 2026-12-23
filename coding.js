@@ -2892,6 +2892,7 @@
     }else{
       if(flashlight){flashlight=false;updateHUD();}
       cameraOpen=true;monitorClosing=false;monitorZoomTarget=1;cameraChannel="stage";lastCameraRender=0;
+      document.querySelectorAll(".camera-map .map-node").forEach(node=>node.classList.toggle("active",node.dataset.camera==="stage"));
       applyCameraTexture(cameraFallbackTextures.stage);
       focusView(0,0);
       if(!playAssetOneShot("monitor_toggle",{gain:.68})) {tone(830,.06,"square",.04);noise(.08,.018,0,2600);}updateScene();
@@ -2902,6 +2903,7 @@
   function selectCamera(channel,fromHotkey=false){
     if(state!=="playing"||!cameraOpen||!cameraNames[channel]||!eyesActionCheck())return;
     cameraChannel=channel;rareFrame=false;lastCameraRender=0;lastCameraPanelCopy=0;
+    document.querySelectorAll(".camera-map .map-node").forEach(node=>node.classList.toggle("active",node.dataset.camera===channel));
     if(wickerActive&&cameraChannel===wickerChannel)monitorSignalGlitchUntil=performance.now()+680;
     applyCameraTexture(cameraFallbackTextures[channel]);
     // Ordinary unregistered camera frames are uncommon; the armed prop demonstration is 1 in 500.
