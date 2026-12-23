@@ -559,3 +559,138 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
 #cameraFeed[data-live3d="true"]>.camera-fallback-canvas{display:block!important}
 #cameraFeed>.feed-eyes:not([hidden]){display:block!important;z-index:8!important;opacity:.95!important}
 #cameraFeed>.scanlines{z-index:10!important;pointer-events:none!important}
+
+
+/* 2026-12 visual repair: remove the static blue placeholder when no live camera
+   pixels have been copied; keep the 3D image only after a successful render. */
+#cameraFeed:not([data-live3d="true"])>.camera-fallback-canvas{
+  opacity:0!important;visibility:hidden!important;
+}
+#cameraFeed[data-live3d="true"]>.camera-fallback-canvas{
+  display:block!important;opacity:1!important;visibility:visible!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;z-index:2!important;
+}
+#cameraFeed[data-live3d="true"]>.feed-ceiling,
+#cameraFeed[data-live3d="true"]>.feed-wall,
+#cameraFeed[data-live3d="true"]>.feed-floor,
+#cameraFeed[data-live3d="true"]>.feed-prop,
+#cameraFeed[data-live3d="true"]>.feed-animatronic{visibility:hidden!important}
+#cameraFeed{min-width:0;min-height:0;aspect-ratio:auto}
+.camera-panel{min-width:0}
+.monitor-shell{min-width:0;min-height:0}
+.camera-feed{min-width:0;min-height:0;width:100%;height:100%}
+
+/* The monitor controls and live image stay inside the viewport in browser fullscreen. */
+#game:fullscreen #officeUI,
+#game:-webkit-full-screen #officeUI{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;isolation:isolate!important}
+#game:fullscreen #officeUI>.camera-panel:not([hidden]),
+#game:-webkit-full-screen #officeUI>.camera-panel:not([hidden]){
+  position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;width:min(1500px,96vw)!important;
+  height:min(920px,94dvh)!important;min-width:0!important;min-height:0!important;
+  max-width:96vw!important;max-height:94dvh!important;padding:clamp(8px,1vw,16px)!important;
+  z-index:999!important;display:block!important;box-sizing:border-box!important;
+}
+#game:fullscreen .monitor-shell,
+#game:-webkit-full-screen .monitor-shell{
+  height:100%!important;min-height:0!important;
+  grid-template-rows:clamp(20px,3vh,30px) minmax(0,1fr) clamp(112px,17vh,170px)!important;
+}
+#game:fullscreen .camera-feed,
+#game:-webkit-full-screen .camera-feed{min-height:0!important;height:100%!important}
+#game:fullscreen #cameraFeed>.camera-fallback-canvas,
+#game:-webkit-full-screen #cameraFeed>.camera-fallback-canvas{width:100%!important;height:100%!important}
+@media(max-height:620px){
+  .camera-panel{height:94vh!important;width:96vw!important;padding:7px!important}
+  .monitor-shell{grid-template-rows:18px minmax(0,1fr) 106px!important;gap:5px!important}
+  .camera-map{height:98px!important}
+}
+
+/* A proper, warm industrial title screen: asymmetrical layout and a quiet mascot silhouette. */
+.menu-screen{display:grid!important;place-items:center!important;overflow:hidden!important;background:
+  radial-gradient(ellipse at 76% 48%,#222923 0,#111715 29%,#080c0c 58%,#030506 100%)!important}
+.menu-artwork{inset:0!important;opacity:1!important;filter:none!important;transform:none!important;
+  background:
+  linear-gradient(90deg,#030606 0%,#060a09 32%,#060a09b8 55%,#05080744 100%),
+  radial-gradient(ellipse at 78% 65%,#41433422 0,transparent 48%)!important}
+.menu-artwork::before{content:"";position:absolute;right:7%;top:7%;width:min(43vw,590px);height:88%;
+  background:
+  radial-gradient(ellipse at 50% 21%,#c5b99b 0 1.2%,#171e1a 1.8% 8%,transparent 8.5%),
+  radial-gradient(ellipse at 39% 25%,#b9b69d 0 1%,#111815 1.8% 4.8%,transparent 5.4%),
+  radial-gradient(ellipse at 61% 25%,#b9b69d 0 1%,#111815 1.8% 4.8%,transparent 5.4%),
+  radial-gradient(ellipse at 50% 38%,#202923 0 22%,transparent 22.8%),
+  radial-gradient(ellipse at 50% 73%,#171f1a 0 34%,transparent 34.8%);
+  clip-path:polygon(33% 0,67% 0,76% 12%,83% 31%,77% 45%,90% 66%,100% 100%,0 100%,10% 66%,23% 45%,17% 31%,24% 12%);
+  opacity:.82;filter:drop-shadow(0 0 36px #b29a6322)}
+.menu-artwork::after{content:"";position:absolute;right:0;top:0;width:58%;height:100%;
+  background:linear-gradient(90deg,transparent,#02050555 70%,#020505aa);
+  pointer-events:none}
+.menu-content{justify-self:start!important;align-self:center!important;margin-left:clamp(22px,7vw,112px)!important;
+  margin-right:0!important;width:min(760px,67vw)!important;max-height:94vh!important;overflow-y:auto!important;
+  text-align:left!important;padding:clamp(20px,3.2vh,38px) clamp(20px,3vw,38px)!important;
+  background:linear-gradient(145deg,#0b100ff2,#090d0de8)!important;border:1px solid #66766b88!important;
+  border-left:3px solid #9a8054!important;box-shadow:0 28px 90px #000d,inset 0 0 38px #b3a07108!important;
+  backdrop-filter:blur(8px)!important}
+.menu-content .eyebrow{color:#b7a47d!important;font-size:9px!important;letter-spacing:.2em!important}
+.menu-content h1{font-size:clamp(48px,6.7vw,82px)!important;line-height:.86!important;letter-spacing:.12em!important;
+  margin:15px 0 12px!important;color:#e8e2d5!important;text-shadow:0 5px 30px #000!important}
+.menu-content h1 span{color:#b49b6d!important;font-size:.72em!important;letter-spacing:.30em!important;text-shadow:0 0 20px #a88b5433!important}
+.menu-content .subtitle{color:#aeb8ad!important;font-size:13px!important;margin:0 0 26px!important}
+.menu-section-heading{width:100%!important;color:#b7a47d!important;margin:0 auto 10px!important}
+.menu-section-heading i{background:linear-gradient(90deg,#a38c5d88,transparent)!important}
+.shift-options{width:100%!important;gap:10px!important}
+.shift-card{min-height:112px!important;padding:13px 15px!important;background:linear-gradient(145deg,#18211c,#0b100e)!important;
+  border:1px solid #596a5c!important;box-shadow:inset 0 0 0 1px #ffffff08,0 9px 25px #0009!important}
+.shift-card-primary{border-color:#a58c5c!important;background:linear-gradient(120deg,#29271d,#101612 76%)!important}
+.shift-card-tutorial{border-color:#69766a!important;background:linear-gradient(120deg,#1c2520,#0d1210 76%)!important}
+.shift-card-title{color:#eee6d5!important}
+.shift-card-index,.shift-card-meta{color:#aeb8a9!important}
+.shift-card-mark{border-color:#8e805f88!important;color:#c5ac78!important}
+.shift-card:hover,.shift-card:focus-visible{border-color:#d0b47c!important;background:linear-gradient(120deg,#343020,#18211b)!important}
+.menu-links{width:100%!important;gap:8px!important}
+.utility-card{min-height:62px!important;padding:10px!important;background:linear-gradient(145deg,#141d18,#090e0c)!important;border-color:#48584c!important}
+.utility-icon{border-color:#756b50!important;color:#c1a873!important}
+.menu-foot{color:#718077!important;text-align:left!important;margin-top:17px!important}
+.resources-heading{margin-top:clamp(14px,2.4vh,22px)!important}
+@media(max-width:760px){
+  .menu-content{justify-self:center!important;margin:0!important;width:min(680px,94vw)!important}
+  .menu-artwork::before{right:-12%;width:72vw;opacity:.35}
+  .menu-links{grid-template-columns:1fr!important}
+  .utility-card{min-height:48px!important}
+}
+@media(max-height:680px) and (min-width:761px){
+  .menu-content{padding:14px 22px!important}
+  .menu-content h1{font-size:52px!important;margin:8px 0!important}
+  .menu-content .subtitle{margin-bottom:12px!important}
+  .shift-card{min-height:82px!important}
+  .resources-heading{margin-top:10px!important}
+  .utility-card{min-height:48px!important}
+}
+
+/* A short-lived, explicit visual acknowledgement when either shutter changes state. */
+.shutter-feedback{position:absolute;z-index:85;left:50%;bottom:clamp(64px,10vh,108px);transform:translate(-50%,8px);
+  padding:9px 15px;border:1px solid #75847788;background:#080d0bea;color:#c4d1c2;
+  font:10px var(--mono);letter-spacing:.16em;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;
+  box-shadow:0 8px 28px #000a}
+.shutter-feedback.show{opacity:1;transform:translate(-50%,0)}
+.shutter-feedback.closed{border-color:#b85c4c;color:#e6b0a4;box-shadow:0 0 18px #a93f3433,0 8px 28px #000a}
+
+/* CCTV Eyes: one dominant central eye with four smaller eyes orbiting it, not a flat row. */
+.feed-eyes{background:radial-gradient(ellipse at 50% 52%,#111a16e8,#020504f2 70%)!important;
+  padding:0!important;display:block!important;overflow:hidden!important}
+.feed-eyes i{position:absolute!important;width:10%!important;height:21%!important;border:2px solid #7e8d7d!important;
+  border-radius:50%!important;background:radial-gradient(ellipse at 38% 32%,#fff9e8 0 8%,#e1dfc9 34%,#818b7d 68%,#171d18 100%)!important;
+  box-shadow:0 0 22px #b6c6a844,inset 0 -8px 12px #101712!important}
+.feed-eyes i::after{left:50%!important;top:50%!important;width:27%!important;height:54%!important;
+  transform:translate(-50%,-50%)!important;background:radial-gradient(circle at 36% 30%,#9a8055 0 8%,#302719 35%,#050605 76%)!important}
+.feed-eyes i:nth-child(1){left:17%;top:20%;transform:rotate(-18deg) scale(.78)}
+.feed-eyes i:nth-child(2){left:30%;top:66%;transform:rotate(13deg) scale(.68)}
+.feed-eyes i:nth-child(3){left:39%;top:24%;width:22%!important;height:50%!important;border-width:4px!important;
+  box-shadow:0 0 38px #d5dfbd77,inset 0 -12px 16px #101712!important}
+.feed-eyes i:nth-child(3)::after{width:24%!important;height:66%!important}
+.feed-eyes i:nth-child(4){right:29%;top:68%;transform:rotate(-12deg) scale(.7)}
+.feed-eyes i:nth-child(5){right:15%;top:19%;transform:rotate(17deg) scale(.82)}
+.feed-eyes.open{animation:eyesFeedPulse .7s ease-in-out infinite alternate}
+.feed-eyes.open i:nth-child(3){animation:centralEyeScan 1.6s ease-in-out infinite alternate}
+@keyframes centralEyeScan{from{transform:scale(1) translateX(-4px)}to{transform:scale(1.04) translateX(4px)}}
