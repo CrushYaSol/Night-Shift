@@ -16,7 +16,7 @@ try {
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   const bootLoading = await page.locator("#loadingScreen").evaluate(el => ({ hidden: el.hidden, display: getComputedStyle(el).display }));
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
-  await page.waitForFunction(() => document.querySelector("#menu")?.style.getPropertyValue("--menu-art").startsWith("url(\"data:image/jpeg;base64,") || document.querySelector("#menu")?.style.getPropertyValue("--menu-art").startsWith("url(\"data:image/jpeg;base64,"), null, { timeout: 12000 });
+  await page.waitForFunction(async () => { const value=document.querySelector("#menu")?.style.getPropertyValue("--menu-art")||""; const match=value.match(/base64,([^\")]+)/); if(!match)return false; const image=new Image(); image.src="data:image/jpeg;base64,"+match[1]; try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch(_){return false;} }, null, { timeout: 12000 });
 
   // Probe the tutorial skip control, then enter a real shift directly so camera testing
   // is not blocked by an unrelated tutorial-step regression.
