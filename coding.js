@@ -1994,7 +1994,7 @@
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
     const height=Math.max(.05,size.y),target=targetOverride||ASSET_MODEL_HEIGHTS[key]||2;
     model.position.y-=bounds.min.y;
-    wrapper.add(model);wrapper.scale.setScalar(target/height);wrapper.rotation.y=Math.PI;
+    wrapper.add(model);wrapper.scale.setScalar(target/height);if(key==="hush"){wrapper.scale.z*=.68;wrapper.scale.x*=.92;}wrapper.rotation.y=Math.PI;
     wrapper.userData.assetKey=key;wrapper.userData.assetNormalized=true;
     wrapper.traverse(node=>{if(node.isMesh){node.frustumCulled=true;node.castShadow=false;node.receiveShadow=true;}});
     return wrapper;
