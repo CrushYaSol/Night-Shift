@@ -2752,7 +2752,7 @@
         const spec=cameraViewSpecs[channel];if(!spec)continue;
         const dx=spec.target[0]-spec.position[0],dz=spec.target[2]-spec.position[2],length=Math.hypot(dx,dz)||1;
         clone.position.set(spec.target[0]+dx/length*.42,entry.key==="eyes"?spec.target[1]+.45:0.025,spec.target[2]+dz/length*.42);
-        clone.rotation.set(0,Math.atan2(spec.position[0]-clone.position.x,spec.position[2]-clone.position.z)+(entry.key==="hush"?0:Math.PI),0);
+        clone.rotation.set(0,Math.atan2(spec.position[0]-clone.position.x,spec.position[2]-clone.position.z),0);
         clone.visible=!!cameraOpen&&channel===cameraChannel;
         if(clone.visible)animateAssetModel(clone,now/1000+entry.phase,1,entry.mode);
       }
