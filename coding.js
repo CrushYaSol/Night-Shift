@@ -875,11 +875,7 @@
       sphere(panel,`officeFuseLamp${i}`,`${x} 1.83 .132`,[.025,.025,.012],i===2?"#a14e40":"#6a9879",{emissive:i===2?"#6a241e":"#315c40",emissiveIntensity:.24});
     }
     for(const x of [-.46,.46])for(const y of [1.58,2.54])cylinder(panel,`officeBreakerScrew${x}_${y}`,`${x} ${y} .125`,.025,.014,"#b3a88d","90 0 0",{metalness:.8});
-    // A faded shift rota and service tags add scale and lived-in use to the back wall.
-    box(root,"officeRotaFrame","-5.05 2.05 -6.91",[1.12,1.34,.07],"#3b4037",{metalness:.3});
-    box(root,"officeRotaPaper","-5.05 2.05 -6.858",[.96,1.18,.015],"#9d967d");
-    canvasLabel(root,{value:"WEEKLY\nROTA\n\nNIGHT STAFF\n04 / 04",align:"center",color:"#302f27",width:.9,position:"-5.05 2.18 -6.835"});
-    for(let i=0;i<3;i++)box(root,`officeRotaPin${i}`,`${-5.37+i*.32} 2.60 -6.82`,[.035,.035,.025],i===1?"#9b5542":"#9d8b62",{metalness:.65});
+    // The former rota prop was removed because its tiny unreadable text looked like a floating panel.
     // Cable tray drops from ceiling to the desk; conduit bends are visible in silhouette.
     box(root,"officeCableTrayDrop","4.82 3.23 -3.18",[.15,.14,5.90],"#252e29",{metalness:.58});
     for(let i=0;i<4;i++)cylinder(root,`officeHangingCable${i}`,`${4.28+i*.13} 2.85 -4.45`,.018,.78,i%2?"#675643":"#202a26","0 0 0",{metalness:.18});
@@ -1270,27 +1266,40 @@
     lampEl=aEntity(root,"a-entity",{position:"0 2.98 .12",light:"type: spot; color: #d9b47e; intensity: 1.02; angle: 46; penumbra: .82; distance: 5.1; decay: 2; target: #pendantAim; castShadow: true"},"ceilingLamp");
     pointLight(root,"posterWash","-3.4 3.1 -5.7","#806b4b",.016,2.8);pointLight(root,"deskGlow","0 2.7 -3.6","#a68b60",.022,2.6);
     for(const side of [-1,1])pointLight(root,`officeSconce${side}`,`${side*5.4} 2.4 -1.0`,side===-1?"#a34c3e":"#687f76",.004,1.25);
-    // Rear generator: serviced remotely with S; rear-facing camera movement is intentionally disabled.
-    const generator=aEntity(root,"a-entity",{position:"0 0 5.55"},"rearGenerator");
-    box(generator,"generatorBody","0 1.18 0",[2.55,2.12,.82],"#303a34",{metalness:.42,roughness:.6});
-    box(generator,"generatorTop","0 2.28 0",[2.75,.16,.94],"#48534b",{metalness:.62});
-    box(generator,"generatorControlPanel","0 1.55 -.43",[1.78,.86,.055],"#121a17",{metalness:.26});
-    for(let i=0;i<7;i++)box(generator,`generatorVentSlot${i}`,`${-.72+i*.24} 1.23 -.47`,[.12,.36,.025],"#647168",{metalness:.55});
-    cylinder(generator,"generatorGauge","-.49 1.83 -.49",.22,.055,"#a89b78","90 0 0",{metalness:.4});
-    torus(generator,"generatorGaugeRim","-.49 1.83 -.525",.22,.025,"#69756a","90 0 0");
-    box(generator,"generatorNeedle","-.49 1.83 -.56",[.015,.17,.018],"#b94e45",{rotation:"0 0 -24"});
-    generatorRotor=aEntity(generator,"a-entity",{position:".55 1.8 -.5"},"generatorRotor");
-    cylinder(generatorRotor,"generatorRotorHub","0 0 0",.12,.08,"#879186","90 0 0",{metalness:.55});
-    for(let i=0;i<4;i++)box(generatorRotor,`generatorRotorBlade${i}`,"0 .22 0",[.07,.43,.035],"#647067",{rotation:`0 0 ${i*90}`,metalness:.45});
-    generatorCrankWheel=aEntity(generator,"a-entity",{position:"1.02 1.55 -.61"},"generatorCrankWheel");
-    torus(generatorCrankWheel,"generatorCrankRim","0 0 0",.39,.045,"#92998d",null,{metalness:.78,roughness:.38});
-    cylinder(generatorCrankWheel,"generatorCrankHub","0 0 -.025",.105,.075,"#4d5750","90 0 0",{metalness:.78});
-    for(let i=0;i<4;i++)box(generatorCrankWheel,`generatorCrankSpoke${i}`,"0 .19 0",[.055,.39,.055],"#68736b",{rotation:`0 0 ${i*90}`,metalness:.75});
-    cylinder(generatorCrankWheel,"generatorCrankGripStem",".34 0 -.015",.045,.18,"#a28c68","0 0 90",{metalness:.58});
-    sphere(generatorCrankWheel,"generatorCrankGrip",".43 0 -.015",[.095,.075,.075],"#302e26",{metalness:.38,roughness:.78});
-    generatorStatusLight=sphere(generator,"generatorStatusLight",".72 1.1 -.47",[.065,.065,.035],"#477b55",{emissive:"#3d9c57",emissiveIntensity:.6});
-    canvasLabel(generator,{value:"AUXILIARY / POWER",align:"center",color:"#a9b69e",width:2.1,position:"0 2.53 -.46"});
-    const generatorHit=box(generator,"generatorHitbox","1.02 1.55 -.755",[.94,.94,.16],"#ffffff",{opacity:0});
+    // Compact rear service alcove with clear architectural boundaries and a practical work light.
+    box(root,"generatorBayBackWall","0 1.85 8.12",[5.35,3.7,.18],"#202824",{metalness:.22});
+    box(root,"generatorBayLeftWall","-2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
+    box(root,"generatorBayRightWall","2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
+    box(root,"generatorBayHeader","0 3.55 6.55",[5.35,.18,3.25],"#1b221f",{metalness:.3});
+    box(root,"generatorBayWorkLight","0 3.36 6.32",[1.28,.07,.38],"#55594b",{metalness:.48});
+    box(root,"generatorBayWorkLightLens","0 3.30 6.32",[.94,.025,.22],"#b79a67",{emissive:"#967348",emissiveIntensity:.22});
+    box(root,"generatorBayWarningStripe","0 .035 5.25",[2.75,.018,.22],"#9a8050",{metalness:.15});
+    for(let i=0;i<7;i++)box(root,`generatorBayFloorMark${i}`,`${-1.16+i*.39} .047 5.25`,[.13,.012,.20],i%2?"#1a201d":"#b59a62");
+    cylinder(root,"generatorBayConduit","-2.25 2.92 6.55",.045,2.75,"#586158","90 0 0",{metalness:.65});
+    for(let x of [-2.28,2.28])box(root,`generatorBayWallRib${x}`,`${x} 1.84 6.55`,[.08,3.55,3.0],"#343d36",{metalness:.48});
+    // Waist-high power unit, sized for the operator rather than dominating the rear wall.
+    const generator=aEntity(root,"a-entity",{position:"0 0 5.82"},"rearGenerator");
+    box(generator,"generatorFooting","0 .12 0",[1.92,.22,1.02],"#1b211e",{metalness:.48});
+    for(const x of [-.72,.72])box(generator,`generatorFoot${x}`,`${x} .30 0`,[.16,.30,.72],"#252e29",{metalness:.58});
+    box(generator,"generatorBody","0 .98 0",[1.72,1.48,.72],"#303a34",{metalness:.42,roughness:.6});
+    box(generator,"generatorTop","0 1.76 0",[1.84,.12,.82],"#48534b",{metalness:.62});
+    box(generator,"generatorControlPanel","0 1.18 -.385",[1.42,.72,.045],"#121a17",{metalness:.26});
+    for(let i=0;i<7;i++)box(generator,`generatorVentSlot${i}`,`${-.57+i*.19} .91 -.414`,[.095,.27,.018],"#647168",{metalness:.55});
+    cylinder(generator,"generatorGauge","-.43 1.40 -.43",.17,.045,"#a89b78","90 0 0",{metalness:.4});
+    torus(generator,"generatorGaugeRim","-.43 1.40 -.457",.17,.018,"#69756a","90 0 0");
+    box(generator,"generatorNeedle","-.43 1.40 -.482",[.012,.13,.012],"#b94e45",{rotation:"0 0 -24"});
+    generatorRotor=aEntity(generator,"a-entity",{position:".43 1.38 -.43"},"generatorRotor");
+    cylinder(generatorRotor,"generatorRotorHub","0 0 0",.085,.06,"#879186","90 0 0",{metalness:.55});
+    for(let i=0;i<3;i++)box(generatorRotor,`generatorRotorBlade${i}`,"0 .15 0",[.05,.29,.025],"#647067",{rotation:`0 0 ${i*120}`,metalness:.45});
+    generatorCrankWheel=aEntity(generator,"a-entity",{position:".79 1.20 -.48"},"generatorCrankWheel");
+    torus(generatorCrankWheel,"generatorCrankRim","0 0 0",.315,.035,"#92998d",null,{metalness:.78,roughness:.38});
+    cylinder(generatorCrankWheel,"generatorCrankHub","0 0 -.025",.085,.06,"#4d5750","90 0 0",{metalness:.78});
+    for(let i=0;i<3;i++)box(generatorCrankWheel,`generatorCrankSpoke${i}`,"0 .155 0",[.035,.30,.035],"#68736b",{rotation:`0 0 ${i*120}`,metalness:.75});
+    cylinder(generatorCrankWheel,"generatorCrankGripStem",".275 0 -.015",.035,.14,"#a28c68","0 0 90",{metalness:.58});
+    sphere(generatorCrankWheel,"generatorCrankGrip",".345 0 -.015",[.075,.06,.06],"#302e26",{metalness:.38,roughness:.78});
+    generatorStatusLight=sphere(generator,"generatorStatusLight",".61 .80 -.405",[.05,.05,.025],"#477b55",{emissive:"#3d9c57",emissiveIntensity:.6});
+    canvasLabel(generator,{value:"AUXILIARY POWER",align:"center",color:"#a9b69e",width:1.55,position:"0 1.91 -.42"});
+    const generatorHit=box(generator,"generatorHitbox",".79 1.20 -.60",[.78,.78,.14],"#ffffff",{opacity:0});
     generatorHit.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double");generatorHit.classList.add("clickable");generatorHit.dataset.action="generator";interactiveEls.generator=generatorHit;
     // The power unit is a practical system rather than a background prop.
     buildOfficeDust();
@@ -2560,6 +2569,7 @@
   function updateCameraFeed(){
     const feed=$("cameraFeed");
     if(feed){feed.className=`camera-feed feed-${cameraChannel}`;delete feed.dataset.live3d;$("cameraName").textContent=cameraNames[cameraChannel];}
+    const panelCanvas=$("cameraFallbackCanvas");if(panelCanvas){panelCanvas.style.visibility="hidden";panelCanvas.style.opacity="0";}
     updateCameraPanelFallback();
     const silhouette=$("feedAnimatronic");
     let presence="";
@@ -2569,7 +2579,7 @@
     else if(customNightActive&&attendantActive&&attendantChannel===cameraChannel)presence="attendant";
     else if(tallowWarned&&(cameraChannel==="west"||cameraChannel==="east"))presence="tallow";
     if(silhouette){silhouette.className=`feed-animatronic${presence?` show entity-${presence}`:""}`;silhouette.style.setProperty("--approach",String(.72+hushVisualProgress*.28));}
-    const feedEyes=$("feedEyes");if(feedEyes){feedEyes.hidden=eyesState==="idle";feedEyes.classList.toggle("warning",eyesState==="warning");feedEyes.classList.toggle("open",eyesState==="open");}
+    const feedEyes=$("feedEyes");if(feedEyes){const actualEyes=cameraOpen&&!!cameraRoomEntityClones[`eyes:${cameraChannel}`]?.visible;feedEyes.hidden=eyesState==="idle"||actualEyes;feedEyes.classList.toggle("warning",eyesState==="warning");feedEyes.classList.toggle("open",eyesState==="open");}
     let status=cameraStatus();
     if($("feedStatus"))$("feedStatus").textContent=status;
     document.querySelectorAll("[data-camera]").forEach(btn=>{
@@ -2583,6 +2593,14 @@
     const THREE=window.AFRAME.THREE;
     monitorMapCanvas=document.createElement("canvas");monitorMapCanvas.width=512;monitorMapCanvas.height=960;monitorMapContext=monitorMapCanvas.getContext("2d");
     monitorMapTexture=new THREE.CanvasTexture(monitorMapCanvas);if(THREE.SRGBColorSpace)monitorMapTexture.colorSpace=THREE.SRGBColorSpace;
+    // Desk-mounted CRT: dark olive casing, a short stand and a proper foot on the tabletop.
+    box(root,"deskMonitorBezelTop","-.285 2.045 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelBottom","-.285 1.095 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelLeft","-.865 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelRight",".295 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorStand","-.285 1.00 -4.47",[.14,.22,.16],"#414a42",{metalness:.62});
+    box(root,"deskMonitorFoot","-.285 .925 -4.31",[.52,.065,.34],"#303a34",{metalness:.55});
+    box(root,"deskMonitorPowerLed",".22 1.135 -4.415",[.025,.025,.012],"#78927a",{emissive:"#426b4a",emissiveIntensity:.35});
     monitorFeedMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.84),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthTest:false,depthWrite:false}));
     monitorFeedMesh.name="physical-monitor-live-camera-feed";monitorFeedMesh.position.set(-.285,1.57,-4.438);monitorFeedMesh.renderOrder=90;root.object3D.add(monitorFeedMesh);monitorFeedMesh.visible=false;
     const scanCanvas=document.createElement("canvas");scanCanvas.width=512;scanCanvas.height=512;const scanCtx=scanCanvas.getContext("2d");
@@ -2743,7 +2761,7 @@
         const id=entry.key+":"+channel;active.add(id);
         let clone=cameraRoomEntityClones[id];
         if(!clone){
-          clone=normalizeAssetModel(entry.key,template,entry.key==="eyes"?.72:undefined);
+          clone=normalizeAssetModel(entry.key,template,entry.key==="eyes"?.58:undefined);
           applyCharacterTextures(clone,entry.key);
           clone.name="cctv-"+id.replace(":","-");clone.visible=false;
           clone.traverse(node=>{node.layers.set(1);if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}});
@@ -2763,6 +2781,8 @@
     if(!cameraOpen||!sceneEl?.renderer)return;
     if(!ensureCameraView(cameraChannel)){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
     const now=performance.now();if(now-lastCameraRender<100)return;lastCameraRender=now;updateCameraRoomEntities(now);
+    const eyesModel=cameraRoomEntityClones[`eyes:${cameraChannel}`],feedEyes=$("feedEyes");
+    if(feedEyes)feedEyes.hidden=eyesState==="idle"||!!eyesModel?.visible;
     const renderer=sceneEl.renderer,targetTexture=cameraRenderTargets[cameraChannel],camera=cameraRenderCameras[cameraChannel];
     if(cameraRenderFallback.has(cameraChannel)){
       if(now-(cameraRenderFallbackAt[cameraChannel]||0)<2600){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
@@ -2793,7 +2813,7 @@
     if(!cameraRenderFallback.has(cameraChannel)&&!cameraRenderTested.has(cameraChannel)){
       const attempts=(cameraRenderAttempts[cameraChannel]||0)+1;cameraRenderAttempts[cameraChannel]=attempts;
       // Dark hallways are valid CCTV images. Only a failed render should use the fallback drawing.
-      const hasImage=rendered;
+      const hasImage=rendered&&cameraTargetHasImage(renderer,targetTexture);
       if(hasImage)cameraRenderTested.add(cameraChannel);
       else if(attempts>=3){cameraRenderFallback.add(cameraChannel);cameraRenderFallbackAt[cameraChannel]=now;drawMonitorFeedHud();}
     }
@@ -2802,7 +2822,12 @@
       applyCameraTexture(targetTexture.texture);
       drawMonitorFeedHud();
       // The raised CCTV panel mirrors the same live 3D render target (including the actual GLB animatronics).
-      if(now-lastCameraPanelCopy>=180){copyCameraRenderToPanel(renderer,targetTexture);lastCameraPanelCopy=now;}
+      if(now-lastCameraPanelCopy>=100){
+        const copied=copyCameraRenderToPanel(renderer,targetTexture),panelCanvas=$("cameraFallbackCanvas"),feed=$("cameraFeed");
+        if(panelCanvas){panelCanvas.style.visibility=copied?"visible":"hidden";panelCanvas.style.opacity=copied?"1":"0";}
+        if(feed)feed.dataset.live3d=copied?"true":"false";
+        lastCameraPanelCopy=now;
+      }
     }
   }
 
@@ -2824,14 +2849,33 @@
       default: if(action.startsWith("camera-"))selectCamera(action.slice(7));break;
     }
   }
+  let shutterAnimationFrames={west:0,east:0};
+  function animateShutter(shutter,closed){
+    if(!shutter)return;
+    const side=shutter===leftShutter?"west":"east",start=shutter.object3D.position.y,target=closed?0:SHUTTER_OPEN_Y,started=performance.now(),duration=230;
+    if(shutterAnimationFrames[side])cancelAnimationFrame(shutterAnimationFrames[side]);
+    const step=now=>{
+      const p=clamp((now-started)/duration,0,1),ease=1-Math.pow(1-p,3);
+      shutter.object3D.position.y=start+(target-start)*ease;
+      if(p<1)shutterAnimationFrames[side]=requestAnimationFrame(step);else shutterAnimationFrames[side]=0;
+    };
+    shutterAnimationFrames[side]=requestAnimationFrame(step);
+  }
+  function showShutterFeedback(side,closed){
+    const panel=$("shutterFeedback");if(!panel)return;
+    panel.textContent=`${side==="left"?"WEST":"EAST"} SHUTTER · ${closed?"SEALED":"OPEN"}`;
+    panel.classList.toggle("closed",closed);panel.classList.remove("show");void panel.offsetWidth;panel.classList.add("show");
+    clearTimeout(panel._hideTimer);panel._hideTimer=setTimeout(()=>panel.classList.remove("show"),1150);
+  }
   function toggleDoor(side){
     if(state!=="playing"||!eyesActionCheck())return;
     if(side==="left")leftDoorClosed=!leftDoorClosed;else rightDoorClosed=!rightDoorClosed;
     const closed=side==="left"?leftDoorClosed:rightDoorClosed;
     const shutter=side==="left"?leftShutter:rightShutter;
     // Door shutter drops to the floor; a/D controls operate the same physical panel.
-    if(shutter)shutter.object3D.position.y=closed?0:SHUTTER_OPEN_Y;
+    if(shutter)animateShutter(shutter,closed);
     if(closed){if(side==="left")leftDoorImpactAt=performance.now()/1000;else rightDoorImpactAt=performance.now()/1000;}
+    showShutterFeedback(side,closed);
     if(!playAssetOneShot("shutter_close",{gain:closed?.78:.46,pan:side==="left"?-.42:.42})){tone(closed?86:145,.2,"square",.07,side==="left"?-.45:.45,closed?49:90);noise(closed?.18:.11,closed?.055:.035,side==="left"?-.5:.5,closed?520:820);}
     if(hushAtDoor&&hushSide===side&&closed){hushVersion++;hushAtDoor=false;hushSide="";hushApproach=0;hushVisualProgress=0;hushRevealTriggered=false;queueGameEvent(()=>{if(state==="playing")scheduleHush()},rand(26000,38000));}
     if(isTutorial&&tutorialStep===1&&side==="left"){
