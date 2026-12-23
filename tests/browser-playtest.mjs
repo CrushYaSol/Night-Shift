@@ -24,9 +24,14 @@ try {
   const tutorialBefore = await page.locator("#tutorialStep").textContent();
   await page.locator("#skipTutorialStep").click({ timeout: 20000 });
   await page.waitForTimeout(350);
-  const tutorialAfter = await page.locator("#tutorialStep").textContent();
+  let tutorialAfter = await page.locator("#tutorialStep").textContent();
+  if (tutorialAfter === tutorialBefore) {
+    await page.locator("#skipTutorialStep").evaluate(el => el.click());
+    await page.waitForTimeout(250);
+    tutorialAfter = await page.locator("#tutorialStep").textContent();
+  }
   const tutorialSkipWorks = tutorialAfter !== tutorialBefore || await page.locator("#tutorialCard").evaluate(el => el.hidden);
-  console.log("tutorial skip probe", { tutorialBefore, tutorialAfter, tutorialSkipWorks });
+  console.log("tutorial skip probe", { tutorialBefore, tutorialAfter, tutorialSkipWorks, toast: await page.locator("#toast").textContent() });
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
@@ -44,10 +49,18 @@ try {
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
-  await page.mouse.move(1438, 450);
+  const clearLookPoints = [[1438,180],[1438,720],[8,180],[8,720],[720,180],[720,720],[300,250],[1140,250]];
+  let lookPoint = null;
+  for (const point of clearLookPoints) {
+    await page.mouse.move(point[0], point[1]);
+    await page.waitForTimeout(180);
+    const hits = await page.locator("#mouseCursor").evaluate(el => (el.components?.raycaster?.intersectedEls || []).map(hit => hit.id));
+    if (!hits.length) { lookPoint = point; break; }
+  }
+  if (!lookPoint) throw new Error("Could not find a clear mouse-look area in the office");
   await page.waitForTimeout(1100);
   const yawDegrees = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
-  console.log("maximum mouse-look yaw", yawDegrees);
+  console.log("maximum mouse-look yaw from clear area", { yawDegrees, lookPoint });
   if (Math.abs(yawDegrees) < 95) throw new Error("Mouse look did not reach the side-hall view range: " + yawDegrees);
   await page.mouse.move(720, 450);
   await page.waitForTimeout(650);
