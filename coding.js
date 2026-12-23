@@ -1267,6 +1267,7 @@
     pointLight(root,"posterWash","-3.4 3.1 -5.7","#806b4b",.016,2.8);pointLight(root,"deskGlow","0 2.7 -3.6","#a68b60",.022,2.6);
     for(const side of [-1,1])pointLight(root,`officeSconce${side}`,`${side*5.4} 2.4 -1.0`,side===-1?"#a34c3e":"#687f76",.004,1.25);
     // Compact rear service alcove with clear architectural boundaries and a practical work light.
+    plane(root,"generatorBayFloor","0 .012 6.55",[5.25,3.25],"#171d1a","-90 0 0");
     box(root,"generatorBayBackWall","0 1.85 8.12",[5.35,3.7,.18],"#202824",{metalness:.22});
     box(root,"generatorBayLeftWall","-2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
     box(root,"generatorBayRightWall","2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
