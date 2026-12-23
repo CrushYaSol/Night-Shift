@@ -2288,8 +2288,7 @@
         buildWorld();buildOfficeDetailPass();buildEyes();buildPlayerFlashlight();configureSceneRendering();bindInteractive();
         loadEnvironmentTextures();loadAssetMotionProfiles();
         resizeScene();
-        // Keep the configured soft-shadow pipeline enabled for the office practicals and animatronic models.
-        if(sceneEl.renderer.shadowMap.type!==undefined)sceneEl.renderer.shadowMap.type=window.AFRAME.THREE.PCFSoftShadowMap;
+        // The selected performance preset controls shadow quality and resolution.
         sceneInitialized=true;initialized=true;hideLoading();
         $("bootError").hidden=true;
         startAnimationLoop();
@@ -2308,7 +2307,7 @@
       if(e.pointerType==="touch"&&state==="playing"&&!cameraOpen&&$("modelGalleryPanel").hidden&&$("settingsModal").hidden&&$("manualModal").hidden){
         touchLookPointerId=e.pointerId;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
         try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-        e.preventDefault();return;
+        return;
       }
       if(e.button!==0||state!=="gallery")return;
       galleryDrag=true;galleryLastX=e.clientX;galleryLastY=e.clientY;
