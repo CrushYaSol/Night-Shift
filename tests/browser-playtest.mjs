@@ -16,6 +16,7 @@ try {
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   const bootLoading = await page.locator("#loadingScreen").evaluate(el => ({ hidden: el.hidden, display: getComputedStyle(el).display }));
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
+  await page.waitForFunction(() => document.querySelector("#menu")?.style.getPropertyValue("--menu-art").startsWith("url(\"data:image/jpeg;base64,") || document.querySelector("#menu")?.style.getPropertyValue("--menu-art").startsWith("url(\"data:image/jpeg;base64,"), null, { timeout: 12000 });
 
   // Probe the tutorial skip control, then enter a real shift directly so camera testing
   // is not blocked by an unrelated tutorial-step regression.
@@ -49,7 +50,7 @@ try {
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
-  const clearLookPoints = [[1438,180],[1438,720],[8,180],[8,720],[720,180],[720,720],[300,250],[1140,250]];
+  const clearLookPoints = [[1080,180],[1080,720],[360,180],[360,720],[720,180],[720,720],[300,250],[1140,250]];
   let lookPoint = null;
   for (const point of clearLookPoints) {
     await page.mouse.move(point[0], point[1]);
@@ -60,7 +61,7 @@ try {
   if (!lookPoint) throw new Error("Could not find a clear mouse-look area in the office");
   await page.waitForTimeout(1100);
   const yawDegrees = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
-  console.log("maximum mouse-look yaw from clear area", { yawDegrees, lookPoint });
+  console.log("mouse-look yaw before reaching the screen edge", { yawDegrees, lookPoint });
   if (Math.abs(yawDegrees) < 95) throw new Error("Mouse look did not reach the side-hall view range: " + yawDegrees);
   await page.mouse.move(720, 450);
   await page.waitForTimeout(650);
@@ -72,6 +73,11 @@ try {
   await page.keyboard.press("f");
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 10000 });
+  const cameraPanelLayout = await page.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,visible:getComputedStyle(el).display!=="none"}; });
+  if (!cameraPanelLayout.visible || cameraPanelLayout.width < innerWidth*.9 || cameraPanelLayout.height < innerHeight*.9) throw new Error("CCTV monitor is not presented as a fullscreen window: "+JSON.stringify(cameraPanelLayout));
+  if (await page.locator("#cameraPanel [data-camera]").count() !== 9) throw new Error("CCTV map controls are missing");
+  const mapLayout = await page.locator(".camera-map").evaluate(el => ({display:getComputedStyle(el).display,buttons:[...el.querySelectorAll(".map-node")].map(node=>{const r=node.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y)]})}));
+  if (mapLayout.display === "grid" || new Set(mapLayout.buttons.map(p=>p.join(","))).size < 8) throw new Error("CCTV map is still a generic grid: "+JSON.stringify(mapLayout));
   const cameraResults = [];
   for (let channel = 1; channel <= 9; channel++) {
     await page.keyboard.press(String(channel));
@@ -87,9 +93,13 @@ try {
   await page.keyboard.press("w");
   await page.waitForTimeout(450);
   await page.keyboard.down("s");
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(420);
+  const generatorYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   await page.keyboard.up("s");
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(520);
+  const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
+  if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
     throw new Error("One or more CCTV channels did not produce a live 3D render: " + JSON.stringify(cameraResults));
   }
