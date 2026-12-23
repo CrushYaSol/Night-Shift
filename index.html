@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#050709">
   <title>Night Shift — 3D Web Edition</title>
-  <link rel="stylesheet" href="styling.css">
+  <link rel="stylesheet" href="styling.css?v=nightshift-20261223-battery1">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="coding.js" defer></script>
+  <script src="coding.js?v=nightshift-20261223-battery1" defer></script>
 </head>
 <body>
   <main id="game">
@@ -98,6 +98,7 @@
         </div>
         <div class="hud-right">
           <span id="flashIndicator" class="flash-indicator" title="Flashlight off">◉</span>
+          <div id="flashBatteryHUD" class="flash-battery-hud" title="Flashlight battery full"><span>TORCH <b id="flashBatteryValue">100%</b></span><i><em id="flashBatteryBar"></em></i></div>
           <button id="settingsButton" class="hud-button" title="Settings">⚙</button>
           <button id="manualButton" class="hud-button" title="Field manual">?</button>
         </div>
