@@ -3743,6 +3743,22 @@
     $("endContinue").addEventListener("click",retryOrAdvance);$("endMenu").addEventListener("click",()=>{finishedWeek=false;renderMenu();});
     $("openArchive").addEventListener("click",()=>openModelGallery("models"));
     $("closeArchive").addEventListener("click",()=>$("archivePanel").hidden=true);
+    document.querySelectorAll("[data-touch-action]").forEach(button=>{
+      const action=button.dataset.touchAction;
+      if(action==="generator"){
+        button.addEventListener("pointerdown",event=>{event.preventDefault();if(state==="playing")faceGenerator();});
+        const release=()=>{if(!generatorCranking&&generatorKeyHeld){generatorKeyHeld=false;returnFromGenerator();}};
+        button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
+      }else button.addEventListener("click",()=>{
+        if(state!=="playing")return;
+        if(action==="left")toggleDoor("left");
+        else if(action==="right")toggleDoor("right");
+        else if(action==="monitor")toggleMonitor();
+        else if(action==="flashlight")cameraOpen?cameraFlash():toggleFlashlight();
+        else if(action==="vent")sealVent();
+        else if(action==="mute")setMuted();
+      });
+    });
     $("closeModelGallery").addEventListener("click",closeModelGallery);
     document.querySelectorAll("[data-gallery-tab]").forEach(btn=>btn.addEventListener("click",()=>setGalleryTab(btn.dataset.galleryTab)));
     document.querySelectorAll("[data-gallery-model]").forEach(btn=>btn.addEventListener("click",()=>selectGalleryModel(btn.dataset.galleryModel)));
