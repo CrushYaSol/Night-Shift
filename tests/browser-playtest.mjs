@@ -77,7 +77,7 @@ try {
     throw new Error("One or more CCTV channels did not produce a live 3D render: " + JSON.stringify(cameraResults));
   }
   await page.screenshot({ path: "night-shift-browser-test.png", fullPage: true, timeout: 15000, animations: "disabled" });
-  const result = await page.evaluate(() => ({
+  const result = await page.evaluate((cameraResults) => ({
     title: document.title,
     officeVisible: !document.querySelector("#officeUI").hidden,
     endScreenVisible: !document.querySelector("#endScreen").hidden,
@@ -86,7 +86,7 @@ try {
     cameraResults,
     sceneLoaded: !!document.querySelector("#world")?.hasLoaded,
     canvasCount: document.querySelectorAll("canvas").length
-  }));
+  }), cameraResults);
   if (!result.sceneLoaded || !result.canvasCount) throw new Error("3D scene/canvas did not initialize");
   if (result.tutorialVisible) throw new Error("Tutorial remained visible after completing it");
   if (result.endScreenVisible) throw new Error("The first-night play session ended unexpectedly");
