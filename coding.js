@@ -7,8 +7,8 @@
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const HOUR_MS = 40000;
   const SHUTTER_OPEN_Y = 3.12;
-  const CAMERA_FEED_WIDTH = 384;
-  const CAMERA_FEED_HEIGHT = 300;
+  const CAMERA_FEED_WIDTH = 512;
+  const CAMERA_FEED_HEIGHT = 384;
   const NIGHT_COUNT = 5;
   const SAVE_KEY = "nightShift3D_progress_v1";
   const SETTINGS_KEY = "nightShift3D_settings_v1";
@@ -2200,12 +2200,12 @@
       const nx=clamp(((e.clientX-rect.left)/rect.width)*2-1,-1,1);
       const ny=clamp(1-((e.clientY-rect.top)/rect.height)*2,-1,1);
       if(generatorReturning)return;
-      const sensitivity=.86+settings.sensitivity/400;
+      const sensitivity=1.02+settings.sensitivity/300;
       // Pointer position sets a restrained target; a damped spring handles all motion.
       const easedX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.10)/.90),1.62);
       const easedY=Math.sign(ny)*Math.pow(Math.max(0,(Math.abs(ny)-.08)/.92),1.48);
-      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivity,164,196):clamp(-easedX*56*sensitivity,-56,56);
-      const nextPitch=generatorFacing?clamp(easedY*7*sensitivity,-5,5):clamp(easedY>=0?easedY*51*sensitivity:easedY*24*sensitivity,-22,53);
+      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivity,164,196):clamp(-easedX*80*sensitivity,-80,80);
+      const nextPitch=generatorFacing?clamp(easedY*7*sensitivity,-5,5):clamp(easedY>=0?easedY*62*sensitivity:easedY*32*sensitivity,-30,65);
       const cursor=$("mouseCursor");
       const hits=cursor?.components?.raycaster?.intersectedEls||[];
       const overInteractable=hits.some(hit=>hit.classList?.contains("clickable")||hit.classList?.contains("secret-target"));
@@ -2592,7 +2592,7 @@
     const spec=cameraViewSpecs[channel],THREE=window.AFRAME?.THREE;
     if(!spec||!THREE||!sceneEl?.object3D||!sceneEl?.renderer)return false;
     try{
-      const cam=new THREE.PerspectiveCamera(62,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,80);
+      const cam=new THREE.PerspectiveCamera(68,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,90);
       cam.position.set(...spec.position);cam.up.set(0,1,0);cam.lookAt(...spec.target);cam.layers.enableAll();cam.updateProjectionMatrix();
       sceneEl.object3D.add(cam);cam.updateMatrixWorld(true);cameraRenderCameras[channel]=cam;
       const target=new THREE.WebGLRenderTarget(CAMERA_FEED_WIDTH,CAMERA_FEED_HEIGHT,{depthBuffer:true,stencilBuffer:false});
@@ -3097,7 +3097,7 @@
     if(state==="playing"&&!cameraOpen){
       const turnToGenerator=generatorFacing||generatorReturning;
       const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?0:clamp(parallaxTargetYaw,-56,56);
-      const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-22,53);
+      const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-30,65);
       const yawSpring=turnToGenerator?7.2:5.8;
       const pitchSpring=turnToGenerator?7.6:6.2;
       const yawError=yawTarget-cameraYaw;
@@ -3109,8 +3109,8 @@
       cameraPitchVelocity=clamp(cameraPitchVelocity,-78,78);
       const yawStep=cameraYawVelocity*delta;
       const pitchStep=cameraPitchVelocity*delta;
-      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:generatorReturning?0:-56,generatorFacing?196:generatorReturning?196:56);
-      const nextPitch=clamp(cameraPitch+pitchStep,turnToGenerator?-3:-22,turnToGenerator?3:53);
+      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:generatorReturning?0:-80,generatorFacing?196:generatorReturning?196:80);
+      const nextPitch=clamp(cameraPitch+pitchStep,turnToGenerator?-3:-30,turnToGenerator?3:65);
       if(Math.abs(nextYaw-cameraYaw)>.018||Math.abs(nextPitch-cameraPitch)>.018){
         cameraYaw=nextYaw;cameraPitch=nextPitch;applyCameraRotation();updateViewState();
       }else{cameraYaw=nextYaw;cameraPitch=nextPitch;}
