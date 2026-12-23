@@ -726,3 +726,43 @@ button:focus-visible,.map-node:focus-visible,.camera-flash:focus-visible{outline
   grid-template-rows:24px minmax(0,1fr) 150px!important;min-height:0!important;height:100%!important;
 }
 #officeUI>.camera-panel:not([hidden]) .camera-feed{min-height:0!important;height:100%!important}
+
+
+/* CCTV layout: map is a translucent, compact overlay on the picture, not a third panel. */
+.monitor-shell{grid-template-rows:22px minmax(0,1fr) 34px!important;gap:7px!important}
+.camera-controls.camera-action-bar{display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-height:0!important;height:34px!important;padding:0 4px!important;gap:16px!important}
+.camera-action-bar .camera-actions{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:16px;
+  font:9px var(--mono);color:#c2d0c6}
+.camera-map{
+  position:absolute!important;z-index:8!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;
+  width:clamp(170px,21vw,245px)!important;height:clamp(112px,15vw,158px)!important;max-width:245px!important;
+  margin:0!important;padding:0!important;display:block!important;overflow:visible!important;
+  background:linear-gradient(145deg,#07100edb,#030706d9)!important;border:1px solid #a4b2a055!important;
+  box-shadow:0 5px 22px #000b,inset 0 0 18px #9cae9b0c!important;backdrop-filter:blur(3px);
+}
+.camera-map .map-lines{opacity:.76!important;stroke:#738579!important;stroke-width:16!important}
+.camera-map .map-node{width:54px!important;height:25px!important;min-width:0!important;padding:1px!important;
+  border:1px solid #65766b!important;background:#0a1110e8!important;box-shadow:0 2px 5px #0009!important;
+  font-size:7px!important;gap:0!important}
+.camera-map .map-node b{font-size:9px!important;line-height:1!important}
+.camera-map .map-node small{font-size:5px!important;line-height:1.1!important;letter-spacing:0!important}
+.camera-map .map-node.active{background:#344b3e!important;border-color:#d3d8b7!important;box-shadow:0 0 9px #b6d0ae77!important}
+.camera-map .map-office{top:98%!important;padding:2px 8px!important;font-size:7px!important;background:#211c13ed!important}
+.camera-feed>.camera-map{pointer-events:none!important}
+.camera-feed>.camera-map .map-node{pointer-events:auto!important;cursor:pointer}
+@media(max-width:760px){
+  .camera-map{width:158px!important;height:108px!important;right:7px!important;bottom:7px!important}
+  .camera-map .map-node{width:43px!important;height:21px!important}
+  .camera-map .map-node b{font-size:8px!important}
+  .camera-map .map-node small{font-size:4px!important}
+  .monitor-shell{grid-template-rows:20px minmax(0,1fr) 30px!important}
+  .camera-controls.camera-action-bar{height:30px!important}
+}
+@media(max-height:620px){
+  .monitor-shell{grid-template-rows:20px minmax(0,1fr) 30px!important}
+  .camera-map{height:104px!important;width:154px!important}
+  .camera-map .map-node{width:42px!important;height:20px!important}
+}
+
+/* Keep F exclusively assigned to the flashlight/camera flash, never another key handler. */
