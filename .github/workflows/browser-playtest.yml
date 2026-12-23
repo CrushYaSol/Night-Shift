@@ -35,3 +35,32 @@ jobs:
           path: night-shift-browser-test*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  audio-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Allow GitHub Pages to publish the current commit
+        run: sleep 25
+      - name: Verify adaptive score and independent audio controls in Chromium
+        run: node tests/audio-smoke.mjs
+        env:
+          GAME_URL: https://crushyasol.github.io/night-shift/
+      - name: Upload audio failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-shift-audio-smoke
+          path: night-shift-audio-test-failure.png
+          if-no-files-found: ignore
+          retention-days: 7
