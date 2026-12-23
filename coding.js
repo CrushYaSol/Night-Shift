@@ -2465,17 +2465,18 @@
     ctx.fillStyle="#d1a176";ctx.font="bold 17px Courier New";ctx.fillText(cameraNames[cameraChannel]||"CAMERA OFFLINE",28,78);
     ctx.fillStyle="#c36e62";ctx.beginPath();ctx.arc(w-42,40,7,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#c36e62";ctx.font="bold 17px Courier New";ctx.fillText("REC",w-92,46);
-    // Irregular room-and-corridor network; the office is a landmark, not a selectable feed.
-    // FNaF-style top-down facility plan: room blocks, corridors, then the security office.
+    // FNaF-style top-down facility plan. Corridors are drawn first so room blocks sit cleanly over them.
+    ctx.lineCap="square";ctx.strokeStyle="#26382e";ctx.lineWidth=19;
+    for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(150,478);ctx.lineTo(190,511);ctx.moveTo(322,511);ctx.lineTo(362,478);ctx.stroke();
+    ctx.strokeStyle="#647c68";ctx.lineWidth=11;
+    for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(150,478);ctx.lineTo(190,511);ctx.moveTo(322,511);ctx.lineTo(362,478);ctx.stroke();
     ctx.fillStyle="#111a15";ctx.strokeStyle="#53685a";ctx.lineWidth=3;
     for(const [key,[x,y]] of Object.entries(cameraMapPoints)){
       const rw=key==="stage"?132:118,rh=key==="stage"?92:84;
       roundedRect(ctx,x-rw/2,y-rh/2,rw,rh,5);ctx.fill();ctx.stroke();
     }
-    ctx.strokeStyle="#647c68";ctx.lineWidth=13;ctx.lineCap="square";
-    for(const [a,b] of cameraMapLinks){ctx.beginPath();ctx.moveTo(...cameraMapPoints[a]);ctx.lineTo(...cameraMapPoints[b]);ctx.stroke();}
-    ctx.strokeStyle="#b28a59";ctx.lineWidth=8;ctx.setLineDash([12,10]);
-    ctx.beginPath();ctx.moveTo(152,430);ctx.lineTo(205,488);ctx.lineTo(307,488);ctx.lineTo(360,430);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle="#283c32";ctx.strokeStyle="#d0aa70";ctx.lineWidth=3;roundedRect(ctx,190,474,132,74,5);ctx.fill();ctx.stroke();
     ctx.fillStyle="#e0c99d";ctx.font="bold 19px Courier New";ctx.textAlign="center";ctx.fillText("OFFICE",256,503);ctx.font="12px Courier New";ctx.fillText("SECURITY",256,524);
     const labels=cameraLabels;
@@ -2498,7 +2499,7 @@
     ctx.fillStyle="rgba(2,8,7,.70)";ctx.fillRect(0,0,w,34);
     ctx.strokeStyle="rgba(168,197,177,.32)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(w,34);ctx.stroke();
     ctx.fillStyle="#b5c8b6";ctx.font="bold 16px Courier New";ctx.textAlign="left";ctx.fillText(cameraNames[cameraChannel],12,22);
-    ctx.fillStyle="#c05e50";ctx.beginPath();ctx.arc(w-56,17,5,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.55+.45*(.5+.5*Math.sin(performance.now()/210));ctx.fillStyle="#c05e50";ctx.beginPath();ctx.arc(w-56,17,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     ctx.fillStyle="#d69b83";ctx.font="bold 13px Courier New";ctx.fillText("REC",w-44,22);
     ctx.fillStyle="rgba(2,8,7,.62)";ctx.fillRect(0,h-24,w,24);
     ctx.fillStyle="#9fb4a2";ctx.font="13px Courier New";ctx.fillText(cameraStatus(),12,h-8);
@@ -2757,6 +2758,7 @@
     if(cameraRenderFallback.has(cameraChannel)||!cameraRenderTested.has(cameraChannel))applyCameraTexture(cameraFallbackTextures[cameraChannel]);
     else{
       applyCameraTexture(targetTexture.texture);
+      drawMonitorFeedHud();
       // The raised CCTV panel mirrors the same live 3D render target (including the actual GLB animatronics).
       if(now-lastCameraPanelCopy>=180){copyCameraRenderToPanel(renderer,targetTexture);lastCameraPanelCopy=now;}
     }
@@ -3253,7 +3255,7 @@
     if(cameraRig){const desiredZ=-2.05*monitorZoomTarget;cameraRig.object3D.position.z+=(desiredZ-cameraRig.object3D.position.z)*Math.min(1,delta*5.2);monitorZoom=monitorZoomTarget?clamp(-cameraRig.object3D.position.z/2.05,0,1):clamp(-cameraRig.object3D.position.z/2.05,0,1);}
     if(cameraEl?.components?.camera?.camera){const cam=cameraEl.components.camera.camera;const targetFov=cameraOpen?46:52;cam.fov+=(targetFov-cam.fov)*Math.min(1,delta*5.2);cam.updateProjectionMatrix();}
     if(monitorScanTexture&&monitorScanTexture.offset){monitorScanTexture.offset.y=(performance.now()/1000*.035)%1;}
-    if(monitorScanMesh?.material){const glitchLeft=monitorSignalGlitchUntil-performance.now();monitorScanMesh.material.opacity=glitchLeft>0?.50+Math.sin(t*74)*.14:.28;}
+    if(monitorScanMesh?.material){const glitchLeft=Math.max(monitorSignalGlitchUntil-performance.now(),cctvGlitchUntil-performance.now());monitorScanMesh.material.opacity=glitchLeft>0?.50+Math.sin(t*74)*.14:.28;}
     if(monitorFlashMesh){const left=monitorFlashUntil-performance.now();monitorFlashMesh.material.opacity=left>0?Math.min(.92,left/230):0;monitorFlashMesh.visible=left>0&&cameraOpen;}
     if(cameraOpen){
       if(t>=nextCctvGlitchAt){if(Math.random()<.42)cctvGlitchUntil=performance.now()+rand(75,155);nextCctvGlitchAt=t+rand(10,19);}
