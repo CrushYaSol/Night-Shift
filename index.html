@@ -13,11 +13,13 @@
   <main id="game">
     <div id="loadingScreen" class="loading-screen" hidden aria-live="polite">
       <div class="loading-frame">
-        <div class="loading-kicker">MERIDIAN ENTERTAINMENT · SYSTEM BOOT</div>
+        <div class="loading-kicker"><i></i> MERIDIAN ENTERTAINMENT · STAFF TERMINAL 04</div>
         <div class="loading-brand">NIGHT <span>SHIFT</span></div>
+        <div class="loading-divider"></div>
         <div class="loading-status" id="loadingStatus">INITIALIZING SECURITY OFFICE</div>
         <div class="loading-track"><i></i></div>
-        <div class="loading-foot"><span>PLEASE WAIT</span><span id="loadingPercent">00%</span></div>
+        <div class="loading-foot"><span>SECURE CONNECTION / DO NOT CLOSE</span><span id="loadingPercent">00%</span></div>
+        <div class="loading-substatus">CHECKING CAMERAS <b>·</b> RESTORING NIGHT LOGS <b>·</b> WAKING THE BUILDING</div>
       </div>
       <div class="loading-grain"></div>
     </div>
@@ -216,7 +218,7 @@
           <button type="button" data-touch-action="vent" aria-label="Seal ceiling vent">VENT</button>
         </div>
         <div class="touch-control-group">
-          <button type="button" data-touch-action="generator" aria-label="Turn to generator">TURN</button>
+          <button type="button" data-touch-action="generator" aria-label="Toggle rear generator view">BACK</button>
           <button type="button" data-touch-action="mute" aria-label="Toggle sound">SOUND</button>
         </div>
       </nav>
@@ -274,6 +276,7 @@
       <div class="settings-grid">
         <label>Language<select id="languageSetting"><option value="en">English</option><option value="es">Español</option></select></label>
         <label>Clock<select id="clockSetting"><option value="digital">Digital</option><option value="analog">Analog (world clock)</option></select></label>
+        <label>Performance mode<select id="performanceSetting"><option value="quality">Quality · better shadows</option><option value="balanced" selected>Balanced · recommended</option><option value="performance">Performance · smoother on phones</option></select></label>
         <label>Mouse sensitivity <output id="sensitivityOutput">55%</output><input id="sensitivitySetting" type="range" min="10" max="100" value="55"></label>
         <label>Effects volume <output id="volumeOutput">65%</output><input id="volumeSetting" type="range" min="0" max="100" value="65"></label>
         <label>Music volume <output id="ambientOutput">24%</output><input id="ambientSetting" type="range" min="0" max="100" value="24"></label>
