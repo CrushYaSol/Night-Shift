@@ -7,8 +7,8 @@
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const HOUR_MS = 40000;
   const SHUTTER_OPEN_Y = 3.12;
-  const CAMERA_FEED_WIDTH = 512;
-  const CAMERA_FEED_HEIGHT = 384;
+  const CAMERA_FEED_WIDTH = 640;
+  const CAMERA_FEED_HEIGHT = 480;
   const NIGHT_COUNT = 5;
   const SAVE_KEY = "nightShift3D_progress_v1";
   const SETTINGS_KEY = "nightShift3D_settings_v1";
@@ -328,6 +328,23 @@
     const canvas=sceneEl.canvas;if(canvas){canvas.style.width="100%";canvas.style.height="100%";}
     if(sceneEl.camera){sceneEl.camera.aspect=width/height;sceneEl.camera.updateProjectionMatrix();}
     sceneEl.resize?.();
+  }
+  function showLoading(message="INITIALIZING SECURITY OFFICE"){
+    const panel=$("loadingScreen");if(!panel)return;
+    $("loadingStatus").textContent=message;$("loadingPercent").textContent="00%";
+    panel.hidden=false;panel.classList.remove("loading-out");
+    const started=performance.now();
+    if(panel._progressTimer)clearInterval(panel._progressTimer);
+    panel._progressTimer=setInterval(()=>{
+      const p=clamp((performance.now()-started)/1050,0,.94);
+      $("loadingPercent").textContent=`${String(Math.floor(p*100)).padStart(2,"0")}%`;
+    },45);
+  }
+  function hideLoading(){
+    const panel=$("loadingScreen");if(!panel||panel.hidden)return;
+    if(panel._progressTimer)clearInterval(panel._progressTimer);
+    $("loadingPercent").textContent="100%";panel.classList.add("loading-out");
+    setTimeout(()=>{panel.hidden=true;panel.classList.remove("loading-out");},320);
   }
   function showBootError(message){
     const panel=$("bootError");if(!panel)return;
@@ -2268,10 +2285,10 @@
       if(generatorReturning)return;
       const sensitivity=1.02+settings.sensitivity/300;
       // Pointer position sets a restrained target; a damped spring handles all motion.
-      const easedX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.10)/.90),1.62);
-      const easedY=Math.sign(ny)*Math.pow(Math.max(0,(Math.abs(ny)-.08)/.92),1.48);
-      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivity,164,196):clamp(-easedX*80*sensitivity,-80,80);
-      const nextPitch=generatorFacing?clamp(easedY*7*sensitivity,-5,5):clamp(easedY>=0?easedY*62*sensitivity:easedY*32*sensitivity,-30,65);
+      const easedX=Math.sign(nx)*Math.pow(Math.max(0,(Math.abs(nx)-.06)/.94),1.28);
+      const easedY=Math.sign(ny)*Math.pow(Math.max(0,(Math.abs(ny)-.05)/.95),1.30);
+      const nextYaw=generatorFacing?clamp(180-easedX*14*sensitivity,164,196):clamp(-easedX*112*sensitivity,-112,112);
+      const nextPitch=generatorFacing?clamp(easedY*7*sensitivity,-5,5):clamp(easedY>=0?easedY*74*sensitivity:easedY*38*sensitivity,-36,72);
       const cursor=$("mouseCursor");
       const hits=cursor?.components?.raycaster?.intersectedEls||[];
       const overInteractable=hits.some(hit=>hit.classList?.contains("clickable")||hit.classList?.contains("secret-target"));
@@ -2284,7 +2301,7 @@
     canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish);
   }
   function applyCameraRotation(){if(!cameraEl?.object3D)return;const r=cameraEl.object3D.rotation;r.order="YXZ";r.set(cameraPitch*Math.PI/180,cameraYaw*Math.PI/180,0,"YXZ");cameraEl.object3D.updateMatrix();}
-  function focusView(yaw=0,pitch=0){cameraYaw=clamp(yaw,-80,80);cameraPitch=clamp(pitch,-30,65);parallaxTargetYaw=cameraYaw;parallaxTargetPitch=cameraPitch;cameraYawVelocity=0;cameraPitchVelocity=0;applyCameraRotation();updateViewState();}
+  function focusView(yaw=0,pitch=0){cameraYaw=clamp(yaw,-112,112);cameraPitch=clamp(pitch,-36,72);parallaxTargetYaw=cameraYaw;parallaxTargetPitch=cameraPitch;cameraYawVelocity=0;cameraPitchVelocity=0;applyCameraRotation();updateViewState();}
   function isLookingAtVent(){
     // The vent is above and slightly in front of the desk: require a real upward aim, not just a rear/side glance.
     return !cameraOpen&&Math.abs(cameraYaw)<=28&&cameraPitch>=36&&cameraPitch<=68;
@@ -2658,7 +2675,7 @@
     const spec=cameraViewSpecs[channel],THREE=window.AFRAME?.THREE;
     if(!spec||!THREE||!sceneEl?.object3D||!sceneEl?.renderer)return false;
     try{
-      const cam=new THREE.PerspectiveCamera(68,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,90);
+      const cam=new THREE.PerspectiveCamera(58,CAMERA_FEED_WIDTH/CAMERA_FEED_HEIGHT,.05,110);
       cam.position.set(...spec.position);cam.up.set(0,1,0);cam.lookAt(...spec.target);cam.layers.enableAll();cam.updateProjectionMatrix();
       sceneEl.object3D.add(cam);cam.updateMatrixWorld(true);cameraRenderCameras[channel]=cam;
       const target=new THREE.WebGLRenderTarget(CAMERA_FEED_WIDTH,CAMERA_FEED_HEIGHT,{depthBuffer:true,stencilBuffer:false});
@@ -2671,7 +2688,7 @@
   function renderActiveCameraFeed(){
     if(!cameraOpen||!sceneEl?.renderer)return;
     if(!ensureCameraView(cameraChannel)){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
-    const now=performance.now();if(now-lastCameraRender<115)return;lastCameraRender=now;
+    const now=performance.now();if(now-lastCameraRender<100)return;lastCameraRender=now;
     const renderer=sceneEl.renderer,targetTexture=cameraRenderTargets[cameraChannel],camera=cameraRenderCameras[cameraChannel];
     if(cameraRenderFallback.has(cameraChannel)){
       if(now-(cameraRenderFallbackAt[cameraChannel]||0)<2600){applyCameraTexture(cameraFallbackTextures[cameraChannel]);return;}
@@ -3115,21 +3132,26 @@
     const ease=1-Math.pow(1-p,3);
     if(s.isAsset){
       const scareProfile=assetMotionProfiles[s.who]||{};
-      const targetScale=Number(scareProfile.scare?.scalePunch)||1.42;
-      const scale=s.baseScale*(.90+ease*(targetScale-.90));
+      const targetScale=Math.max(1.72,Number(scareProfile.scare?.scalePunch)||1.42);
+      const lunge=clamp((p-.16)/.84,0,1);
+      const impactEase=1-Math.pow(1-lunge,4);
+      const recoil=p>.82?Math.sin((p-.82)/.18*Math.PI)*.045:0;
+      const scale=s.baseScale*(.64+impactEase*(targetScale-.64)-recoil);
       s.clone.scale.setScalar(scale);
-      s.clone.position.z=(s.isMoth?-1.16:-1.22)+ease*.50;
-      s.clone.position.y=(s.isMoth?-.66:-.78)+Math.sin(p*Math.PI)*-.10;
-      s.clone.rotation.set(Math.sin(s.elapsed*62)*.045,Math.sin(s.elapsed*51)*.11*p,Math.sin(s.elapsed*73)*.045*p);
+      s.clone.position.z=(s.isMoth?-1.42:-1.48)+impactEase*.88;
+      s.clone.position.y=(s.isMoth?-.66:-.78)+Math.sin(p*Math.PI)*-.15;
+      s.clone.rotation.set(Math.sin(s.elapsed*62)*(.035+.055*impactEase),Math.sin(s.elapsed*51)*.16*impactEase,Math.sin(s.elapsed*73)*.055*impactEase);
       animateAssetModel(s.clone,performance.now()/1000,1.5,"scare");
       if(s.joints.arms.length)s.joints.arms.forEach((arm,i)=>{const base=arm.userData.scareBaseRotation||arm.rotation;arm.rotation.x=base.x+(s.isHush?-1.18:-.78)*ease;arm.rotation.z=base.z+(i?-.30:.30)*ease;});
       return;
     }
-    const scale=s.isMoth?.075+ease*1.92:.095+ease*1.28;
+    const lunge=clamp((p-.12)/.88,0,1);
+    const impactEase=1-Math.pow(1-lunge,4);
+    const scale=s.isMoth?.055+impactEase*2.18:.075+impactEase*1.52;
     s.clone.scale.setScalar(scale);
-    s.clone.position.z=(s.isMoth?-.92:-1.02)+ease*(s.isMoth?.82:1.32);
+    s.clone.position.z=(s.isMoth?-1.18:-1.34)+impactEase*(s.isMoth?1.12:1.62);
     s.clone.position.y=(s.isMoth?-.33:-.98)+Math.sin(p*Math.PI)*-.12;
-    const shake=p>.42?Math.sin(s.elapsed*62)*.075*(p):0;
+    const shake=p>.30?Math.sin(s.elapsed*62)*(.035+.11*p):0;
     s.clone.rotation.set(shake,Math.sin(s.elapsed*51)*.09*p,Math.sin(s.elapsed*73)*.035*p);
     if(s.joints.jaw)s.joints.jaw.rotation.x=-.65*ease;
     if(s.joints.head)s.joints.head.rotation.z=Math.sin(s.elapsed*27)*.09*ease;
@@ -3162,21 +3184,21 @@
     animateScare(delta);
     if(state==="playing"&&!cameraOpen){
       const turnToGenerator=generatorFacing||generatorReturning;
-      const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?0:clamp(parallaxTargetYaw,-56,56);
-      const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-30,65);
-      const yawSpring=turnToGenerator?7.2:5.8;
-      const pitchSpring=turnToGenerator?7.6:6.2;
+      const yawTarget=generatorFacing?clamp(parallaxTargetYaw,164,196):generatorReturning?0:clamp(parallaxTargetYaw,-112,112);
+      const pitchTarget=turnToGenerator?0:clamp(parallaxTargetPitch,-36,72);
+      const yawSpring=turnToGenerator?7.2:7.0;
+      const pitchSpring=turnToGenerator?7.6:7.0;
       const yawError=yawTarget-cameraYaw;
       const pitchError=pitchTarget-cameraPitch;
       // Critically damped spring: pointer targets remain smooth without the old sluggish, underpowered velocity update.
       cameraYawVelocity+=(yawError*yawSpring*yawSpring-cameraYawVelocity*2*yawSpring)*delta;
       cameraPitchVelocity+=(pitchError*pitchSpring*pitchSpring-cameraPitchVelocity*2*pitchSpring)*delta;
-      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?145:112),turnToGenerator?145:112);
+      cameraYawVelocity=clamp(cameraYawVelocity,-(turnToGenerator?145:170),turnToGenerator?145:170);
       cameraPitchVelocity=clamp(cameraPitchVelocity,-78,78);
       const yawStep=cameraYawVelocity*delta;
       const pitchStep=cameraPitchVelocity*delta;
-      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:generatorReturning?0:-80,generatorFacing?196:generatorReturning?196:80);
-      const nextPitch=clamp(cameraPitch+pitchStep,turnToGenerator?-3:-30,turnToGenerator?3:65);
+      const nextYaw=clamp(cameraYaw+yawStep,generatorFacing?0:generatorReturning?0:-112,generatorFacing?196:generatorReturning?196:112);
+      const nextPitch=clamp(cameraPitch+pitchStep,turnToGenerator?-3:-36,turnToGenerator?3:72);
       if(Math.abs(nextYaw-cameraYaw)>.018||Math.abs(nextPitch-cameraPitch)>.018){
         cameraYaw=nextYaw;cameraPitch=nextPitch;applyCameraRotation();updateViewState();
       }else{cameraYaw=nextYaw;cameraPitch=nextPitch;}
@@ -3377,12 +3399,13 @@
     }
     scheduleEyes(true);scheduleHush();if(night>=3)scheduleMoth();if(night>=4)startWicker();if(night>=5)startUsher();
   }
-  function startShift(target,tutorial=false,custom=false){customNightActive=!!custom;customNightRunLevels={...customNightLevels};attendantActive=false;attendantProgress=0;attendantChannel="loading";attendantLastStage=0;attendantVersion++;stopSystems();generatorKeyHeld=false;generatorFacing=false;generatorReturning=false;generatorCranking=false;generatorCrankElapsed=0;if(generatorHands)generatorHands.setAttribute("visible",false);cameraOpen=false;monitorClosing=false;monitorZoomTarget=0;if(root?.object3D)root.object3D.visible=true;if(galleryRoot)galleryRoot.visible=false;document.body.classList.remove("gallery-mode");$("modelGalleryPanel").hidden=true;monitorZoom=0;monitorZoomTarget=0;if(cameraRig)cameraRig.object3D.position.z=0;if(cameraEl?.components?.camera?.camera){cameraEl.components.camera.camera.fov=52;cameraEl.components.camera.camera.updateProjectionMatrix();}clearTimeout(eyeTimer);clearInterval(pupilTimer);isTutorial=tutorial;night=tutorial?0:target;state="intro";hour=0;power=100;elapsed=0;cameraYaw=0;cameraPitch=0;parallaxTargetYaw=0;parallaxTargetPitch=0;view="front";cameraOpen=false;cameraChannel="stage";flashlight=false;flashExposure=0;tallowWarned=false;tallowSide="left";tallowProgress=0;eyesState="idle";hushSide="";hushApproach=0;hushVisualProgress=0;hushRevealTriggered=false;hushAtDoor=false;mothActive=false;mothMovementStep=0;mothVersion++;attendantActive=false;attendantProgress=0;attendantChannel="loading";monitorClosing=false;rareFrame=false;ventSealed=false;generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimer=90-(Math.max(1,night)-1)*9;generatorCranking=false;generatorCrankElapsed=0;usherActive=false;wickerActive=false;wickerEncounters=0;deskExposure=0;deskThreatStage=0;deskThreatCooldownUntil=0;deskThreatSoundAt=0;leftDoorClosed=false;rightDoorClosed=false;leftDoorImpactAt=-10;rightDoorImpactAt=-10;clear3DJumpscare();$("cameraPanel").classList.remove("lowering");setFanState(false);ventCover?.object3D&&(ventCover.object3D.position.y=3.88,ventCover.object3D.rotation.x=-.24,ventCover.object3D.visible=false);if(ventSealIndicator){ventSealIndicator.setAttribute("material","color:#473b2b;emissive:#8b4d2e;emissiveIntensity:.08");ventSealIndicator.object3D.scale.setScalar(1);}ventSealStartedAt=0;
+  function startShift(target,tutorial=false,custom=false){showLoading("PREPARING NIGHT ${tutorial?"0":target} · CHECKING SYSTEMS");customNightActive=!!custom;customNightRunLevels={...customNightLevels};attendantActive=false;attendantProgress=0;attendantChannel="loading";attendantLastStage=0;attendantVersion++;stopSystems();generatorKeyHeld=false;generatorFacing=false;generatorReturning=false;generatorCranking=false;generatorCrankElapsed=0;if(generatorHands)generatorHands.setAttribute("visible",false);cameraOpen=false;monitorClosing=false;monitorZoomTarget=0;if(root?.object3D)root.object3D.visible=true;if(galleryRoot)galleryRoot.visible=false;document.body.classList.remove("gallery-mode");$("modelGalleryPanel").hidden=true;monitorZoom=0;monitorZoomTarget=0;if(cameraRig)cameraRig.object3D.position.z=0;if(cameraEl?.components?.camera?.camera){cameraEl.components.camera.camera.fov=52;cameraEl.components.camera.camera.updateProjectionMatrix();}clearTimeout(eyeTimer);clearInterval(pupilTimer);isTutorial=tutorial;night=tutorial?0:target;state="intro";hour=0;power=100;elapsed=0;cameraYaw=0;cameraPitch=0;parallaxTargetYaw=0;parallaxTargetPitch=0;view="front";cameraOpen=false;cameraChannel="stage";flashlight=false;flashExposure=0;tallowWarned=false;tallowSide="left";tallowProgress=0;eyesState="idle";hushSide="";hushApproach=0;hushVisualProgress=0;hushRevealTriggered=false;hushAtDoor=false;mothActive=false;mothMovementStep=0;mothVersion++;attendantActive=false;attendantProgress=0;attendantChannel="loading";monitorClosing=false;rareFrame=false;ventSealed=false;generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimer=90-(Math.max(1,night)-1)*9;generatorCranking=false;generatorCrankElapsed=0;usherActive=false;wickerActive=false;wickerEncounters=0;deskExposure=0;deskThreatStage=0;deskThreatCooldownUntil=0;deskThreatSoundAt=0;leftDoorClosed=false;rightDoorClosed=false;leftDoorImpactAt=-10;rightDoorImpactAt=-10;clear3DJumpscare();$("cameraPanel").classList.remove("lowering");setFanState(false);ventCover?.object3D&&(ventCover.object3D.position.y=3.88,ventCover.object3D.rotation.x=-.24,ventCover.object3D.visible=false);if(ventSealIndicator){ventSealIndicator.setAttribute("material","color:#473b2b;emissive:#8b4d2e;emissiveIntensity:.08");ventSealIndicator.object3D.scale.setScalar(1);}ventSealStartedAt=0;
     deskLampOn=false;phoneRinging=false;phoneAnswered=false;phoneCallAttempted=false;phoneRingUntil=0;nextPhoneRingAt=0;drawerOpen=false;storageDoorOpen=false;diningDoorOpen=false;
     if(drawerGroup)drawerGroup.object3D.position.z=0;if(drawerNote)drawerNote.object3D.visible=false;if(drawerNoteHit)drawerNoteHit.object3D.visible=false;
     if(storageDoorGroup)storageDoorGroup.object3D.rotation.y=0;if(diningDoorGroup)diningDoorGroup.object3D.rotation.y=0;
     if(deskLampPoint){const l=deskLampPoint.components.light?.light;if(l)l.intensity=0;}
     showScreen("office");
+    setTimeout(hideLoading,1050);
     setTimeout(resizeScene,80);
     focusView(0,0);updateScene();updateDoorPositions();updateGeneratorVisuals();updateHUD();ensureAudio();stopAssetLoop("menu_theme",.3);startAmbience();setTimeout(()=>{if(state==="playing"||state==="intro")loadAssetsForNight();},2100);
     const memo=tutorial?"STAFF ORIENTATION · BASIC OFFICE CONTROLS.":customNightActive?"CUSTOM NIGHT · PERSONNEL CONFIGURATION ACTIVE.":nightMemos[night].memo;
