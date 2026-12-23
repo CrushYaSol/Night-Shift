@@ -39,6 +39,15 @@ try {
   }, null, { timeout: 10000 });
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 15000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
 
+  // Verify the default sensitivity can actually reach the full side-hall view range.
+  await page.mouse.move(1438, 450);
+  await page.waitForTimeout(1100);
+  const yawDegrees = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  console.log("maximum mouse-look yaw", yawDegrees);
+  if (Math.abs(yawDegrees) < 95) throw new Error("Mouse look did not reach the side-hall view range: " + yawDegrees);
+  await page.mouse.move(720, 450);
+  await page.waitForTimeout(650);
+
   // Exercise every core office control and all nine camera channels.
   await page.keyboard.press("a");
   await page.keyboard.press("d");
