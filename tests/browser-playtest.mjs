@@ -187,6 +187,10 @@ try {
   await page.keyboard.press("d");
   await page.keyboard.press("f");
   if (!await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Tap F did not turn on the flashlight");
+  const torchStart = Number((await page.locator("#flashBatteryValue").textContent()).replace("%",""));
+  await page.waitForTimeout(2600);
+  const torchAfter = Number((await page.locator("#flashBatteryValue").textContent()).replace("%",""));
+  if (torchAfter > torchStart - 1) throw new Error("Flashlight battery is not draining at a meaningful rate: " + JSON.stringify({torchStart,torchAfter}));
   await page.keyboard.press("f");
   if (await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Tap F did not turn off the flashlight");
   if (await page.evaluate(() => document.fullscreenEnabled)) {
