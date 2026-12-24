@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check coding.js
           node --check tests/browser-playtest.mjs
+          node --check tests/animatronic-playtest.mjs
           node --check tests/audio-smoke.mjs
       - name: Validate manifests and referenced assets
         run: |
