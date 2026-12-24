@@ -32,6 +32,7 @@ jobs:
           node --check tests/usher-playtest.mjs
           node --check tests/attendant-playtest.mjs
           node --check tests/audio-smoke.mjs
+          node tests/css-syntax-check.mjs
       - name: Validate manifests and referenced assets
         run: |
           node <<'NODE'
