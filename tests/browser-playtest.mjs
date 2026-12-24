@@ -220,12 +220,12 @@ try {
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
-  const reserveStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (reserveStart < 65) throw new Error("Auxiliary generator reserve should start full, got " + reserveStart);
+  const auxiliaryLoadStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (auxiliaryLoadStart > 2) throw new Error("Auxiliary load should start nearly empty while reserve is full, got " + auxiliaryLoadStart);
   await page.waitForTimeout(1800);
-  const reserveAfter = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (!(reserveAfter < reserveStart)) throw new Error("Auxiliary reserve bar is not draining toward zero: " + JSON.stringify({reserveStart,reserveAfter}));
-  console.log("auxiliary reserve direction", {reserveStart,reserveAfter});
+  const auxiliaryLoadAfter = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (!(auxiliaryLoadAfter > auxiliaryLoadStart)) throw new Error("Auxiliary load bar is not rising as generator reserve drains: " + JSON.stringify({auxiliaryLoadStart,auxiliaryLoadAfter}));
+  console.log("auxiliary load direction", {auxiliaryLoadStart,auxiliaryLoadAfter});
 
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
@@ -324,8 +324,8 @@ try {
   await page.keyboard.up("s");
   await page.waitForTimeout(800);
   const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
-  const restoredReserve = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (restoredReserve < 65) throw new Error("Holding the generator crank did not restore its reserve: " + restoredReserve);
+  const restoredAuxiliaryLoad = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (restoredAuxiliaryLoad > 5) throw new Error("Holding the generator crank did not clear auxiliary load: " + restoredAuxiliaryLoad);
   console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
