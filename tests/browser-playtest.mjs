@@ -145,7 +145,7 @@ try {
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
   for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
-  await page.mouse.move(720, 220);
+  await page.mouse.move(720, 90);
   await page.waitForTimeout(1500);
   const ventViewLabel = await page.locator("#viewName").textContent();
   const ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
@@ -445,7 +445,7 @@ try {
   console.log(JSON.stringify({ status: "passed", url, result, browserErrors: failures }, null, 2));
 } catch (error) {
   await page.evaluate(({phase,message,failures}) => { const panel=document.createElement("pre");panel.id="playtest-failure-overlay";panel.textContent="PLAYTEST FAILURE · "+phase+"\n"+message+"\n"+failures.slice(-8).join("\n");Object.assign(panel.style,{position:"fixed",zIndex:"999999",left:"12px",right:"12px",bottom:"12px",maxHeight:"34vh",overflow:"auto",padding:"12px",background:"#180d0d",color:"#fff",border:"2px solid #e56b5e",font:"12px monospace",whiteSpace:"pre-wrap"});document.body.append(panel);}, {phase,message:String(error),failures});
-  await page.screenshot({ path: "night-shift-browser-test-failure.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("failure screenshot failed", error.message));
+  await page.screenshot({ path: "night-shift-browser-test-failure.png", timeout: 15000, animations: "disabled" }).catch(error => console.log("failure screenshot failed", error.message));
   console.error("NIGHT SHIFT BROWSER TEST FAILED");
   console.error(error);
   console.error(failures.join("\n"));
