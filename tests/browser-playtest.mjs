@@ -90,8 +90,15 @@ try {
   phase = "entity gallery";
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
-  const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
-  if (galleryLayout.width < galleryLayout.viewport[0]*.9 || galleryLayout.height < galleryLayout.viewport[1]*.85 || !galleryLayout.tabs) throw new Error("Entity gallery UI does not fill its screen or expose its tabs: " + JSON.stringify(galleryLayout));
+  const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight],close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
+  if (galleryLayout.width < galleryLayout.viewport[0]*.6 || galleryLayout.height < galleryLayout.viewport[1]*.55 || galleryLayout.x < 0 || galleryLayout.y < 0 || galleryLayout.x+galleryLayout.width > galleryLayout.viewport[0]+2 || galleryLayout.y+galleryLayout.height > galleryLayout.viewport[1]+2 || galleryLayout.close === "none" || !galleryLayout.tabs) throw new Error("Entity gallery UI is clipped or missing controls: " + JSON.stringify(galleryLayout));
+  await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.up("f");
+  await page.waitForFunction(() => document.fullscreenElement === document.querySelector("#game"), null, { timeout: 5000 });
+  const galleryFullscreen = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {visible:!el.hidden && getComputedStyle(el).display!=="none",close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabCount:[...el.querySelectorAll("[data-gallery-tab]")].filter(x=>x.getBoundingClientRect().width>0).length,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:[innerWidth,innerHeight]}; });
+  if (!galleryFullscreen.visible || galleryFullscreen.close === "none" || galleryFullscreen.tabCount < 2 || galleryFullscreen.rect.x < 0 || galleryFullscreen.rect.y < 0 || galleryFullscreen.rect.x+galleryFullscreen.rect.width > galleryFullscreen.viewport[0]+2 || galleryFullscreen.rect.y+galleryFullscreen.rect.height > galleryFullscreen.viewport[1]+2) throw new Error("Entity archive UI disappeared or clipped in fullscreen: " + JSON.stringify(galleryFullscreen));
+  await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled" });
+  await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.up("f");
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
   await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
   await page.locator('[data-gallery-model="sleeper"]').click();

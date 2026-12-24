@@ -3834,12 +3834,12 @@
     const request=target?.requestFullscreen?.({navigationUI:"hide"});
     if(request?.catch)request.catch(()=>toast("FULLSCREEN IS NOT AVAILABLE IN THIS BROWSER",1800));
   }
-  function onKeyDown(e){const k=e.key.toLowerCase();if(state==="gallery"&&k==="escape"){closeModelGallery();return;}if(k==="?"||k==="/"){if($("manualModal").hidden)openModal("manualModal");else closeModal("manualModal");e.preventDefault();return;}if(k==="escape"){if(state==="playing"&&eyesState==="open"&&(cameraOpen||Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5)){eyesActionCheck();return;}if(!$("manualModal").hidden){closeModal("manualModal");return;}if(!$("settingsModal").hidden){closeModal("settingsModal");return;}if(cameraOpen){toggleMonitor();return;}if(generatorFacing||generatorReturning){generatorKeyHeld=false;generatorCranking=false;generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;return;}if(Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5){focusView(0,0);return;}return;}if(k==="m"){setMuted();return;}if(state!=="playing"||e.repeat)return;
+  function onKeyDown(e){const k=e.key.toLowerCase();if(state==="gallery"&&k==="escape"){closeModelGallery();return;}if(k==="?"||k==="/"){if($("manualModal").hidden)openModal("manualModal");else closeModal("manualModal");e.preventDefault();return;}if(k==="escape"){if(state==="playing"&&eyesState==="open"&&(cameraOpen||Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5)){eyesActionCheck();return;}if(!$("manualModal").hidden){closeModal("manualModal");return;}if(!$("settingsModal").hidden){closeModal("settingsModal");return;}if(cameraOpen){toggleMonitor();return;}if(generatorFacing||generatorReturning){generatorKeyHeld=false;generatorCranking=false;generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;return;}if(Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5){focusView(0,0);return;}return;}if(k==="m"){setMuted();return;}if(k==="f"){if(e.repeat)return;e.preventDefault();e.stopPropagation();if(fHoldTimer)clearTimeout(fHoldTimer);fLongPressed=false;fHoldTimer=setTimeout(()=>{fLongPressed=true;toggleGameFullscreen();},650);return;}if(state!=="playing"||e.repeat)return;
     if(k==="a"){e.preventDefault();toggleDoor("left");}
     else if(k==="d"){e.preventDefault();toggleDoor("right");}
     else if(k==="s"){e.preventDefault();faceGenerator();}
     else if(k==="w"){e.preventDefault();toggleMonitor();}
-    else if(k==="f"){e.preventDefault();e.stopPropagation();if(fHoldTimer)clearTimeout(fHoldTimer);fLongPressed=false;fHoldTimer=setTimeout(()=>{fLongPressed=true;toggleGameFullscreen();},650);}
+
     else if(k===" "){e.preventDefault();sealVent();}
     else if(cameraOpen&&["1","2","3","4","5","6","7","8","9"].includes(k)){selectCamera(HOTKEY_CAMERAS[Number(k)-1],true);}
   }
@@ -3896,7 +3896,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v13")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v14")');}
 
   function boot(){
     window.addEventListener("error",event=>{
