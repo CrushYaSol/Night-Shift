@@ -90,6 +90,7 @@ try {
   phase = "entity gallery";
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
+  await page.waitForTimeout(1400);
   const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight],pointerEvents:getComputedStyle(el).pointerEvents,close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
   if (galleryLayout.width < galleryLayout.viewport[0]*.6 || galleryLayout.height < galleryLayout.viewport[1]*.55 || galleryLayout.x < 0 || galleryLayout.y < 0 || galleryLayout.x+galleryLayout.width > galleryLayout.viewport[0]+2 || galleryLayout.y+galleryLayout.height > galleryLayout.viewport[1]+2 || galleryLayout.close === "none" || galleryLayout.pointerEvents !== "auto" || !galleryLayout.tabs) throw new Error("Entity gallery UI is clipped or missing controls: " + JSON.stringify(galleryLayout));
   await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f");

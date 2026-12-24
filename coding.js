@@ -1913,7 +1913,7 @@
     const all=key==="all";
     if(galleryBigPedestal)galleryBigPedestal.visible=!all;
     if(galleryRing)galleryRing.visible=!all;
-    const slots=[-4.25,-3.05,-1.85,-.62,.62,1.85,3.05,4.25];
+    const slots=[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5];
     gallerySmallPedestals.forEach((stand,i)=>{stand.visible=all;stand.position.x=slots[i];});
     if(all){
       const scales={hush:.76,moth:.58,usher:.76,tallow:.76,wicker:.76,sleeper:.82,eyes:.82,attendant:.76};
@@ -3899,7 +3899,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v16")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v17")');}
 
   function boot(){
     window.addEventListener("error",event=>{
