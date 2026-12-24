@@ -204,6 +204,14 @@ try {
   console.log("office interaction audit", {leftClosed,leftOpen,rightClosed,recoveredInteractables});
 
   phase = "office rendering and mouse look";
+  const doorwayGeometry = await page.evaluate(() => ({
+    westRails:[...document.querySelectorAll('[id^="westShutterRail"]')].map(el=>el.object3D.position.x),
+    eastRails:[...document.querySelectorAll('[id^="eastShutterRail"]')].map(el=>el.object3D.position.x),
+    floorBars:[...document.querySelectorAll('[id^="officeFloorAccessBar"]')].map(el=>{let color=0xffffff;el.object3D.traverse(n=>{if(n.isMesh&&n.material?.color)color=n.material.color.getHex();});return color;})
+  }));
+  if (doorwayGeometry.westRails.length !== 2 || doorwayGeometry.eastRails.length !== 2 || doorwayGeometry.westRails.some(x=>x>=0) || doorwayGeometry.eastRails.some(x=>x<=0)) throw new Error("Shutter guide rails still project toward the doorway: " + JSON.stringify(doorwayGeometry));
+  if (doorwayGeometry.floorBars.length !== 7 || doorwayGeometry.floorBars.some(color=>color>0x444444)) throw new Error("The right-side floor grate still looks like a row of bright lights: " + JSON.stringify(doorwayGeometry));
+  console.log("doorway/floor geometry audit", doorwayGeometry);
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
