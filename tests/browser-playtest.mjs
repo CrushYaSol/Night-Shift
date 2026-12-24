@@ -96,6 +96,8 @@ try {
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
   await page.locator('[data-gallery-model="sleeper"]').click();
   if ((await page.locator("#galleryModelName").textContent()).trim() !== "CHICA’S CUPCAKE") throw new Error("Cupcake gallery heading is not using its actual character name");
+  const galleryCupcake = await page.locator("#world").evaluate(el => { let found=false,meshes=0; el.object3D.traverse(node=>{if(node.name==="gallery-chicas-cupcake"){found=true;node.traverse(child=>{if(child.isMesh)meshes++;});}}); return {found,meshes}; });
+  if (!galleryCupcake.found || galleryCupcake.meshes < 10) throw new Error("The cupcake gallery entry has no visible procedural 3D model: " + JSON.stringify(galleryCupcake));
   await page.locator("#galleryAnimationButton").click();
   if ((await page.locator("#galleryVideoLockTitle").textContent()).trim() !== "die to this entity first!") throw new Error("Locked scare reel does not show the exact unlock instruction");
   await page.locator('[data-gallery-tab="records"]').click();

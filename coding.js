@@ -1907,7 +1907,7 @@
     const baseY={hush:.49,moth:1.18,usher:.49,tallow:.49,wicker:.49,sleeper:.48,eyes:.76,attendant:.49};
     const baseScale={hush:1.03,moth:2.05,usher:1.03,tallow:1.03,wicker:1.03,sleeper:2.1,eyes:2.15};
     Object.entries(galleryModels).forEach(([name,model])=>{
-      model.visible=false;model.position.set(0,baseY[name]??.49,0);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);model.scale.setScalar(model.userData.assetNormalized?1:(baseScale[name]??1.03));
+      model.visible=false;model.position.set(0,baseY[name]??.49,0);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);model.scale.setScalar(model.userData.assetNormalized?(model.userData.galleryScale??1):(baseScale[name]??1.03));
     });
     const all=key==="all";
     if(galleryBigPedestal)galleryBigPedestal.visible=!all;
@@ -1925,7 +1925,7 @@
       if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,1.95,9.5);cam.fov=60;cam.updateProjectionMatrix();}
       $("galleryModelName").textContent="ALL KNOWN ENTITIES";$("galleryModelDescription").textContent=hasAllLore()?"Eight animatronics · complete personnel archive · drag to inspect":"Seven known presences · recover every record to reveal the eighth animatronic";
     }else{
-      galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(1);
+      galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(galleryCurrent.userData.galleryScale??1);
       if(state==="gallery"){
         const cam=cameraEl.components.camera.camera;
         const large=["moth","sleeper","eyes"].includes(key);
@@ -2273,7 +2273,25 @@
     });
   }
   function loadGalleryGLB(key){
-    if(key==="sleeper")return; // The gallery uses the live procedural cupcake, not the retired Sleeper model.
+    if(key==="sleeper"){
+      if(galleryAssetLoads.has(key))return;
+      const source=underDeskRoot?.object3D?.children?.find(child=>child.name==="chicas-cupcake");
+      if(!source||!galleryRoot)return;
+      galleryAssetLoads.add(key);
+      const model=source.clone(true);
+      model.name="gallery-chicas-cupcake";
+      model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1);
+      model.userData.assetNormalized=true;model.userData.galleryScale=2.1;
+      model.traverse(object=>{
+        if(!object.isMesh)return;
+        object.castShadow=true;object.receiveShadow=true;
+        if(Array.isArray(object.material))object.material=object.material.map(material=>material.clone());
+        else if(object.material)object.material=object.material.clone();
+      });
+      galleryRoot.add(model);model.visible=false;galleryModels.sleeper=model;
+      if(state==="gallery")selectGalleryModel(galleryCurrentKey||"all");
+      return;
+    }
     if(galleryAssetLoads.has(key))return;galleryAssetLoads.add(key);loadCharacterTexturesOnce();
     loadGLBTemplate(key).then(template=>{
       if(!template||!galleryRoot)return;
@@ -3878,7 +3896,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v12")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v13")');}
 
   function boot(){
     window.addEventListener("error",event=>{
