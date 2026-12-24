@@ -31,10 +31,11 @@ try {
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
   const loopsBefore = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
-  await page.waitForFunction(() => document.querySelector("#feedEyes")?.classList.contains("open"), null, { timeout: 32000 });
+  await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("open"), null, { timeout: 32000 });
   const openState = await page.evaluate(() => ({
     monitorOpen: !document.querySelector("#cameraPanel").hidden,
-    eyesOpenClass: document.querySelector("#feedEyes").classList.contains("open"),
+    eyesOpenClass: document.querySelector("#eyesOverlay").classList.contains("open"),
+    feedEyesOpenClass: document.querySelector("#feedEyes").classList.contains("open"),
     eyesWarningClass: document.querySelector("#feedEyes").classList.contains("warning"),
     overlayHidden: getComputedStyle(document.querySelector("#eyesOverlay")).display === "none",
     loops: window.__nightShiftAudioAudit.filter(source => source.loop).length,
