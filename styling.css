@@ -1070,3 +1070,8 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
   .main-menu-utility-copy b{font-size:9px!important;letter-spacing:.13em!important}
   .main-menu-foot{margin-top:20px!important}
 }
+
+
+/* The archive panel must receive pointer input above the A-Frame canvas. */
+#officeUI>.model-gallery-panel:not([hidden]){pointer-events:auto!important;z-index:160!important}
+#officeUI>.model-gallery-panel:not([hidden]) *{pointer-events:auto!important}

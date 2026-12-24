@@ -94,7 +94,7 @@
   let drawerGroup = null, drawerNote = null, drawerNoteHit = null, drawerOpen = false, intercomLight = null, intercomClicks = 0, radioDial = null, radioClicks = 0;
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
   let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], cupcakeJaw=null,cupcakeEyes=[],cupcakeLids=[],deskExposure=0,deskThreatStage=0,deskThreatCooldownUntil=0,deskRepels=0,deskThreatSoundAt=0;
-  let galleryTab="models";
+  let galleryTab="models",galleryPreviousBackground=null;
   let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0,fKeyDownAt=0,fLongPressed=false;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
   let finishedWeek = false, afterAction = "menu", tutorialStep = 0, tutorialChannels = new Set(), tutorialFlags = {left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};
@@ -1707,15 +1707,16 @@
     if(galleryRoot)return;
     const THREE=window.AFRAME.THREE;
     galleryRoot=new THREE.Group();galleryRoot.name="night-shift-entity-archive-gallery";sceneEl.object3D.add(galleryRoot);galleryRoot.visible=false;
-    const floor=new THREE.Mesh(new THREE.BoxGeometry(10.2,.16,5.6),new THREE.MeshStandardMaterial({color:0x18221d,roughness:.82,metalness:.22}));floor.position.set(0,-.08,0);floor.receiveShadow=true;galleryRoot.add(floor);
+    const floor=new THREE.Mesh(new THREE.BoxGeometry(22,.16,28),new THREE.MeshStandardMaterial({color:0x0b100d,roughness:.88,metalness:.12}));floor.position.set(0,-.08,0);floor.receiveShadow=true;galleryRoot.add(floor);
     galleryRing=new THREE.Mesh(new THREE.TorusGeometry(2.58,.035,10,80),new THREE.MeshStandardMaterial({color:0x9a7952,metalness:.65,roughness:.38}));galleryRing.rotation.x=Math.PI/2;galleryRing.position.y=.01;galleryRoot.add(galleryRing);
-    const back=new THREE.Mesh(new THREE.BoxGeometry(10.2,5,.22),new THREE.MeshStandardMaterial({color:0x18221e,roughness:.92}));back.position.set(0,2.2,-1.5);galleryRoot.add(back);
-    const sideLeft=new THREE.Mesh(new THREE.BoxGeometry(.18,4,5.2),new THREE.MeshStandardMaterial({color:0x252a23,roughness:.88}));sideLeft.position.set(-5,1.8,-.2);galleryRoot.add(sideLeft);
-    const sideRight=sideLeft.clone();sideRight.position.x=5;galleryRoot.add(sideRight);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(22,9,.24),new THREE.MeshStandardMaterial({color:0x101713,roughness:.94}));back.position.set(0,4.5,-13.5);galleryRoot.add(back);
+    const sideLeft=new THREE.Mesh(new THREE.BoxGeometry(.22,9,28),new THREE.MeshStandardMaterial({color:0x141b16,roughness:.92}));sideLeft.position.set(-11,4.5,0);galleryRoot.add(sideLeft);
+    const sideRight=sideLeft.clone();sideRight.position.x=11;galleryRoot.add(sideRight);
+    const ceiling=new THREE.Mesh(new THREE.BoxGeometry(22,.18,28),new THREE.MeshStandardMaterial({color:0x080d0a,roughness:.96}));ceiling.position.set(0,9,0);galleryRoot.add(ceiling);
     galleryBigPedestal=new THREE.Group();galleryBigPedestal.name="single-entity-display-pedestal";galleryRoot.add(galleryBigPedestal);
     const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.92,1.05,.44,48),new THREE.MeshStandardMaterial({color:0x343b32,metalness:.46,roughness:.48}));pedestal.position.set(0,.20,0);pedestal.castShadow=true;pedestal.receiveShadow=true;galleryBigPedestal.add(pedestal);
     const pedestalTop=new THREE.Mesh(new THREE.CylinderGeometry(.91,.91,.055,48),new THREE.MeshStandardMaterial({color:0x827253,metalness:.62,roughness:.36}));pedestalTop.position.set(0,.45,0);galleryBigPedestal.add(pedestalTop);
-    const gallerySlots=[-4.25,-3.05,-1.85,-.62,.62,1.85,3.05,4.25];
+    const gallerySlots=[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5];
     gallerySmallPedestals=[];
     for(const x of gallerySlots){
       const stand=new THREE.Group();stand.position.x=x;
@@ -1723,9 +1724,9 @@
       const top=new THREE.Mesh(new THREE.CylinderGeometry(.54,.54,.045,36),new THREE.MeshStandardMaterial({color:0x827253,metalness:.62,roughness:.36}));top.position.y=.322;
       stand.add(base,top);galleryRoot.add(stand);stand.visible=false;gallerySmallPedestals.push(stand);
     }
-    const ambient=new THREE.HemisphereLight(0xc3d0c2,0x20251f,.95);ambient.position.set(0,4,0);galleryRoot.add(ambient);
-    const key=new THREE.SpotLight(0xffe7c2,42,12,Math.PI/4,.55,1.4);key.position.set(-2.2,4.7,3.3);key.target.position.set(0,1.3,0);galleryRoot.add(key,key.target);key.castShadow=true;
-    const rim=new THREE.PointLight(0x8c64ad,7,8,2);rim.position.set(2.7,2.5,-1);galleryRoot.add(rim);
+    const ambient=new THREE.HemisphereLight(0x9eaa9f,0x0a0e0c,.52);ambient.position.set(0,6,0);galleryRoot.add(ambient);
+    const key=new THREE.SpotLight(0xffe7c2,20,20,Math.PI/3,.62,1.4);key.position.set(-2.2,7.4,4.5);key.target.position.set(0,1.0,0);galleryRoot.add(key,key.target);key.castShadow=true;
+    const rim=new THREE.PointLight(0x80649b,3.5,12,2);rim.position.set(2.7,3.2,-1);galleryRoot.add(rim);
     // The first five are the original mascot models. Chica's Cupcake and Eyes are cloned
     // from their real in-game geometry so the archive shows all seven presences.
     const sources={
@@ -1915,22 +1916,22 @@
     const slots=[-4.25,-3.05,-1.85,-.62,.62,1.85,3.05,4.25];
     gallerySmallPedestals.forEach((stand,i)=>{stand.visible=all;stand.position.x=slots[i];});
     if(all){
-      const scales={hush:.55,moth:.43,usher:.55,tallow:.55,wicker:.55,sleeper:.59,eyes:.63,attendant:.55};
+      const scales={hush:.76,moth:.58,usher:.76,tallow:.76,wicker:.76,sleeper:.82,eyes:.82,attendant:.76};
       const heights={hush:.39,moth:.63,usher:.39,tallow:.39,wicker:.39,sleeper:.39,eyes:.72,attendant:.39};
       keys.forEach((name,i)=>{
         const model=galleryModels[name];if(!model)return;
         model.visible=true;model.position.set(slots[i],heights[name],0);model.scale.setScalar(scales[name]);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);
       });
       galleryCurrentKey="all";galleryCurrent=null;
-      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,1.95,9.5);cam.fov=60;cam.updateProjectionMatrix();}
+      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,2.05,9.5);cameraEl.object3D.rotation.set(-.35,0,0);cam.fov=60;cam.updateProjectionMatrix();}
       $("galleryModelName").textContent="ALL KNOWN ENTITIES";$("galleryModelDescription").textContent=hasAllLore()?"Eight animatronics · complete personnel archive · drag to inspect":"Seven known presences · recover every record to reveal the eighth animatronic";
     }else{
       galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(galleryCurrent.userData.galleryScale??1);
       if(state==="gallery"){
         const cam=cameraEl.components.camera.camera;
         const large=["moth","sleeper","eyes"].includes(key);
-        cameraRig.object3D.position.set(0,key==="moth"?1.82:key==="sleeper"?1.35:1.72,large?6.45:5.7);
-        cam.fov=large?49:43;cam.updateProjectionMatrix();
+        cameraRig.object3D.position.set(0,key==="moth"?1.55:key==="sleeper"?1.35:1.42,large?6.45:5.7);
+        cameraEl.object3D.rotation.set(-.29,0,0);cam.fov=large?49:43;cam.updateProjectionMatrix();
       }
       $("galleryModelName").textContent=key==="usher"?"THE USHER":key==="sleeper"?"CHICA’S CUPCAKE":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
     }
@@ -1947,8 +1948,9 @@
     if(hasAllLore()&&!galleryModels.attendant&&animatronicRigs.attendantModel?.model){
       const secret=animatronicRigs.attendantModel.model.clone(true);secret.name="gallery-attendant";secret.visible=false;secret.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});galleryRoot.add(secret);galleryModels.attendant=secret;
     }
+    galleryPreviousBackground=sceneEl.hasAttribute("background")?sceneEl.getAttribute("background"):null;sceneEl.setAttribute("background","color: #030605");
     state="gallery";showScreen("office");root.object3D.visible=false;galleryRoot.visible=true;
-    cameraEl.object3D.rotation.set(0,0,0);
+    cameraEl.object3D.rotation.set(-.35,0,0);
     document.body.classList.add("gallery-mode");$("modelGalleryPanel").hidden=false;$("cameraPanel").hidden=true;
     const secretButton=document.querySelector('[data-gallery-model="attendant"]');if(secretButton)secretButton.hidden=!hasAllLore();
     selectGalleryModel("all");setGalleryTab(tab);renderGalleryArchive();
@@ -1956,7 +1958,7 @@
   function closeModelGallery(){
     if(state!=="gallery")return;
     galleryReelPlaying=false;resetGalleryReelPose();$("galleryVideoPlayer")?.classList.remove("playing");
-    state="menu";root.object3D.visible=true;galleryRoot.visible=false;document.body.classList.remove("gallery-mode","gallery-records-mode");$("modelGalleryPanel").hidden=true;
+    state="menu";root.object3D.visible=true;galleryRoot.visible=false;if(galleryPreviousBackground)sceneEl.setAttribute("background",galleryPreviousBackground);else sceneEl.removeAttribute("background");galleryPreviousBackground=null;document.body.classList.remove("gallery-mode","gallery-records-mode");$("modelGalleryPanel").hidden=true;
     cameraRig.object3D.position.set(0,1.62,0);cameraEl.object3D.rotation.set(0,0,0);const cam=cameraEl.components.camera.camera;cam.fov=52;cam.updateProjectionMatrix();
     showScreen("menu");renderMenu();
   }
@@ -3897,7 +3899,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v15")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v16")');}
 
   function boot(){
     window.addEventListener("error",event=>{

@@ -90,8 +90,8 @@ try {
   phase = "entity gallery";
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
-  const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight],close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
-  if (galleryLayout.width < galleryLayout.viewport[0]*.6 || galleryLayout.height < galleryLayout.viewport[1]*.55 || galleryLayout.x < 0 || galleryLayout.y < 0 || galleryLayout.x+galleryLayout.width > galleryLayout.viewport[0]+2 || galleryLayout.y+galleryLayout.height > galleryLayout.viewport[1]+2 || galleryLayout.close === "none" || !galleryLayout.tabs) throw new Error("Entity gallery UI is clipped or missing controls: " + JSON.stringify(galleryLayout));
+  const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight],pointerEvents:getComputedStyle(el).pointerEvents,close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
+  if (galleryLayout.width < galleryLayout.viewport[0]*.6 || galleryLayout.height < galleryLayout.viewport[1]*.55 || galleryLayout.x < 0 || galleryLayout.y < 0 || galleryLayout.x+galleryLayout.width > galleryLayout.viewport[0]+2 || galleryLayout.y+galleryLayout.height > galleryLayout.viewport[1]+2 || galleryLayout.close === "none" || galleryLayout.pointerEvents !== "auto" || !galleryLayout.tabs) throw new Error("Entity gallery UI is clipped or missing controls: " + JSON.stringify(galleryLayout));
   await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f");
   await page.waitForFunction(() => document.fullscreenElement === document.querySelector("#game"), null, { timeout: 5000 });
   const galleryFullscreen = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {visible:!el.hidden && getComputedStyle(el).display!=="none",close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabCount:[...el.querySelectorAll("[data-gallery-tab]")].filter(x=>x.getBoundingClientRect().width>0).length,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:[innerWidth,innerHeight]}; });
@@ -105,6 +105,7 @@ try {
   if ((await page.locator("#galleryModelName").textContent()).trim() !== "CHICA’S CUPCAKE") throw new Error("Cupcake gallery heading is not using its actual character name");
   const galleryCupcake = await page.locator("#world").evaluate(el => { let found=false,meshes=0; el.object3D.traverse(node=>{if(node.name==="gallery-chicas-cupcake"){found=true;node.traverse(child=>{if(child.isMesh)meshes++;});}}); return {found,meshes}; });
   if (!galleryCupcake.found || galleryCupcake.meshes < 10) throw new Error("The cupcake gallery entry has no visible procedural 3D model: " + JSON.stringify(galleryCupcake));
+  await page.screenshot({ path: "night-shift-cupcake-gallery-audit.png", animations: "disabled" });
   await page.locator("#galleryAnimationButton").click();
   if ((await page.locator("#galleryVideoLockTitle").textContent()).trim() !== "die to this entity first!") throw new Error("Locked scare reel does not show the exact unlock instruction");
   await page.locator('[data-gallery-tab="records"]').click();
