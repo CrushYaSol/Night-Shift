@@ -62,7 +62,13 @@
       "unlock": "Complete all five campaign nights.",
       "secret_roster_unlock": "Recover all 16 lore records, including File Zero.",
       "secret_animatronic": "The Attendant",
-      "purpose": "Configure each animatronic independently from difficulty 0\u201320."
+      "purpose": "Configure each animatronic independently from difficulty 0–20."
+    },
+    "images": {
+      "files": [
+        "menu_background.svg"
+      ],
+      "purpose": "Cinematic dining-room title-screen artwork used by the main menu."
     }
   },
   "fallbacks": {
