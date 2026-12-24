@@ -34,6 +34,30 @@ try {
   await page.waitForFunction(() => document.body.dataset.performance === "performance");
   await page.locator("#performanceSetting").selectOption("balanced");
   await page.waitForFunction(() => document.body.dataset.performance === "balanced");
+  await page.locator("#languageSetting").selectOption("es");
+  if ((await page.locator("#clockInLabel").textContent()).trim() !== "REGISTRAR ENTRADA") throw new Error("Spanish menu labels did not update");
+  await page.locator("#languageSetting").selectOption("en");
+  await page.locator("#sensitivitySetting").evaluate(el => {el.value="73";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#volumeSetting").evaluate(el => {el.value="51";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#ambientSetting").evaluate(el => {el.value="32";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#environmentSetting").evaluate(el => {el.value="44";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  for (const [id,value] of [["sensitivityOutput","73%"],["volumeOutput","51%"],["ambientOutput","32%"],["environmentOutput","44%"]]) {
+    if ((await page.locator("#"+id).textContent()).trim() !== value) throw new Error("Settings slider output did not update: "+id);
+  }
+  await page.locator("#hintSetting").check();
+  await page.locator("#motionSetting").uncheck();
+  if (await page.evaluate(() => document.body.classList.contains("reduce-motion"))) throw new Error("Reduce-motion setting did not disable reduced motion");
+  await page.locator("#motionSetting").check();
+  if (!await page.evaluate(() => document.body.classList.contains("reduce-motion"))) throw new Error("Reduce-motion setting did not restore reduced motion");
+  await page.locator("#accessibilitySetting").check();
+  if (!await page.evaluate(() => document.body.classList.contains("accessibility-on"))) throw new Error("Accessibility setting did not apply");
+  await page.locator("#accessibilitySetting").uncheck();
+  await page.locator("#hintSetting").uncheck();
+  await page.locator("#sensitivitySetting").evaluate(el => {el.value="55";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#volumeSetting").evaluate(el => {el.value="65";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#ambientSetting").evaluate(el => {el.value="24";el.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.locator("#environmentSetting").evaluate(el => {el.value="38";el.dispatchEvent(new Event("input",{bubbles:true}));});
+
   await page.screenshot({ path: "night-shift-settings-audit.png", animations: "disabled" });
   await page.locator('#settingsModal .modal-done').click();
   await page.waitForSelector("#settingsModal[hidden]");
