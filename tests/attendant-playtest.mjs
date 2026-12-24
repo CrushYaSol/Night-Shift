@@ -29,7 +29,7 @@ try {
   // The Attendant starts in Loading Dock, then advances only after the auxiliary generator runs out.
   const deadline = Date.now() + 65000;
   let channelFound = null;
-  const channels = ["loading","backstage","stage","storage","west","east"];
+  const channels = ["loading","backstage","stage","dining","kitchen","arcade","storage","west","east"];
   while (Date.now() < deadline && !channelFound) {
     for (const channel of channels) {
       await page.locator('[data-camera="' + channel + '"]').click();
@@ -49,7 +49,7 @@ try {
   const movementDeadline = Date.now() + 5000;
   let movedTo = null;
   while (Date.now() < movementDeadline && !movedTo) {
-    for (const channel of ["backstage","stage","storage","west","east"]) {
+    for (const channel of ["backstage","stage","dining","kitchen","arcade","storage","west","east"]) {
       await page.locator('[data-camera="' + channel + '"]').click();
       await page.waitForTimeout(140);
       if (await page.locator("#feedAnimatronic").evaluate(el => el.classList.contains("entity-attendant"))) {
