@@ -1102,3 +1102,25 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 .main-menu-shift-card .shift-card-meta{font-size:9px!important;letter-spacing:.13em!important}
 .main-menu-utility .main-menu-utility-copy b{font-size:10px!important;letter-spacing:.12em!important}
 @media(max-width:620px){.main-menu-shift-card .shift-card-title{font-size:12px!important}.main-menu-shift-card .shift-card-meta{font-size:8px!important}}
+
+
+/* Archive terminal becomes a left-side catalog, leaving the specimen fully visible. */
+.model-gallery-panel{
+  left:1.6%!important;right:auto!important;top:2.2%!important;bottom:2.2%!important;
+  transform:none!important;width:min(590px,42vw)!important;height:auto!important;max-height:95.6vh!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  background:linear-gradient(180deg,rgba(5,13,10,.94),rgba(3,8,7,.91))!important;
+}
+.gallery-knowledge-grid{grid-template-columns:1fr!important}
+.gallery-knowledge-grid article.wide{grid-column:auto!important}
+.gallery-reel-section{margin-top:9px}
+.gallery-video-player{aspect-ratio:16/5.8;min-height:92px}
+@media(max-width:650px){
+  .model-gallery-panel{
+    left:1.5%!important;right:auto!important;top:auto!important;bottom:1%!important;
+    width:97vw!important;height:auto!important;max-height:48vh!important;
+    padding:8px!important;
+  }
+  .gallery-knowledge-grid{grid-template-columns:1fr!important}
+  .gallery-knowledge-grid article.wide{grid-column:auto!important}
+}
