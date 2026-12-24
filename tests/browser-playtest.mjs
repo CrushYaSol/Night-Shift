@@ -170,8 +170,8 @@ try {
   if (await page.locator("#diningDoor").getAttribute("data-open") !== "true") throw new Error("Dining room door did not open");
   await clickAction("dining-door");
   await clickAction("desk-lamp");
-  const lampOn = await page.locator("#deskTaskLight").getAttribute("light");
-  if (!lampOn || !JSON.stringify(lampOn).includes("intensity")) throw new Error("Desk task lamp did not update its light component");
+  const lampOn = await page.locator("#deskTaskLight").evaluate(el => el.getObject3D("light")?.intensity || 0);
+  if (lampOn < .5) throw new Error("Desk task lamp did not illuminate when switched on: " + lampOn);
   await clickAction("desk-lamp");
   await clickAction("drawer");
   const drawerOpen = await page.locator("#cabinetDrawer2").evaluate(el => el.object3D.position.z > .3);
