@@ -922,3 +922,13 @@ body[data-performance="performance"] .loading-grain{opacity:.035}
   .touch-controls button{font-size:7px;padding-left:3px;padding-right:3px}
   .camera-panel{inset:55px 3px 60px}
 }
+
+/* Performance preset is also reflected in the presentation layer. */
+body[data-performance="performance"] .menu-artwork{filter:saturate(.72) contrast(1.02)}
+body[data-performance="performance"] .loading-grain{display:none}
+body[data-performance="performance"] .scare-screen.active-3d{animation:none}
+@media (pointer:coarse) {
+  .loading-frame{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+  .loading-kicker{font-size:clamp(7px,2vw,9px);letter-spacing:.12em}
+  .loading-substatus{max-width:100%;overflow-wrap:anywhere}
+}
