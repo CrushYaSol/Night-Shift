@@ -357,7 +357,7 @@
     console.error("Night Shift startup:",message);
   }
   function showScreen(which) {
-    $("menu").hidden=which!=="menu";$("officeUI").hidden=which!=="office";$("endScreen").hidden=which!=="end";
+    $("menu").hidden=which!=="menu";$("officeUI").hidden=which!=="office"&&which!=="gallery";$("endScreen").hidden=which!=="end";
     if(sceneEl){if(which==="office"){sceneEl.play?.();requestAnimationFrame(resizeScene);}else sceneEl.pause?.();}
   }
 
@@ -3901,7 +3901,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v18")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v19")');}
 
   function boot(){
     window.addEventListener("error",event=>{
