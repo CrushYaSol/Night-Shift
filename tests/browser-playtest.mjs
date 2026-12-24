@@ -201,6 +201,8 @@ try {
     const heldFEnteredFullscreen = await page.evaluate(() => !!document.fullscreenElement);
     console.log("hold F fullscreen", heldFEnteredFullscreen);
     if (!heldFEnteredFullscreen) throw new Error("Holding F did not enter fullscreen");
+    const fullscreenUi = await page.evaluate(() => ({office:!document.querySelector("#officeUI").hidden,hint:!!document.querySelector("#keyHint")?.textContent,viewport:[innerWidth,innerHeight],game:document.querySelector("#game").getBoundingClientRect().toJSON()}));
+    if (!fullscreenUi.office || !fullscreenUi.hint || fullscreenUi.game.width < innerWidth*.95 || fullscreenUi.game.height < innerHeight*.95) throw new Error("HUD or game UI disappeared in fullscreen: " + JSON.stringify(fullscreenUi));
     await page.evaluate(() => document.exitFullscreen?.());
     await page.waitForTimeout(250);
   }
