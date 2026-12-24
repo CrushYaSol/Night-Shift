@@ -2471,7 +2471,7 @@
     monitorMapHits.forEach(hit=>hit.object3D.visible=!!cameraOpen);
     if(monitorFlashMesh)monitorFlashMesh.visible=!!cameraOpen&&performance.now()<monitorFlashUntil;
     $("tutorialCard").hidden=!isTutorial;
-    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const hint=cupcakeVisible?"CLICK / TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S GENERATOR · M SOUND";
+    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const hint=cupcakeVisible?"CLICK / TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S TURN TO GENERATOR · M SOUND";
     const keyHint=$("keyHint");if(keyHint)keyHint.textContent=hint;
     if(entityEls.hush){
       const onHall=!!(hushSide&&view===hushSide&&!cameraOpen&&flashlight);
