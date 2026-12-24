@@ -1290,7 +1290,25 @@
     cylinder(root,"generatorBayConduit","-2.25 2.92 6.55",.045,2.75,"#586158","90 0 0",{metalness:.65});
     for(let x of [-2.28,2.28])box(root,`generatorBayWallRib${x}`,`${x} 1.84 6.55`,[.08,3.55,3.0],"#343d36",{metalness:.48});
     // Waist-high power unit, sized for the operator rather than dominating the rear wall.
-    const generator=aEntity(root,"a-entity",{position:"0 0 5.82"},"rearGenerator");
+    // A compact, enclosed service bay gives the rear-facing view real depth and landmarks.
+    box(root,"generatorBayBackWall","0 1.95 8.15",[7.4,3.9,.22],"#202824",{metalness:.12});
+    box(root,"generatorBayLeftWall","-3.72 1.95 5.55",[.22,3.9,5.3],"#1a211e",{metalness:.12});
+    box(root,"generatorBayRightWall","3.72 1.95 5.55",[.22,3.9,5.3],"#1a211e",{metalness:.12});
+    box(root,"generatorBayCeiling","0 3.86 5.55",[7.4,.18,5.3],"#121916",{metalness:.18});
+    box(root,"generatorBayFloor","0 .018 5.55",[7.3,.04,5.2],"#252b26",{roughness:.96});
+    aEntity(root,"a-entity",{light:"type: point; color:#e4c995; intensity:1.35; distance:8.5; decay:1.7",position:"0 3.45 4.55"},"generatorBayLight");
+    box(root,"generatorBayLampHousing","0 3.72 4.55",[.72,.12,.34],"#303a34",{metalness:.5});
+    box(root,"generatorBayLampLens","0 3.64 4.55",[.58,.025,.22],"#d5c79d",{emissive:"#e5c991",emissiveIntensity:1.15});
+    // Utility shelves and conduit fill the service bay without crowding the crank.
+    for(const side of [-1,1]){
+      const x=side*2.85;
+      box(root,`generatorShelfFrame${side}`,`${x} 1.38 5.35`,[.12,2.42,1.55],"#39443d",{metalness:.58});
+      for(const y of [.58,1.42,2.25])box(root,`generatorShelf${side}_${y}`,`${x-side*.10} ${y} 5.35`,[.42,.075,1.48],"#515c52",{metalness:.55});
+      for(let i=0;i<3;i++)box(root,`generatorSpareCase${side}_${i}`,`${x-side*.25} ${.83+i*.13} ${4.95+i*.28}`,[.38,.22,.38],i===1?"#665b43":"#343d36",{metalness:.22});
+      cylinder(root,`generatorBayPipe${side}`,`${side*3.42} 2.72 5.48`,.045,4.45,"#59645b","90 0 0",{metalness:.62});
+    }
+    for(let i=0;i<5;i++)box(root,`generatorFloorMark${i}`,`${-1.35+i*.68} .045 6.95`,[.32,.012,.08],i%2?"#665a3d":"#8b7650",{metalness:.24});
+    const generator=aEntity(root,"a-entity",{position:"0 0 4.45"},"rearGenerator");
     box(generator,"generatorFooting","0 .12 0",[1.92,.22,1.02],"#1b211e",{metalness:.48});
     for(const x of [-.72,.72])box(generator,`generatorFoot${x}`,`${x} .30 0`,[.16,.30,.72],"#252e29",{metalness:.58});
     box(generator,"generatorBody","0 .98 0",[1.72,1.48,.72],"#303a34",{metalness:.42,roughness:.6});
@@ -3394,7 +3412,7 @@
     if(state==="gallery"&&galleryCurrent&&!galleryReelPlaying){galleryCurrent.rotation.y+=delta*.28;galleryCurrent.rotation.x=Math.sin(performance.now()/1900)*.025;animateAssetModel(galleryCurrent,t,.88);}
     else if(state==="gallery"&&galleryCurrentKey==="all"){Object.values(galleryModels).filter(m=>m.visible).forEach((m,i)=>{m.rotation.y+=delta*.16;m.position.y+=( (m.name.includes("moth")?.78:.34)+Math.sin(t*1.4+i*.8)*.018-m.position.y)*Math.min(1,delta*2);animateAssetModel(m,t,.62);});}
     Object.entries(assetVisuals).forEach(([key,model])=>{if(!model.visible||state!=="playing")return;let mode="idle";if(key==="hush"&&hushSide)mode=hushAtDoor?"threat":"walk";else if(key==="usher"&&usherActive)mode="walk";else if(key==="tallow"&&tallowWarned)mode="threat";else if(key==="moth"&&mothActive)mode="threat";else if(key==="wicker"&&wickerActive)mode="threat";else if(key==="sleeper"&&deskThreatStage>0)mode="threat";else if(key==="attendant"&&attendantActive)mode="walk";animateAssetModel(model,t,1,mode);});
-    if(fanRotor&&fanOn)fanRotor.object3D.rotation.z-=delta*7.4;
+    if(fanRotor&&fanOn)fanRotor.object3D.rotation.z-=delta*9.2;
     if(generatorRotor&&generatorOn)generatorRotor.object3D.rotation.z-=delta*5.2;
     if(generatorCrankWheel&&generatorCranking){generatorCrankWheel.object3D.rotation.z-=delta*6.4;if(generatorHands){const pulse=Math.sin(t*10);generatorHands.object3D.position.y=-.20+Math.abs(pulse)*.035;generatorHands.object3D.rotation.z=pulse*.045;}}
     if(phoneRinging){
