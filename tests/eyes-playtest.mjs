@@ -56,22 +56,22 @@ try {
   }));
   if (!openState.monitorOpen || !openState.eyesOpenClass || !openState.overlayHidden) throw new Error("The Eyes did not enter their CCTV-open state correctly: " + JSON.stringify(openState));
   if (openState.loops <= loopsBefore) throw new Error("The continuous Eyes scanning loop did not start while CCTV was open: " + JSON.stringify(openState));
+  const stopsBeforeClose = await page.evaluate(() => window.__nightShiftAudioStops.length);
   await page.screenshot({ path: "night-shift-eyes-open-on-cctv.png", animations: "disabled" });
 
   // Let the first open window close naturally and verify that its continuous scan sound stops.
-  const stopsBeforeClose = await page.evaluate(() => window.__nightShiftAudioStops.length);
   await page.waitForFunction(() => !document.querySelector("#eyesOverlay")?.classList.contains("open"), null, { timeout: 2500 });
   const stopsAfterClose = await page.evaluate(() => window.__nightShiftAudioStops.length);
   if (stopsAfterClose <= stopsBeforeClose) throw new Error("Eyes scanning audio did not stop when the open-eye window closed: " + JSON.stringify({stopsBeforeClose,stopsAfterClose}));
   if (await page.locator("#cameraPanel").evaluate(el => el.hidden)) throw new Error("CCTV unexpectedly closed when the Eyes window ended naturally");
 
   // The next warning cycle tests the lethal action rule while the monitor is still raised.
+  const loopsBeforeSecondOpen = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
   await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("warning"), null, { timeout: 40000 });
   const secondWarningStartedAt = Date.now();
   await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("open"), null, { timeout: 3000 });
   const secondWarningDuration = Date.now() - secondWarningStartedAt;
   if (secondWarningDuration < 1750 || secondWarningDuration > 2350) throw new Error("Second first-night Eyes warning did not last about two seconds: " + secondWarningDuration + "ms");
-  const loopsBeforeSecondOpen = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
   const secondOpenLoops = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
   if (secondOpenLoops <= loopsBeforeSecondOpen) throw new Error("Eyes scanning audio did not restart on the next open cycle");
   await page.screenshot({ path: "night-shift-eyes-second-open-on-cctv.png", animations: "disabled" });
