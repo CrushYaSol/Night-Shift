@@ -48,7 +48,7 @@ try {
   if (!visibleState.silhouette.includes("entity-wicker")) throw new Error("Wicker was not identified on the active camera: " + JSON.stringify(visibleState));
   await page.screenshot({ path: "night-shift-wicker-on-camera.png", animations: "disabled" });
 
-  for (let flash=0;flash<3;flash++) {
+  for (let flash=0;flash<2;flash++) {
     await page.locator("#cameraFlash").click();
     await page.waitForTimeout(120);
   }
@@ -60,11 +60,11 @@ try {
     silhouetteCleared:!document.querySelector("#feedAnimatronic")?.classList.contains("entity-wicker"),
     endScreen:!document.querySelector("#endScreen")?.hidden
   }));
-  if (!cleared.silhouetteCleared || cleared.endScreen) throw new Error("Three camera flashes did not repel Wicker: " + JSON.stringify(cleared));
-  if (beforeFlash-afterFlash < 3) throw new Error("Wicker's three required flashes did not each consume 1% main power: " + JSON.stringify({beforeFlash,afterFlash}));
+  if (!cleared.silhouetteCleared || cleared.endScreen) throw new Error("Two level-20 camera flashes did not repel Wicker: " + JSON.stringify(cleared));
+  if (beforeFlash-afterFlash < 2) throw new Error("Wicker's two level-20 flashes did not each consume 1% main power: " + JSON.stringify({beforeFlash,afterFlash}));
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
   await page.screenshot({ path: "night-shift-wicker-repelled.png", animations: "disabled" });
-  console.log("Wicker camera tracking and three-flash defense passed", { found, visibleState, beforeFlash, afterFlash, cleared });
+  console.log("Wicker camera tracking and two-flash level-20 defense passed", { found, visibleState, beforeFlash, afterFlash, cleared });
 } catch (error) {
   await page.evaluate(({message,errors}) => {
     const panel=document.createElement("pre");
