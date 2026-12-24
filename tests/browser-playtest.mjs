@@ -31,9 +31,14 @@ try {
 
   phase = "main menu";
   await page.screenshot({ path: "night-shift-menu-audit.png", animations: "disabled" });
-  const menuLayout = await page.evaluate(() => { const c=document.querySelector(".main-menu-content"),a=document.querySelector(".main-menu-artwork"),r=c.getBoundingClientRect(); return {viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage}; });
+  const menuLayout = await page.evaluate(async () => {
+    const menu=document.querySelector("#menu"),c=document.querySelector(".main-menu-content"),a=document.querySelector(".main-menu-artwork"),r=c.getBoundingClientRect(),link=document.querySelector('link[rel="stylesheet"]');
+    let fetchAudit=null;try{const response=await fetch(link.href,{cache:"no-store"}),body=await response.text();fetchAudit={status:response.status,type:response.headers.get("content-type"),bytes:body.length,containsMenuRule:body.includes(".main-menu-screen")};}catch(error){fetchAudit={error:String(error)};}
+    let rules=null,ruleError=null;try{rules=link.sheet?.cssRules?.length??null;}catch(error){ruleError=String(error);}
+    return {page:location.href,link:link.href,sheet:!!link.sheet,rules,ruleError,fetchAudit,menuDisplay:getComputedStyle(menu).display,contentStyle:{display:getComputedStyle(c).display,width:getComputedStyle(c).width,position:getComputedStyle(c).position},viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage};
+  });
   console.log("menu visual audit", menuLayout);
-  if (!menuLayout.art.includes("menu_background.svg")) throw new Error("The main-menu dining-room artwork is not visible in the rendered menu background: " + menuLayout.art);
+  if (!menuLayout.art.includes("menu_background.svg")) throw new Error("The main-menu dining-room artwork is not visible in the rendered menu background: " + JSON.stringify(menuLayout));
   if (!await page.locator("#clockIn").isVisible() || !await page.locator("#practice").isVisible() || !await page.locator("#openArchive").isVisible()) throw new Error("A primary menu action is missing or hidden");
 
   phase = "settings";
