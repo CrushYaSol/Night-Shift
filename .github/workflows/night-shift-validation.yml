@@ -43,6 +43,7 @@ jobs:
           for (const file of assetManifest.entry_points) exists(file);
           for (const file of assetManifest.directories.models.files) exists(path.join('assets/models', file));
           for (const file of assetManifest.directories.textures.files) exists(path.join('assets/textures', file));
+          for (const file of assetManifest.directories.images.files) exists(path.join('assets/images', file));
           for (const key of Object.keys(modelManifest.models)) exists(path.join('assets/models', key + '.glb'));
           for (const key of Object.keys(audioManifest.files)) exists(path.join('assets/audio', key + '.ogg'));
 
