@@ -298,7 +298,10 @@ try {
   await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
   await page.waitForFunction(() => Math.abs(document.querySelector("#cameraRig").object3D.position.z) < .08, null, { timeout: 5000 });
   await page.keyboard.down("s");
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(180);
+  const generatorIntermediateYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  if (Math.abs(generatorIntermediateYaw) < 5 || Math.abs(generatorIntermediateYaw) > 179) throw new Error("Generator turn did not animate smoothly: " + generatorIntermediateYaw);
+  await page.waitForTimeout(470);
   const generatorYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   if (Math.abs(generatorYaw) < 145) throw new Error("S did not reach the generator bay: " + generatorYaw);
   await page.locator("#generatorHitbox").dispatchEvent("mousedown", { button: 0, bubbles: true });
