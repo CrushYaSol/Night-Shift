@@ -38,7 +38,7 @@ try {
     return {page:location.href,link:link.href,sheet:!!link.sheet,rules,ruleError,fetchAudit,menuDisplay:getComputedStyle(menu).display,contentStyle:{display:getComputedStyle(c).display,width:getComputedStyle(c).width,position:getComputedStyle(c).position},viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage};
   });
   console.log("menu visual audit", menuLayout);
-  if (menuLayout.menuDisplay !== "grid" || menuLayout.contentStyle.width === "1440px" || !menuLayout.art.includes("data:image/svg+xml")) throw new Error("The main-menu CSS or dining-room artwork is not applied: " + JSON.stringify(menuLayout));
+  if (menuLayout.menuDisplay !== "grid" || menuLayout.contentStyle.width === "1440px" || !menuLayout.art.includes("menu_background.svg")) throw new Error("The main-menu CSS or dining-room artwork is not applied: " + JSON.stringify(menuLayout));
   if (!await page.locator("#clockIn").isVisible() || !await page.locator("#practice").isVisible() || !await page.locator("#openArchive").isVisible()) throw new Error("A primary menu action is missing or hidden");
 
   phase = "settings";
