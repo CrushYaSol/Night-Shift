@@ -94,7 +94,7 @@
   let drawerGroup = null, drawerNote = null, drawerNoteHit = null, drawerOpen = false, intercomLight = null, intercomClicks = 0, radioDial = null, radioClicks = 0;
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
   let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], cupcakeJaw=null,cupcakeEyes=[],cupcakeLids=[],deskExposure=0,deskThreatStage=0,deskThreatCooldownUntil=0,deskRepels=0,deskThreatSoundAt=0;
-  let galleryTab="models",galleryPreviousBackground=null;
+  let galleryTab="models",galleryPreviousBackground=null,galleryPreviousCamera=null;
   let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0,fKeyDownAt=0,fLongPressed=false;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
   let finishedWeek = false, afterAction = "menu", tutorialStep = 0, tutorialChannels = new Set(), tutorialFlags = {left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};
@@ -1949,8 +1949,11 @@
       const secret=animatronicRigs.attendantModel.model.clone(true);secret.name="gallery-attendant";secret.visible=false;secret.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});galleryRoot.add(secret);galleryModels.attendant=secret;
     }
     galleryPreviousBackground=sceneEl.hasAttribute("background")?sceneEl.getAttribute("background"):null;sceneEl.setAttribute("background","color: #030605");
-    state="gallery";showScreen("office");root.object3D.visible=false;galleryRoot.visible=true;
-    cameraEl.object3D.rotation.set(-.35,0,0);
+    galleryPreviousCamera={position:cameraRig.object3D.position.clone(),rotation:cameraEl.object3D.rotation.clone(),fov:cameraEl.components.camera.camera.fov};
+    state="gallery";showScreen("gallery");root.object3D.visible=false;galleryRoot.visible=true;
+    cameraRig.object3D.position.set(0,2.05,9.5);cameraEl.object3D.rotation.set(-.35,0,0);
+    const galleryCamera=cameraEl.components.camera.camera;galleryCamera.fov=60;galleryCamera.updateProjectionMatrix();
+    resizeScene();
     document.body.classList.add("gallery-mode");$("modelGalleryPanel").hidden=false;$("cameraPanel").hidden=true;
     const secretButton=document.querySelector('[data-gallery-model="attendant"]');if(secretButton)secretButton.hidden=!hasAllLore();
     selectGalleryModel("all");setGalleryTab(tab);renderGalleryArchive();
@@ -1959,8 +1962,8 @@
     if(state!=="gallery")return;
     galleryReelPlaying=false;resetGalleryReelPose();$("galleryVideoPlayer")?.classList.remove("playing");
     state="menu";root.object3D.visible=true;galleryRoot.visible=false;if(galleryPreviousBackground)sceneEl.setAttribute("background",galleryPreviousBackground);else sceneEl.removeAttribute("background");galleryPreviousBackground=null;document.body.classList.remove("gallery-mode","gallery-records-mode");$("modelGalleryPanel").hidden=true;
-    cameraRig.object3D.position.set(0,1.62,0);cameraEl.object3D.rotation.set(0,0,0);const cam=cameraEl.components.camera.camera;cam.fov=52;cam.updateProjectionMatrix();
-    showScreen("menu");renderMenu();
+    if(galleryPreviousCamera){cameraRig.object3D.position.copy(galleryPreviousCamera.position);cameraEl.object3D.rotation.copy(galleryPreviousCamera.rotation);const cam=cameraEl.components.camera.camera;cam.fov=galleryPreviousCamera.fov;cam.updateProjectionMatrix();galleryPreviousCamera=null;}
+    showScreen("menu");resizeScene();renderMenu();
   }
 
   function buildPlayerFlashlight(){
@@ -3656,16 +3659,15 @@
     }
     const readout=$("generatorReadout");
     const reserve=generatorOn?clamp(generatorTimer/Math.max(1,generatorTimerMax),0,1):0;
-    const auxiliaryLoad=1-reserve;
     const fill=$("generatorLoadFill");
-    if(fill)fill.style.setProperty("width",`${auxiliaryLoad*100}%`,"important");
+    if(fill)fill.style.setProperty("width",`${reserve*100}%`,"important");
     if(readout){
       readout.hidden=isTutorial;
       readout.textContent=generatorLoadPenalty?"AUX GENERATOR OFFLINE · MAIN LOAD INCREASED":generatorWarning?`AUX RESERVE LOW · ${Math.ceil(generatorTimer)}s`:`AUX RESERVE · ${Math.ceil(generatorTimer)}s`;
       readout.classList.toggle("warning",generatorWarning||generatorLoadPenalty);
     }
     const bar=$("generatorLoad");
-    if(bar){bar.classList.toggle("warning",generatorWarning);bar.classList.toggle("offline",generatorLoadPenalty);bar.title=generatorLoadPenalty?"Auxiliary load maxed; main power drain increased":"Auxiliary load rises as generator reserve runs down";}
+    if(bar){bar.classList.toggle("warning",generatorWarning);bar.classList.toggle("offline",generatorLoadPenalty);bar.title=generatorLoadPenalty?"Auxiliary reserve depleted; main power drain increased":"Auxiliary reserve drains while the generator runs";}
   }
   function faceGenerator(){
     if(state!=="playing"||cameraOpen||generatorFacing||!eyesActionCheck())return;
@@ -3899,7 +3901,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v17")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v18")');}
 
   function boot(){
     window.addEventListener("error",event=>{

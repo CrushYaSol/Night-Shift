@@ -97,7 +97,7 @@ try {
   await page.waitForFunction(() => document.fullscreenElement === document.querySelector("#game"), null, { timeout: 5000 });
   const galleryFullscreen = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {visible:!el.hidden && getComputedStyle(el).display!=="none",close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabCount:[...el.querySelectorAll("[data-gallery-tab]")].filter(x=>x.getBoundingClientRect().width>0).length,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:[innerWidth,innerHeight]}; });
   if (!galleryFullscreen.visible || galleryFullscreen.close === "none" || galleryFullscreen.tabCount < 2 || galleryFullscreen.rect.x < 0 || galleryFullscreen.rect.y < 0 || galleryFullscreen.rect.x+galleryFullscreen.rect.width > galleryFullscreen.viewport[0]+2 || galleryFullscreen.rect.y+galleryFullscreen.rect.height > galleryFullscreen.viewport[1]+2) throw new Error("Entity archive UI disappeared or clipped in fullscreen: " + JSON.stringify(galleryFullscreen));
-  await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled" });
+  await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled", timeout: 15000 });
   await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f");
   await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
   await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
@@ -106,7 +106,7 @@ try {
   if ((await page.locator("#galleryModelName").textContent()).trim() !== "CHICA’S CUPCAKE") throw new Error("Cupcake gallery heading is not using its actual character name");
   const galleryCupcake = await page.locator("#world").evaluate(el => { let found=false,meshes=0; el.object3D.traverse(node=>{if(node.name==="gallery-chicas-cupcake"){found=true;node.traverse(child=>{if(child.isMesh)meshes++;});}}); return {found,meshes}; });
   if (!galleryCupcake.found || galleryCupcake.meshes < 10) throw new Error("The cupcake gallery entry has no visible procedural 3D model: " + JSON.stringify(galleryCupcake));
-  await page.screenshot({ path: "night-shift-cupcake-gallery-audit.png", animations: "disabled" });
+  await page.screenshot({ path: "night-shift-cupcake-gallery-audit.png", animations: "disabled", timeout: 15000 });
   await page.locator("#galleryAnimationButton").click();
   if ((await page.locator("#galleryVideoLockTitle").textContent()).trim() !== "die to this entity first!") throw new Error("Locked scare reel does not show the exact unlock instruction");
   await page.locator('[data-gallery-tab="records"]').click();
@@ -231,12 +231,12 @@ try {
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
-  const auxiliaryLoadStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (auxiliaryLoadStart > 2) throw new Error("Auxiliary load should start nearly empty while reserve is full, got " + auxiliaryLoadStart);
+  const reserveStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (reserveStart < 65) throw new Error("Auxiliary reserve should start full, got " + reserveStart);
   await page.waitForTimeout(1800);
-  const auxiliaryLoadAfter = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (!(auxiliaryLoadAfter > auxiliaryLoadStart)) throw new Error("Auxiliary load bar is not rising as generator reserve drains: " + JSON.stringify({auxiliaryLoadStart,auxiliaryLoadAfter}));
-  console.log("auxiliary load direction", {auxiliaryLoadStart,auxiliaryLoadAfter});
+  const reserveAfter = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (!(reserveAfter < reserveStart)) throw new Error("Auxiliary reserve bar should drain toward zero: " + JSON.stringify({reserveStart,reserveAfter}));
+  console.log("auxiliary reserve direction", {reserveStart,reserveAfter});
 
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
@@ -335,8 +335,8 @@ try {
   await page.keyboard.up("s");
   await page.waitForTimeout(800);
   const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
-  const restoredAuxiliaryLoad = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
-  if (restoredAuxiliaryLoad > 5) throw new Error("Holding the generator crank did not clear auxiliary load: " + restoredAuxiliaryLoad);
+  const restoredReserve = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (restoredReserve < 65) throw new Error("Holding the generator crank did not restore auxiliary reserve: " + restoredReserve);
   console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
