@@ -4,6 +4,8 @@ const url = process.env.GAME_URL || "https://crushyasol.github.io/night-shift/";
 const browser = await chromium.launch({ headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const failures = [];
+let phase = "boot";
+page.on("requestfailed", request => failures.push("requestfailed: " + request.url() + " · " + request.failure()?.errorText));
 page.on("pageerror", error => failures.push("pageerror: " + error.message));
 page.on("console", message => {
   if (message.type() === "error") failures.push("console: " + message.text());
@@ -18,17 +20,49 @@ try {
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
   await page.waitForFunction(async () => { const value=document.querySelector("#menu")?.style.getPropertyValue("--menu-art")||""; const match=value.match(/base64,([^\")]+)/); if(!match)return false; const image=new Image(); image.src="data:image/jpeg;base64,"+match[1]; try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch(_){return false;} }, null, { timeout: 12000 });
 
+  phase = "main menu";
+  await page.screenshot({ path: "night-shift-menu-audit.png", animations: "disabled" });
+  const menuLayout = await page.evaluate(() => { const c=document.querySelector(".menu-content"),a=document.querySelector(".menu-artwork"),r=c.getBoundingClientRect(); return {viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage}; });
+  console.log("menu visual audit", menuLayout);
+  if (!await page.locator("#clockIn").isVisible() || !await page.locator("#practice").isVisible() || !await page.locator("#openArchive").isVisible()) throw new Error("A primary menu action is missing or hidden");
+
+  phase = "settings";
+  await page.locator("#openSettingsMenu").click();
+  await page.waitForSelector("#settingsModal:not([hidden])", { timeout: 5000 });
+  if (await page.locator("#performanceSetting option").count() !== 3) throw new Error("Performance presets are missing");
+  await page.locator("#performanceSetting").selectOption("performance");
+  await page.waitForFunction(() => document.body.dataset.performance === "performance");
+  await page.locator("#performanceSetting").selectOption("balanced");
+  await page.waitForFunction(() => document.body.dataset.performance === "balanced");
+  await page.screenshot({ path: "night-shift-settings-audit.png", animations: "disabled" });
+  await page.locator('#settingsModal [data-close="settingsModal"]').click();
+  await page.waitForSelector("#settingsModal[hidden]");
+
+  phase = "field manual";
+  await page.locator("#openManual").click();
+  await page.waitForSelector("#manualModal:not([hidden])", { timeout: 5000 });
+  const manualCopy = await page.locator("#manualModal").innerText();
+  if (/SPACE\s+VENT/i.test(manualCopy)) throw new Error("Field manual contains the misleading SPACE VENT instruction");
+  await page.screenshot({ path: "night-shift-manual-audit.png", animations: "disabled" });
+  await page.locator('#manualModal [data-close="manualModal"]').click();
+  await page.waitForSelector("#manualModal[hidden]");
+
   // Opening the entity gallery must not clock the player into a night.
+  phase = "entity gallery";
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
+  await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
+  if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
   if (await page.locator("#shiftTitleCard").count()) throw new Error("Opening the entity gallery unexpectedly started a shift");
   await page.locator("#closeModelGallery").click();
   await page.waitForSelector("#menu:not([hidden])", { timeout: 10000 });
 
   // Probe the tutorial skip control, then enter a real shift directly so camera testing
   // is not blocked by an unrelated tutorial-step regression.
+  phase = "tutorial";
   await page.locator("#practice").click();
   await page.waitForSelector("#tutorialCard:not([hidden])", { timeout: 15000 });
+  await page.screenshot({ path: "night-shift-tutorial-audit.png", animations: "disabled" });
   const tutorialBefore = await page.locator("#tutorialStep").textContent();
   await page.locator("#skipTutorialStep").click({ timeout: 20000 });
   await page.waitForTimeout(350);
@@ -45,6 +79,7 @@ try {
   await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
+  phase = "night initialization";
   await page.locator("#clockIn").click();
   await page.waitForSelector("#loadingScreen:not([hidden])", { timeout: 5000 });
   await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
@@ -54,6 +89,9 @@ try {
     const el = document.querySelector("#officeUI");
     return el && !el.hidden && !document.querySelector("#shiftTitleCard");
   }, null, { timeout: 10000 });
+  phase = "office rendering and mouse look";
+  const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
+  console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
@@ -77,6 +115,7 @@ try {
   if (!helpText.includes("SPACE SEAL VENT") || !helpText.includes("HOLD F FULLSCREEN")) throw new Error("Gameplay keybind help is missing the corrected vent/fullscreen instructions: " + helpText);
 
   // Exercise every core office control and all nine camera channels.
+  phase = "office controls and CCTV";
   await page.keyboard.press("a");
   await page.keyboard.press("d");
   await page.keyboard.press("f");
@@ -100,6 +139,7 @@ try {
     })));
   }
   await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
+  phase = "CCTV close and generator return";
   await page.keyboard.press("Escape");
   await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
   await page.waitForFunction(() => Math.abs(document.querySelector("#cameraRig").object3D.position.z) < .08, null, { timeout: 5000 });
@@ -131,6 +171,7 @@ try {
   if (failures.length) throw new Error(failures.slice(0, 12).join("\n"));
   console.log(JSON.stringify({ status: "passed", url, result, browserErrors: failures }, null, 2));
 } catch (error) {
+  await page.evaluate(({phase,message,failures}) => { const panel=document.createElement("pre");panel.id="playtest-failure-overlay";panel.textContent="PLAYTEST FAILURE · "+phase+"\n"+message+"\n"+failures.slice(-8).join("\n");Object.assign(panel.style,{position:"fixed",zIndex:"999999",left:"12px",right:"12px",bottom:"12px",maxHeight:"34vh",overflow:"auto",padding:"12px",background:"#180d0d",color:"#fff",border:"2px solid #e56b5e",font:"12px monospace",whiteSpace:"pre-wrap"});document.body.append(panel);}, {phase,message:String(error),failures});
   await page.screenshot({ path: "night-shift-browser-test-failure.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("failure screenshot failed", error.message));
   console.error("NIGHT SHIFT BROWSER TEST FAILED");
   console.error(error);
