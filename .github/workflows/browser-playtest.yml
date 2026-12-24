@@ -48,6 +48,8 @@ jobs:
         run: node tests/tallow-playtest.mjs
       - name: Playtest Usher camera identification and tracking
         run: node tests/usher-playtest.mjs
+      - name: Playtest Attendant progression and generator recovery
+        run: node tests/attendant-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Upload browser screenshots
