@@ -91,7 +91,7 @@ try {
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
   const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
-  if (galleryLayout.width < innerWidth*.9 || galleryLayout.height < innerHeight*.85 || !galleryLayout.tabs) throw new Error("Entity gallery UI does not fill its screen or expose its tabs: " + JSON.stringify(galleryLayout));
+  if (galleryLayout.width < galleryLayout.viewport[0]*.9 || galleryLayout.height < galleryLayout.viewport[1]*.85 || !galleryLayout.tabs) throw new Error("Entity gallery UI does not fill its screen or expose its tabs: " + JSON.stringify(galleryLayout));
   await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
   await page.locator('[data-gallery-model="sleeper"]').click();
@@ -274,7 +274,7 @@ try {
     console.log("hold F fullscreen", heldFEnteredFullscreen);
     if (!heldFEnteredFullscreen) throw new Error("Holding F did not enter fullscreen");
     const fullscreenUi = await page.evaluate(() => ({office:!document.querySelector("#officeUI").hidden,hint:!!document.querySelector("#keyHint")?.textContent,viewport:[innerWidth,innerHeight],game:document.querySelector("#game").getBoundingClientRect().toJSON()}));
-    if (!fullscreenUi.office || !fullscreenUi.hint || fullscreenUi.game.width < innerWidth*.95 || fullscreenUi.game.height < innerHeight*.95) throw new Error("HUD or game UI disappeared in fullscreen: " + JSON.stringify(fullscreenUi));
+    if (!fullscreenUi.office || !fullscreenUi.hint || fullscreenUi.game.width < fullscreenUi.viewport[0]*.95 || fullscreenUi.game.height < fullscreenUi.viewport[1]*.95) throw new Error("HUD or game UI disappeared in fullscreen: " + JSON.stringify(fullscreenUi));
     await page.evaluate(() => document.exitFullscreen?.());
     await page.waitForTimeout(250);
   }
@@ -284,7 +284,7 @@ try {
   const monitorSnap = await page.locator("#cameraRig").evaluate(el => el.object3D.position.z);
   if (monitorSnap > -.5) throw new Error("Opening CCTV did not smoothly move the player toward the desk monitor: " + monitorSnap);
   const cameraPanelLayout = await page.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,visible:getComputedStyle(el).display!=="none"}; });
-  if (!cameraPanelLayout.visible || cameraPanelLayout.width < innerWidth*.9 || cameraPanelLayout.height < innerHeight*.9) throw new Error("CCTV monitor is not presented as a fullscreen window: "+JSON.stringify(cameraPanelLayout));
+  if (!cameraPanelLayout.visible || cameraPanelLayout.width < cameraPanelLayout.viewportWidth*.9 || cameraPanelLayout.height < cameraPanelLayout.viewportHeight*.9) throw new Error("CCTV monitor is not presented as a fullscreen window: "+JSON.stringify(cameraPanelLayout));
   if (await page.locator("#cameraPanel [data-camera]").count() !== 9) throw new Error("CCTV map controls are missing");
   const cameraPowerBefore = Number((await page.locator("#powerValue").textContent()).replace("%",""));
   await page.locator("#cameraFlash").click();
@@ -361,14 +361,14 @@ try {
   await mobilePage.locator("#openSettingsMenu").click();
   await mobilePage.waitForSelector("#settingsModal:not([hidden])", { timeout: 5000 });
   const mobileSettings = await mobilePage.locator("#settingsModal .modal-card").evaluate(el => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight],scroll:el.scrollHeight>el.clientHeight};});
-  if (mobileSettings.width > innerWidth || mobileSettings.height > innerHeight) throw new Error("Mobile settings modal exceeds the portrait viewport: " + JSON.stringify(mobileSettings));
+  if (mobileSettings.width > mobileSettings.viewport[0] || mobileSettings.height > mobileSettings.viewport[1]) throw new Error("Mobile settings modal exceeds the portrait viewport: " + JSON.stringify(mobileSettings));
   await mobilePage.screenshot({ path: "night-shift-mobile-settings-audit.png", animations: "disabled" });
   await mobilePage.locator("#settingsModal .modal-done").click();
   await mobilePage.waitForFunction(() => document.querySelector("#settingsModal")?.hidden === true, null, { timeout: 8000 });
   await mobilePage.locator("#openArchive").click();
   await mobilePage.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 10000 });
   const mobileGallery = await mobilePage.locator("#modelGalleryPanel").evaluate(el => {const r=el.getBoundingClientRect();return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight]};});
-  if (mobileGallery.width < innerWidth*.95 || mobileGallery.height < innerHeight*.85) throw new Error("Mobile entity gallery does not fit portrait viewport: " + JSON.stringify(mobileGallery));
+  if (mobileGallery.width < mobileGallery.viewport[0]*.95 || mobileGallery.height < mobileGallery.viewport[1]*.85) throw new Error("Mobile entity gallery does not fit portrait viewport: " + JSON.stringify(mobileGallery));
   await mobilePage.screenshot({ path: "night-shift-mobile-gallery-audit.png", animations: "disabled" });
   await mobilePage.locator("#closeModelGallery").click();
   await mobilePage.waitForSelector("#menu:not([hidden])", { timeout: 5000 });
@@ -397,7 +397,7 @@ try {
   const mobileMonitorSnap = await mobilePage.locator("#cameraRig").evaluate(el => el.object3D.position.z);
   if (mobileMonitorSnap > -.5) throw new Error("Touch CAM did not move the player toward the monitor: " + mobileMonitorSnap);
   const mobileCamera = await mobilePage.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],display:getComputedStyle(el).display}; });
-  if (mobileCamera.width < innerWidth*.95 || mobileCamera.height < innerHeight*.9) throw new Error("Portrait CCTV does not fit the viewport: " + JSON.stringify(mobileCamera));
+  if (mobileCamera.width < mobileCamera.viewport[0]*.95 || mobileCamera.height < mobileCamera.viewport[1]*.9) throw new Error("Portrait CCTV does not fit the viewport: " + JSON.stringify(mobileCamera));
   await mobilePage.screenshot({ path: "night-shift-mobile-cctv-audit.png", animations: "disabled" });
   await mobilePage.locator('[data-touch-action="flashlight"]').click();
   await mobilePage.locator('[data-touch-action="monitor"]').click();
