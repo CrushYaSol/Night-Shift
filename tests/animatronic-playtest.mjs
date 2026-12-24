@@ -51,11 +51,11 @@ try {
   // With only the cupcake enabled, sustained CCTV use advances its three-stage wake sequence.
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
-  await page.waitForTimeout(9200);
+  await page.waitForTimeout(10700);
   await page.keyboard.press("Escape");
   await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
   await page.mouse.move(720, 820);
-  await page.waitForTimeout(750);
+  await page.waitForTimeout(250);
 
   const cupcakeState = await page.evaluate(() => {
     const root = document.querySelector("#underDeskCupcake");
