@@ -31,7 +31,11 @@ try {
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
   const loopsBefore = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
-  await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("open"), null, { timeout: 32000 });
+  await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("warning"), null, { timeout: 32000 });
+  const warningStartedAt = Date.now();
+  await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("open"), null, { timeout: 3000 });
+  const warningDuration = Date.now() - warningStartedAt;
+  if (warningDuration < 1750 || warningDuration > 2350) throw new Error("First-night Eyes warning should last about two seconds: " + warningDuration + "ms");
   const openState = await page.evaluate(() => ({
     monitorOpen: !document.querySelector("#cameraPanel").hidden,
     eyesOpenClass: document.querySelector("#eyesOverlay").classList.contains("open"),
@@ -57,7 +61,7 @@ try {
   if (!death.endText || !death.monitorClosed) throw new Error("The Eyes did not punish closing CCTV during the open window: " + JSON.stringify(death));
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
   await page.screenshot({ path: "night-shift-eyes-death-audit.png", animations: "disabled" });
-  console.log("Eyes CCTV-open scan and action-punishment passed", { loopsBefore, openState, death });
+  console.log("Eyes CCTV-open scan and action-punishment passed", { loopsBefore, warningDuration, openState, death });
 } catch (error) {
   await page.evaluate(({message,errors}) => {
     const panel=document.createElement("pre");
