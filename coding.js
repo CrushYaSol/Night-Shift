@@ -1788,9 +1788,9 @@
       evidence:"It is a camera-based threat rather than an office-door threat. The frame must be flashed; closing a shutter or shining the office flashlight will not repel it."
     },
     sleeper:{
-      behavior:"Chica's Cupcake gathers pressure while the monitor stays raised or while you spend too long looking toward the ceiling vent. Tapping beneath the desk signals that it is close.",
+      behavior:"Chica's Cupcake gathers pressure while the monitor stays raised or while you spend too long looking toward the ceiling vent. Its eyes open and its jaw drops in stages; click it to close each stage in reverse.",
       response:"Face forward, look down beneath the desk and click or tap the cupcake. Each press closes its jaw and eyelids by one stage; close all stages before it fully wakes.",
-      evidence:"The Cupcake Inspection Report concerns impacts beneath the security desk and recommends inspecting the cavity with a handheld lamp. The report is unlocked after three successful staged closures.",recordId:15
+      evidence:"The Cupcake Inspection Report documents a small animatronic beneath the security desk and its staged jaw-and-eye response. The report is unlocked after three successful staged closures.",recordId:15
     },
     eyes:{
       behavior:"The Eyes are an office-side anomaly. Their static warning starts at two seconds on Night 1 and shortens on later nights. When they open, a faint mechanical scanning sweep runs continuously; it stops when the Eyes close. Their pupils shift while they watch the office.",
@@ -3738,6 +3738,7 @@
     cameraEl.object3D.add(clone);
     const isMoth=who==="moth",isHush=who==="hush";
     if(isAsset){clone.position.set(0,isMoth?-.66:who==="underdesk"?-.78:-.78,isMoth?-1.16:-1.22);clone.rotation.set(0,0,0);clone.scale.multiplyScalar(isMoth?.72:.70);}
+    else if(who==="underdesk"){clone.position.set(0,-.22,-.88);clone.rotation.set(0,0,0);clone.scale.setScalar(1.35);}
     else{clone.position.set(0,isMoth?-.32:-1.02,isMoth?-.98:-1.12);clone.rotation.set(0,0,0);clone.scale.setScalar(isMoth?.075:.095);}
     const joints={jaw:null,head:null,arms:[],wings:[],legs:[]};
     clone.traverse(node=>{
