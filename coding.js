@@ -3637,10 +3637,10 @@
     const readout=$("generatorReadout");
     const reserve=generatorOn?clamp(generatorTimer/Math.max(1,generatorTimerMax),0,1):0;
     const fill=$("generatorLoadFill");
-    if(fill)fill.style.width=\`\${reserve*100}%\`;
+    if(fill)fill.style.width=`${reserve*100}%`;
     if(readout){
       readout.hidden=isTutorial;
-      readout.textContent=generatorLoadPenalty?"AUX GENERATOR OFFLINE · MAIN LOAD INCREASED":generatorWarning?\`AUX RESERVE LOW · \${Math.ceil(generatorTimer)}s\`:\`AUX RESERVE · \${Math.ceil(generatorTimer)}s\`;
+      readout.textContent=generatorLoadPenalty?"AUX GENERATOR OFFLINE · MAIN LOAD INCREASED":generatorWarning?`AUX RESERVE LOW · ${Math.ceil(generatorTimer)}s`:`AUX RESERVE · ${Math.ceil(generatorTimer)}s`;
       readout.classList.toggle("warning",generatorWarning||generatorLoadPenalty);
     }
     const bar=$("generatorLoad");
