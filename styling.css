@@ -1085,3 +1085,11 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 .main-menu-shift-card small{font-size:9px;letter-spacing:.13em}
 .main-menu-utility{font-size:10px;letter-spacing:.12em}
 @media(max-width:620px){.main-menu-shift-card{min-height:92px;padding:12px 13px}.main-menu-shift-card strong{font-size:12px}.main-menu-shift-card small{font-size:8px}}
+
+
+/* The main menu is typography over the restaurant scene, not a boxed settings panel. */
+.main-menu-artwork{filter:brightness(1.22) contrast(1.06) saturate(.96)!important;background-image:linear-gradient(90deg,#030706dc 0%,#030706c8 22%,#03070696 42%,#03070632 64%,transparent 100%),linear-gradient(0deg,#03070670 0%,transparent 46%,#03070628 100%),var(--menu-art,none)!important}
+.main-menu-content{background:transparent!important;border:0!important;border-left:0!important;box-shadow:none!important;backdrop-filter:none!important;padding-left:0!important;padding-right:0!important}
+.main-menu-content h1{font-size:clamp(54px,6.5vw,88px)!important}
+.main-menu-shift-card{background:linear-gradient(115deg,rgba(5,10,8,.82),rgba(8,13,10,.54))!important;border-color:rgba(185,169,121,.52)!important;backdrop-filter:blur(3px)!important}
+.main-menu-shift-card:hover{background:linear-gradient(115deg,rgba(29,39,31,.94),rgba(15,24,19,.78))!important}
