@@ -2471,7 +2471,7 @@
     monitorMapHits.forEach(hit=>hit.object3D.visible=!!cameraOpen);
     if(monitorFlashMesh)monitorFlashMesh.visible=!!cameraOpen&&performance.now()<monitorFlashUntil;
     $("tutorialCard").hidden=!isTutorial;
-    const hint=generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S GENERATOR · M SOUND";
+    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const hint=cupcakeVisible?"CLICK / TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S GENERATOR · M SOUND";
     const keyHint=$("keyHint");if(keyHint)keyHint.textContent=hint;
     if(entityEls.hush){
       const onHall=!!(hushSide&&view===hushSide&&!cameraOpen&&flashlight);
@@ -3800,7 +3800,7 @@
     const request=target?.requestFullscreen?.({navigationUI:"hide"});
     if(request?.catch)request.catch(()=>toast("FULLSCREEN IS NOT AVAILABLE IN THIS BROWSER",1800));
   }
-  function onKeyDown(e){const k=e.key.toLowerCase();if(state==="gallery"&&k==="escape"){closeModelGallery();return;}if(k==="?"||k==="/"){if($("manualModal").hidden)openModal("manualModal");else closeModal("manualModal");e.preventDefault();return;}if(k==="escape"){if(state==="playing"&&eyesState==="open"&&(cameraOpen||Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5)){eyesActionCheck();return;}if(!$("manualModal").hidden){closeModal("manualModal");return;}if(!$("settingsModal").hidden){closeModal("settingsModal");return;}if(cameraOpen){cameraOpen=false;focusView(0,0);updateScene();return;}if(generatorFacing||generatorReturning){generatorKeyHeld=false;generatorCranking=false;generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;return;}if(Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5){focusView(0,0);return;}return;}if(k==="m"){setMuted();return;}if(state!=="playing"||e.repeat)return;
+  function onKeyDown(e){const k=e.key.toLowerCase();if(state==="gallery"&&k==="escape"){closeModelGallery();return;}if(k==="?"||k==="/"){if($("manualModal").hidden)openModal("manualModal");else closeModal("manualModal");e.preventDefault();return;}if(k==="escape"){if(state==="playing"&&eyesState==="open"&&(cameraOpen||Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5)){eyesActionCheck();return;}if(!$("manualModal").hidden){closeModal("manualModal");return;}if(!$("settingsModal").hidden){closeModal("settingsModal");return;}if(cameraOpen){toggleMonitor();return;}if(generatorFacing||generatorReturning){generatorKeyHeld=false;generatorCranking=false;generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;return;}if(Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5){focusView(0,0);return;}return;}if(k==="m"){setMuted();return;}if(state!=="playing"||e.repeat)return;
     if(k==="a"){e.preventDefault();toggleDoor("left");}
     else if(k==="d"){e.preventDefault();toggleDoor("right");}
     else if(k==="s"){e.preventDefault();faceGenerator();}
