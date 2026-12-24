@@ -1093,3 +1093,12 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 .main-menu-content h1{font-size:clamp(54px,6.5vw,88px)!important}
 .main-menu-shift-card{background:linear-gradient(115deg,rgba(5,10,8,.82),rgba(8,13,10,.54))!important;border-color:rgba(185,169,121,.52)!important;backdrop-filter:blur(3px)!important}
 .main-menu-shift-card:hover{background:linear-gradient(115deg,rgba(29,39,31,.94),rgba(15,24,19,.78))!important}
+
+
+/* Final menu typography sizing (the markup uses spans, not strong elements). */
+.main-menu-content{width:min(620px,calc(100vw - 48px))!important}
+.main-menu-content h1{font-size:clamp(54px,6.5vw,88px)!important}
+.main-menu-shift-card .shift-card-title{font-size:clamp(13px,1.15vw,16px)!important;letter-spacing:.14em!important}
+.main-menu-shift-card .shift-card-meta{font-size:9px!important;letter-spacing:.13em!important}
+.main-menu-utility .main-menu-utility-copy b{font-size:10px!important;letter-spacing:.12em!important}
+@media(max-width:620px){.main-menu-shift-card .shift-card-title{font-size:12px!important}.main-menu-shift-card .shift-card-meta{font-size:8px!important}}
