@@ -36,6 +36,8 @@ jobs:
         run: node tests/browser-playtest.mjs
       - name: Playtest Chica's Cupcake staged wake and closure
         run: node tests/animatronic-playtest.mjs
+      - name: Playtest Eyes while CCTV is open
+        run: node tests/eyes-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Upload browser screenshots
