@@ -85,6 +85,20 @@ try {
   const tutorialSkipWorks = tutorialAfter !== tutorialBefore || await page.locator("#tutorialCard").evaluate(el => el.hidden);
   console.log("tutorial skip probe", { tutorialBefore, tutorialAfter, tutorialSkipWorks, toast: await page.locator("#toast").textContent() });
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
+  for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
+  await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
+  await page.mouse.move(720, 100);
+  await page.waitForTimeout(700);
+  const ventViewLabel = await page.locator("#viewName").textContent();
+  if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + ventViewLabel);
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "7 / 7", null, { timeout: 5000 });
+  const ventSealCue = await page.locator("#ventSealIndicator").evaluate(el => el.object3D.visible);
+  if (!ventSealCue) throw new Error("Vent sealing did not produce its visible latch cue");
+  await page.locator("#skipTutorialStep").click();
+  await page.waitForSelector("#endScreen:not([hidden])", { timeout: 5000 });
+  if (await page.locator("#tutorialCard").isVisible()) throw new Error("Tutorial card remained visible after training completed");
+
 
   await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
@@ -179,9 +193,16 @@ try {
   await page.keyboard.down("s");
   await page.waitForTimeout(650);
   const generatorYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  if (Math.abs(generatorYaw) < 145) throw new Error("S did not reach the generator bay: " + generatorYaw);
+  await page.locator("#generatorHitbox").dispatchEvent("mousedown", { button: 0, bubbles: true });
+  await page.waitForFunction(() => document.querySelector("#generatorCrankStatus")?.textContent.includes("KEEP HOLDING") || document.querySelector("#generatorCrankStatus")?.textContent.includes("KEEP TURNING"), null, { timeout: 3000 });
+  await page.waitForTimeout(2800);
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 })));
   await page.keyboard.up("s");
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(800);
   const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  const restoredReserve = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (restoredReserve < 65) throw new Error("Holding the generator crank did not restore its reserve: " + restoredReserve);
   console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
