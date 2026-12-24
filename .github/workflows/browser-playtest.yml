@@ -46,6 +46,8 @@ jobs:
         run: node tests/wicker-playtest.mjs
       - name: Playtest Tallow flashlight exposure and recovery
         run: node tests/tallow-playtest.mjs
+      - name: Playtest Usher camera identification and tracking
+        run: node tests/usher-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Upload browser screenshots
