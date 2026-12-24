@@ -53,6 +53,16 @@ try {
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
   await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
+  await page.locator('[data-gallery-model="sleeper"]').click();
+  if ((await page.locator("#galleryModelName").textContent()).trim() !== "CHICA’S CUPCAKE") throw new Error("Cupcake gallery heading is not using its actual character name");
+  await page.locator("#galleryAnimationButton").click();
+  if ((await page.locator("#galleryVideoLockTitle").textContent()).trim() !== "die to this entity first!") throw new Error("Locked scare reel does not show the exact unlock instruction");
+  await page.locator('[data-gallery-tab="records"]').click();
+  await page.waitForFunction(() => !document.querySelector("#galleryRecordsPanel").hidden && document.querySelector("#galleryModelsPanel").hidden);
+  await page.screenshot({ path: "night-shift-records-audit.png", animations: "disabled" });
+  await page.locator('[data-gallery-tab="models"]').click();
+  await page.waitForFunction(() => !document.querySelector("#galleryModelsPanel").hidden && document.querySelector("#galleryRecordsPanel").hidden);
+  await page.locator('[data-gallery-model="all"]').click();
   if (await page.locator("#shiftTitleCard").count()) throw new Error("Opening the entity gallery unexpectedly started a shift");
   await page.locator("#closeModelGallery").click();
   await page.waitForSelector("#menu:not([hidden])", { timeout: 10000 });
