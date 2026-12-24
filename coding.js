@@ -3328,7 +3328,7 @@
   function updateFlashlightBattery(delta){
     if(isTutorial){flashlightBattery=100;return;}
     const before=flashlightBattery;
-    flashlightBattery=clamp(flashlightBattery+(flashlight?-.88:.46)*delta,0,100);
+    flashlightBattery=clamp(flashlightBattery+(flashlight?-1.15:.42)*delta,0,100);
     if(before>0&&flashlightBattery<=0&&flashlight){
       flashlight=false;
       tone(125,.18,"square",.045,0,55);noise(.12,.025,0,520);
