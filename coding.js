@@ -95,7 +95,7 @@
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
   let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], deskExposure=0, deskThreatStage=0, deskThreatCooldownUntil=0, deskRepels=0, deskThreatSoundAt=0;
   let galleryTab="models";
-  let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0;
+  let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0,fHoldTimer=null,fLongPressed=false;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
   let finishedWeek = false, afterAction = "menu", tutorialStep = 0, tutorialChannels = new Set(), tutorialFlags = {left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};
   let customNightLevels={...DEFAULT_CUSTOM_LEVELS},customNightRunLevels={...DEFAULT_CUSTOM_LEVELS},customNightActive=false,customNightWins=0,customNightBest=0;
@@ -2316,7 +2316,7 @@
       galleryDrag=true;galleryLastX=e.clientX;galleryLastY=e.clientY;
       try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     });
-    canvas.addEventListener("pointermove",e=>{
+    window.addEventListener("pointermove",e=>{
       if(state==="gallery"&&galleryDrag){
         const dx=e.clientX-galleryLastX,dy=e.clientY-galleryLastY;galleryLastX=e.clientX;galleryLastY=e.clientY;
         if(galleryCurrent){galleryCurrent.rotation.y+=dx*.012;galleryCurrent.rotation.x=clamp(galleryCurrent.rotation.x+dy*.008,-.35,.35);}
@@ -2438,7 +2438,7 @@
     monitorMapHits.forEach(hit=>hit.object3D.visible=!!cameraOpen);
     if(monitorFlashMesh)monitorFlashMesh.visible=!!cameraOpen&&performance.now()<monitorFlashUntil;
     $("tutorialCard").hidden=!isTutorial;
-    const hint=generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · F FLASHLIGHT / CAMERA FLASH · SPACE VENT · HOLD S TO FACE GENERATOR · M SOUND";
+    const hint=generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S GENERATOR · M SOUND";
     const keyHint=$("keyHint");if(keyHint)keyHint.textContent=hint;
     if(entityEls.hush){
       const onHall=!!(hushSide&&view===hushSide&&!cameraOpen&&flashlight);
@@ -2963,7 +2963,7 @@
     if(state!=="playing"||!eyesActionCheck()||!cameraOpen)return;
     const feed=$("cameraFeed");if(feed){feed.classList.remove("flashing");void feed.offsetWidth;feed.classList.add("flashing");}
     monitorFlashUntil=performance.now()+230;if(monitorFlashMesh){monitorFlashMesh.visible=true;monitorFlashMesh.material.opacity=.9;}
-    if(!playAssetOneShot("camera_flash",{gain:.78})) {tone(1250,.06,"square",.08);noise(.06,.035,0,6600);}power=Math.max(0,power-.12);
+    if(!playAssetOneShot("camera_flash",{gain:.78})) {tone(1250,.06,"square",.08);noise(.06,.035,0,6600);}power=Math.max(0,power-1);
     if(wickerActive&&cameraChannel===wickerChannel){wickerFlashes++;if(wickerFlashes>=(customNightActive?(wickerRequiredFlashes||1):(night>=5?3:2))){
       wickerActive=false;wickerVersion++;unlockRecord(3,false);
       if(night>=5&&wickerEncounters<2)startWicker(true);
@@ -3292,7 +3292,7 @@
   function updateFlashlightBattery(delta){
     if(isTutorial){flashlightBattery=100;return;}
     const before=flashlightBattery;
-    flashlightBattery=clamp(flashlightBattery+(flashlight?-.34:.28)*delta,0,100);
+    flashlightBattery=clamp(flashlightBattery+(flashlight?-.88:.46)*delta,0,100);
     if(before>0&&flashlightBattery<=0&&flashlight){
       flashlight=false;
       tone(125,.18,"square",.045,0,55);noise(.12,.025,0,520);
@@ -3756,17 +3756,31 @@
 
   function openModal(id){if(state==="playing"){state="paused";sceneEl?.pause?.();}$(id).hidden=false;}
   function closeModal(id){$(id).hidden=true;if(state==="paused"){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}}
+  function toggleGameFullscreen(){
+    const target=$("game");
+    if(document.fullscreenElement){document.exitFullscreen?.().catch?.(()=>{});return;}
+    const request=target?.requestFullscreen?.({navigationUI:"hide"});
+    if(request?.catch)request.catch(()=>toast("FULLSCREEN IS NOT AVAILABLE IN THIS BROWSER",1800));
+  }
   function onKeyDown(e){const k=e.key.toLowerCase();if(state==="gallery"&&k==="escape"){closeModelGallery();return;}if(k==="?"||k==="/"){if($("manualModal").hidden)openModal("manualModal");else closeModal("manualModal");e.preventDefault();return;}if(k==="escape"){if(state==="playing"&&eyesState==="open"&&(cameraOpen||Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5)){eyesActionCheck();return;}if(!$("manualModal").hidden){closeModal("manualModal");return;}if(!$("settingsModal").hidden){closeModal("settingsModal");return;}if(cameraOpen){cameraOpen=false;focusView(0,0);updateScene();return;}if(generatorFacing||generatorReturning){generatorKeyHeld=false;generatorCranking=false;generatorFacing=false;generatorReturning=true;parallaxTargetYaw=0;return;}if(Math.abs(cameraYaw)>5||Math.abs(cameraPitch)>5){focusView(0,0);return;}return;}if(k==="m"){setMuted();return;}if(state!=="playing"||e.repeat)return;
     if(k==="a"){e.preventDefault();toggleDoor("left");}
     else if(k==="d"){e.preventDefault();toggleDoor("right");}
     else if(k==="s"){e.preventDefault();faceGenerator();}
     else if(k==="w"){e.preventDefault();toggleMonitor();}
-    else if(k==="f"){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();cameraOpen?cameraFlash():toggleFlashlight();}
+    else if(k==="f"){e.preventDefault();e.stopPropagation();if(fHoldTimer)clearTimeout(fHoldTimer);fLongPressed=false;fHoldTimer=setTimeout(()=>{fLongPressed=true;toggleGameFullscreen();},650);}
     else if(k===" "){e.preventDefault();sealVent();}
     else if(cameraOpen&&["1","2","3","4","5","6","7","8","9"].includes(k)){selectCamera(HOTKEY_CAMERAS[Number(k)-1],true);}
   }
 
-  function onKeyUp(e){if(e.key.toLowerCase()==="s"&&generatorKeyHeld){generatorKeyHeld=false;if(!generatorCranking){generatorFacing=false;returnFromGenerator();}}}
+  function onKeyUp(e){
+    const k=e.key.toLowerCase();
+    if(k==="f"){
+      if(fHoldTimer){clearTimeout(fHoldTimer);fHoldTimer=null;}
+      if(!fLongPressed&&state==="playing"){if(cameraOpen)cameraFlash();else toggleFlashlight();}
+      fLongPressed=false;
+    }
+    if(k==="s"&&generatorKeyHeld){generatorKeyHeld=false;if(!generatorCranking){generatorFacing=false;returnFromGenerator();}}
+  }
   function initUI(){
     $("clockIn").addEventListener("click",()=>{finishedWeek=false;startShift(1,false);});
     $("customNightCard").addEventListener("click",openCustomNightPanel);
