@@ -2306,7 +2306,7 @@
     }
     box(root,"officeFloorAccessFrame","3.95 .028 -4.72",[.92,.04,.78],"#343d37",{metalness:.62});
     box(root,"officeFloorAccessInset","3.95 .052 -4.72",[.78,.012,.64],"#080d0b",{metalness:.45});
-    for(let i=0;i<7;i++)box(root,`officeFloorAccessBar${i}`,`${3.66+i*.096} .061 -4.72`,[.025,.012,.60],"#566259",{metalness:.68});
+    for(let i=0;i<7;i++)box(root,`officeFloorAccessBar${i}`,`${3.66+i*.096} .054 -4.72`,[.025,.008,.60],"#252d28",{metalness:.32,roughness:.88});
     // Small clipped-on maintenance tags and exposed wire loops along the side jambs.
     box(root,"westJambServiceTag","-5.48 2.43 -1.42",[.022,.32,.22],"#78684a",{metalness:.18});
     box(root,"eastJambServiceTag","5.48 2.43 -1.42",[.022,.32,.22],"#394b43",{metalness:.18});
