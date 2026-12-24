@@ -42,6 +42,8 @@ jobs:
         run: node tests/moth-playtest.mjs
       - name: Playtest Hush hall approach and shutter defense
         run: node tests/hush-playtest.mjs
+      - name: Playtest Wicker camera tracking and flash defense
+        run: node tests/wicker-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Upload browser screenshots
