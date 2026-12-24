@@ -267,6 +267,9 @@ try {
   }
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 10000 });
+  await page.waitForTimeout(450);
+  const monitorSnap = await page.locator("#cameraRig").evaluate(el => el.object3D.position.z);
+  if (monitorSnap > -.5) throw new Error("Opening CCTV did not smoothly move the player toward the desk monitor: " + monitorSnap);
   const cameraPanelLayout = await page.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,visible:getComputedStyle(el).display!=="none"}; });
   if (!cameraPanelLayout.visible || cameraPanelLayout.width < innerWidth*.9 || cameraPanelLayout.height < innerHeight*.9) throw new Error("CCTV monitor is not presented as a fullscreen window: "+JSON.stringify(cameraPanelLayout));
   if (await page.locator("#cameraPanel [data-camera]").count() !== 9) throw new Error("CCTV map controls are missing");
@@ -374,6 +377,9 @@ try {
   await mobilePage.locator('[data-touch-action="left"]').click();
   await mobilePage.locator('[data-touch-action="monitor"]').click();
   await mobilePage.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await mobilePage.waitForTimeout(450);
+  const mobileMonitorSnap = await mobilePage.locator("#cameraRig").evaluate(el => el.object3D.position.z);
+  if (mobileMonitorSnap > -.5) throw new Error("Touch CAM did not move the player toward the monitor: " + mobileMonitorSnap);
   const mobileCamera = await mobilePage.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],display:getComputedStyle(el).display}; });
   if (mobileCamera.width < innerWidth*.95 || mobileCamera.height < innerHeight*.9) throw new Error("Portrait CCTV does not fit the viewport: " + JSON.stringify(mobileCamera));
   await mobilePage.screenshot({ path: "night-shift-mobile-cctv-audit.png", animations: "disabled" });
