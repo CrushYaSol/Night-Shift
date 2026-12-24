@@ -932,3 +932,18 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
   .loading-kicker{font-size:clamp(7px,2vw,9px);letter-spacing:.12em}
   .loading-substatus{max-width:100%;overflow-wrap:anywhere}
 }
+
+
+/* CCTV should read as a complete monitor interface on phones as well as desktop. */
+@media(max-width:760px){
+  .camera-panel{inset:0!important;left:0!important;top:0!important;bottom:0!important;transform:none!important;width:100vw!important;height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:clamp(7px,1.5vw,14px)!important;border-width:2px!important;border-radius:0!important;}
+  .monitor-shell{height:100%;grid-template-rows:clamp(22px,4vh,34px) minmax(0,1fr) clamp(118px,22vh,176px)!important;gap:7px!important;}
+  .camera-map{height:100%!important;max-width:min(48vw,310px)!important;}
+  .camera-controls{grid-template-columns:minmax(0,1fr) minmax(110px,.8fr)!important;gap:8px!important;min-height:0!important;}
+  .map-node{width:clamp(43px,11vw,68px)!important;height:clamp(25px,5vh,34px)!important;font-size:7px!important;}
+  .map-node b{font-size:9px!important}.map-node small{font-size:5px!important}
+  .camera-actions{font-size:8px!important;gap:7px!important}.camera-actions .camera-flash{padding:8px 10px!important;font-size:8px!important}
+}
+@media(max-height:480px){.camera-panel{inset:0!important}.monitor-shell{grid-template-rows:20px minmax(0,1fr) 102px!important}.camera-map{max-width:34vw!important}.camera-controls{grid-template-columns:minmax(0,1fr) minmax(100px,.7fr)!important}}
+/* Only the live render remains as scene content; the map, REC header and CRT scan remain UI chrome. */
+#cameraFeed[data-live3d="true"]>.feed-ceiling,#cameraFeed[data-live3d="true"]>.feed-wall,#cameraFeed[data-live3d="true"]>.feed-floor,#cameraFeed[data-live3d="true"]>.feed-prop,#cameraFeed[data-live3d="true"]>.feed-light,#cameraFeed[data-live3d="true"]>#feedAnimatronic,#cameraFeed[data-live3d="true"]>#feedEyes{display:none!important;visibility:hidden!important;}
