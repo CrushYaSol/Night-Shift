@@ -133,6 +133,7 @@ try {
   phase = "night initialization";
   await page.locator("#clockIn").click();
   await page.waitForSelector("#loadingScreen:not([hidden])", { timeout: 5000 });
+  await page.waitForTimeout(150);
   const loadingState = await page.evaluate(() => ({status:document.querySelector("#loadingStatus")?.textContent,percent:document.querySelector("#loadingPercent")?.textContent,track:document.querySelector(".loading-track i")?.getBoundingClientRect().width}));
   if (!loadingState.status || !loadingState.percent?.includes("%") || loadingState.track <= 0) throw new Error("Loading screen is missing its status/progress display: " + JSON.stringify(loadingState));
   await page.screenshot({ path: "night-shift-loading-audit.png", animations: "disabled" });
