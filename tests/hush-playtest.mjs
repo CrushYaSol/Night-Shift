@@ -45,8 +45,8 @@ try {
   const arrival = await page.evaluate(() => ({
     camera: document.querySelector("#cameraName")?.textContent,
     silhouette: document.querySelector("#feedAnimatronic")?.className,
-    leftClosed: document.querySelector("#leftShutter")?.object3D.position.y < .08,
-    rightClosed: document.querySelector("#rightShutter")?.object3D.position.y < .08
+    leftClosed: document.querySelector("#westShutterAssembly")?.object3D.position.y < .08,
+    rightClosed: document.querySelector("#eastShutterAssembly")?.object3D.position.y < .08
   }));
   if (!arrival.leftClosed || !arrival.rightClosed) throw new Error("The test did not keep both shutters sealed while Hush approached: " + JSON.stringify(arrival));
   await page.screenshot({ path: "night-shift-hush-hall-approach.png", animations: "disabled" });
@@ -55,8 +55,8 @@ try {
   const retreat = await page.evaluate(() => ({
     hushCleared: !document.querySelector("#feedAnimatronic")?.classList.contains("entity-hush"),
     endScreen: !document.querySelector("#endScreen")?.hidden,
-    leftY: document.querySelector("#leftShutter")?.object3D.position.y,
-    rightY: document.querySelector("#rightShutter")?.object3D.position.y
+    leftY: document.querySelector("#westShutterAssembly")?.object3D.position.y,
+    rightY: document.querySelector("#eastShutterAssembly")?.object3D.position.y
   }));
   if (!retreat.hushCleared || retreat.endScreen) throw new Error("Hush did not retreat safely from the sealed entrance: " + JSON.stringify(retreat));
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
