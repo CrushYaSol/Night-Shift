@@ -947,3 +947,9 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 @media(max-height:480px){.camera-panel{inset:0!important}.monitor-shell{grid-template-rows:20px minmax(0,1fr) 102px!important}.camera-map{max-width:34vw!important}.camera-controls{grid-template-columns:minmax(0,1fr) minmax(100px,.7fr)!important}}
 /* Only the live render remains as scene content; the map, REC header and CRT scan remain UI chrome. */
 #cameraFeed[data-live3d="true"]>.feed-ceiling,#cameraFeed[data-live3d="true"]>.feed-wall,#cameraFeed[data-live3d="true"]>.feed-floor,#cameraFeed[data-live3d="true"]>.feed-prop,#cameraFeed[data-live3d="true"]>.feed-light,#cameraFeed[data-live3d="true"]>#feedAnimatronic,#cameraFeed[data-live3d="true"]>#feedEyes{display:none!important;visibility:hidden!important;}
+
+
+/* The CCTV interface is a full-screen monitor view, not a small floating picture. */
+.camera-panel{inset:2vh 2vw!important;left:0!important;top:0!important;bottom:0!important;transform:none!important;width:96vw!important;height:96vh!important;min-width:0!important;min-height:0!important;max-width:none!important;}
+.monitor-shell{grid-template-rows:28px minmax(0,1fr) 166px!important;}
+@media(max-width:760px){.camera-panel{inset:0!important;width:100vw!important;height:100dvh!important;}.monitor-shell{grid-template-rows:clamp(22px,4vh,34px) minmax(0,1fr) clamp(118px,22vh,176px)!important;}}
