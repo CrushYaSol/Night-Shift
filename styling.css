@@ -974,3 +974,7 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
  .menu-content h1{font-size:clamp(42px,12vw,68px)!important;margin:8px 0!important;}
  .menu-content .subtitle{font-size:12px!important;margin-bottom:14px!important;}
 }
+
+
+/* Keep touch actions reachable above the full-screen CCTV monitor. */
+@media(pointer:coarse){#officeUI>.touch-controls{z-index:92!important}}
