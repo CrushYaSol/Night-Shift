@@ -1841,7 +1841,7 @@
       lock.hidden=true;player.classList.remove("locked");button.textContent="PLAY SCARE REEL";
       if(hint)hint.textContent="Recovered footage is available. Playback is a short stylized recreation; it does not affect your save or shift.";
     }else{
-      lock.hidden=false;if(lockTitle)lockTitle.textContent="Die to this entity first!";
+      lock.hidden=false;if(lockTitle)lockTitle.textContent="die to this entity first!";
       if(lockHint)lockHint.textContent=`Be killed by ${rule.name} during a shift to unlock this scare animation.`;
       button.textContent="OPEN LOCKED PLAYER";
       if(hint)hint.textContent=`LOCKED · Die to ${rule.name} once during a shift. This button still opens the sealed player.`;
@@ -1855,10 +1855,10 @@
       const player=$("galleryVideoPlayer");player?.classList.add("lock-pulse");player?.classList.add("locked");
       $("galleryVideoLock").hidden=false;
       $("galleryVideoStatus").textContent="ACCESS DENIED";
-      $("galleryVideoLockTitle").textContent="Die to this entity first!";
+      $("galleryVideoLockTitle").textContent="die to this entity first!";
       const rule=galleryUnlockRules[key];
       $("galleryVideoLockHint").textContent=`Be killed by ${rule.name} during a shift to unlock this scare animation.`;
-      toast("Die to this entity first!",1800);
+      toast("die to this entity first!",1800);
       return;
     }
     const player=$("galleryVideoPlayer");if(!player)return;
@@ -1932,7 +1932,7 @@
         cameraRig.object3D.position.set(0,key==="moth"?1.82:key==="sleeper"?1.35:1.72,large?6.45:5.7);
         cam.fov=large?49:43;cam.updateProjectionMatrix();
       }
-      $("galleryModelName").textContent=key==="usher"?"THE USHER":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
+      $("galleryModelName").textContent=key==="usher"?"THE USHER":key==="sleeper"?"CHICA’S CUPCAKE":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
     }
     renderGalleryKnowledge(key);
     document.querySelectorAll("[data-gallery-model]").forEach(btn=>{if(btn.dataset.galleryModel==="attendant")btn.hidden=!hasAllLore();btn.classList.toggle("selected",btn.dataset.galleryModel===key);});
