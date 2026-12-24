@@ -30,6 +30,7 @@ jobs:
           node --check tests/wicker-playtest.mjs
           node --check tests/tallow-playtest.mjs
           node --check tests/usher-playtest.mjs
+          node --check tests/attendant-playtest.mjs
           node --check tests/audio-smoke.mjs
       - name: Validate manifests and referenced assets
         run: |
