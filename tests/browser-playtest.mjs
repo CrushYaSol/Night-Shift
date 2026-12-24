@@ -268,7 +268,8 @@ try {
   await mobilePage.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   await mobilePage.waitForSelector("#clockIn:visible", { timeout: 10000 });
   await mobilePage.screenshot({ path: "night-shift-mobile-menu-audit.png", animations: "disabled" });
-  const mobileMenu = await mobilePage.evaluate(() => ({ viewport:[innerWidth,innerHeight], document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight], content:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON() }));
+  const mobileMenu = await mobilePage.evaluate(() => ({ viewport:[innerWidth,innerHeight], document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight], content:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON(), viewportMeta:document.querySelector('meta[name="viewport"]')?.content, orientation:screen.orientation?.type }));
+  if (!mobileMenu.viewportMeta?.includes("viewport-fit=cover") || /user-scalable=no|maximum-scale=1/i.test(mobileMenu.viewportMeta)) throw new Error("Mobile viewport settings disable normal zoom or safe-area handling: " + JSON.stringify(mobileMenu));
   if (mobileMenu.document[0] > mobileMenu.viewport[0] + 2) throw new Error("Portrait menu creates horizontal overflow: " + JSON.stringify(mobileMenu));
   await mobilePage.locator("#clockIn").click();
   await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
