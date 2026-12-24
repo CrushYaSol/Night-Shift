@@ -27,7 +27,7 @@ try {
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   const bootLoading = await page.locator("#loadingScreen").evaluate(el => ({ hidden: el.hidden, display: getComputedStyle(el).display }));
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
-  await page.waitForFunction(async () => { const value=getComputedStyle(document.querySelector("#menu"))?.getPropertyValue("--menu-art")||""; const match=value.match(/url\(["\']?(.+?)["\']?\)/); if(!match)return false; const image=new Image(); image.src=new URL(match[1],location.href).href; try{await image.decode();return image.naturalWidth>=1000&&image.naturalHeight>=500;}catch(_){return false;} }, null, { timeout: 12000 });
+  await page.waitForFunction(async () => { const value=getComputedStyle(document.querySelector("#menu"))?.getPropertyValue("--menu-art")||""; const match=value.match(/url\(["\']?(.+?)["\']?\)/); if(!match)return false; const image=new Image(); image.src=new URL(match[1],location.href).href; try{await image.decode();return image.naturalWidth>=600&&image.naturalHeight>=330;}catch(_){return false;} }, null, { timeout: 12000 });
 
   phase = "main menu";
   await page.screenshot({ path: "night-shift-menu-audit.png", animations: "disabled" });

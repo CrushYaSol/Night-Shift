@@ -65,9 +65,10 @@
     },
     "images": {
       "files": [
-        "menu_background.svg"
+        "menu_background.svg",
+        "menu_background.webp"
       ],
-      "purpose": "Cinematic dining-room title-screen artwork used by the main menu."
+      "purpose": "Cinematic dining-room title-screen artwork in optimized WebP; the original SVG remains available as a fallback."
     }
   },
   "fallbacks": {
