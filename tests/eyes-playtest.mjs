@@ -1,0 +1,74 @@
+const { chromium } = require("playwright");
+
+const url = process.env.GAME_URL || "https://crushyasol.github.io/night-shift/";
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+
+await page.addInitScript(() => {
+  window.__nightShiftAudioAudit = [];
+  const proto = window.AudioScheduledSourceNode?.prototype;
+  if (proto?.start) {
+    const originalStart = proto.start;
+    proto.start = function (...args) {
+      window.__nightShiftAudioAudit.push({
+        type: this.constructor.name,
+        loop: this.loop === true,
+        at: performance.now()
+      });
+      return originalStart.apply(this, args);
+    };
+  }
+});
+
+try {
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
+  await page.locator("#clockIn").click();
+  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
+  await page.waitForTimeout(2600);
+
+  // The Eyes must still begin and scan while the CCTV monitor remains raised.
+  await page.keyboard.press("w");
+  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  const loopsBefore = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
+  await page.waitForFunction(() => document.querySelector("#feedEyes")?.classList.contains("open"), null, { timeout: 32000 });
+  const openState = await page.evaluate(() => ({
+    monitorOpen: !document.querySelector("#cameraPanel").hidden,
+    eyesOpenClass: document.querySelector("#feedEyes").classList.contains("open"),
+    eyesWarningClass: document.querySelector("#feedEyes").classList.contains("warning"),
+    overlayHidden: getComputedStyle(document.querySelector("#eyesOverlay")).display === "none",
+    loops: window.__nightShiftAudioAudit.filter(source => source.loop).length,
+    recentSources: window.__nightShiftAudioAudit.slice(-12)
+  }));
+  if (!openState.monitorOpen || !openState.eyesOpenClass || !openState.overlayHidden) throw new Error("The Eyes did not enter their CCTV-open state correctly: " + JSON.stringify(openState));
+  if (openState.loops <= loopsBefore) throw new Error("The continuous Eyes scanning loop did not start while CCTV was open: " + JSON.stringify(openState));
+  await page.screenshot({ path: "night-shift-eyes-open-on-cctv.png", animations: "disabled" });
+
+  // Closing the monitor is a deliberate action during the open-eye window and should be lethal.
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#endScreen:not([hidden])", { timeout: 7000 });
+  const death = await page.evaluate(() => ({
+    endTitle: document.querySelector("#endTitle")?.textContent,
+    endText: document.querySelector("#endText")?.textContent,
+    monitorClosed: document.querySelector("#cameraPanel").hidden,
+    progress: JSON.parse(localStorage.getItem("nightShift3D_progress_v1") || "{}")
+  }));
+  if (!death.endText || !death.monitorClosed) throw new Error("The Eyes did not punish closing CCTV during the open window: " + JSON.stringify(death));
+  if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
+  await page.screenshot({ path: "night-shift-eyes-death-audit.png", animations: "disabled" });
+  console.log("Eyes CCTV-open scan and action-punishment passed", { loopsBefore, openState, death });
+} catch (error) {
+  await page.evaluate(({message,errors}) => {
+    const panel=document.createElement("pre");
+    panel.textContent="EYES PLAYTEST FAILURE\n"+message+"\n"+errors.join("\n");
+    Object.assign(panel.style,{position:"fixed",zIndex:"999999",left:"12px",right:"12px",bottom:"12px",maxHeight:"35vh",overflow:"auto",padding:"12px",background:"#180d0d",color:"#fff",border:"2px solid #e56b5e",font:"12px monospace",whiteSpace:"pre-wrap"});
+    document.body.append(panel);
+  }, {message:String(error),errors});
+  await page.screenshot({ path: "night-shift-eyes-failure.png", timeout: 5000, animations: "disabled" }).catch(() => {});
+  throw error;
+} finally {
+  await browser.close();
+}
