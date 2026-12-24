@@ -71,7 +71,7 @@ try {
   await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 })));
   await page.keyboard.up("s");
   await page.waitForFunction(() => !document.querySelector("#generatorReadout")?.textContent.includes("OFFLINE"), null, { timeout: 5000 });
-  await page.waitForTimeout(5200);
+  await page.waitForTimeout(8200);
 
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 5000 });
