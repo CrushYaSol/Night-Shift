@@ -326,7 +326,7 @@
     const bounds=host.getBoundingClientRect?.();
     const width=Math.max(1,Math.round(bounds?.width||window.innerWidth||document.documentElement.clientWidth||1));
     const height=Math.max(1,Math.round(bounds?.height||window.innerHeight||document.documentElement.clientHeight||1));
-    const pixelCap=settings.performanceMode==="performance"?.78:settings.performanceMode==="quality"?1.5:1.15;
+    const pixelCap=settings.performanceMode==="performance"?.72:settings.performanceMode==="quality"?1.5:1.15;
     sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap));
     sceneEl.renderer.setSize(width,height,false);
     const canvas=sceneEl.canvas;if(canvas){canvas.style.width="100%";canvas.style.height="100%";}
@@ -933,9 +933,12 @@
       renderer.shadowMap.enabled=settings.performanceMode!=="performance";
       if(THREE)renderer.shadowMap.type=quality?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
       renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.performanceMode==="performance"?.78:quality?1.5:1.15));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.performanceMode==="performance"?.72:quality?1.5:1.15));
     }
     if(officeDust)officeDust.visible=settings.performanceMode!=="performance";
+    const feedWidth=settings.performanceMode==="performance"?480:CAMERA_FEED_WIDTH;
+    const feedHeight=settings.performanceMode==="performance"?360:CAMERA_FEED_HEIGHT;
+    Object.values(cameraRenderTargets).forEach(target=>target.setSize(feedWidth,feedHeight));
     document.body.dataset.performance=settings.performanceMode;
   }
   function configureSceneRendering(){
@@ -1319,7 +1322,7 @@
     sceneEl.renderer.shadowMap.enabled=true;
     if(sceneEl.renderer.shadowMap.type!==undefined)sceneEl.renderer.shadowMap.type=window.AFRAME.THREE.PCFSoftShadowMap;
     configureSceneRendering();
-    sceneEl.addEventListener("renderstart",()=>{if(sceneEl.renderer){sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));sceneEl.renderer.shadowMap.enabled=true;}});
+    sceneEl.addEventListener("renderstart",()=>{configureSceneRendering();applyPerformanceMode();resizeScene();});
   }
 
   // Custom Three.js character workshop. These models are built from real meshes,
