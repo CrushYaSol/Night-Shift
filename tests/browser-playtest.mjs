@@ -22,7 +22,7 @@ try {
 
   phase = "main menu";
   await page.screenshot({ path: "night-shift-menu-audit.png", animations: "disabled" });
-  const menuLayout = await page.evaluate(() => { const c=document.querySelector(".menu-content"),a=document.querySelector(".menu-artwork"),r=c.getBoundingClientRect(); return {viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage}; });
+  const menuLayout = await page.evaluate(() => { const c=document.querySelector(".main-menu-content"),a=document.querySelector(".main-menu-artwork"),r=c.getBoundingClientRect(); return {viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage}; });
   console.log("menu visual audit", menuLayout);
   if (!await page.locator("#clockIn").isVisible() || !await page.locator("#practice").isVisible() || !await page.locator("#openArchive").isVisible()) throw new Error("A primary menu action is missing or hidden");
 
