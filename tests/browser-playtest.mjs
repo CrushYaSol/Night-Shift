@@ -25,6 +25,8 @@ try {
   if (!response?.ok()) throw new Error(`Game returned HTTP ${response?.status()}`);
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
+  const cacheAudit = await page.evaluate(() => ({css:new URL(document.querySelector('link[rel="stylesheet"]').href).searchParams.get("v"),js:new URL([...document.scripts].find(s=>s.src.includes("coding.js")).src).searchParams.get("v"),menuArt:getComputedStyle(document.querySelector("#menu")).getPropertyValue("--menu-art")}));
+  if(cacheAudit.css!==cacheAudit.js||!cacheAudit.menuArt.includes(cacheAudit.css))throw new Error("Styles, script, and menu artwork cache versions do not match: "+JSON.stringify(cacheAudit));
   const bootLoading = await page.locator("#loadingScreen").evaluate(el => ({ hidden: el.hidden, display: getComputedStyle(el).display }));
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
   await page.waitForFunction(async () => { const value=getComputedStyle(document.querySelector("#menu"))?.getPropertyValue("--menu-art")||""; const match=value.match(/url\(["\']?(.+?)["\']?\)/); if(!match)return false; const image=new Image(); image.src=new URL(match[1],location.href).href; try{await image.decode();return image.naturalWidth>=600&&image.naturalHeight>=330;}catch(_){return false;} }, null, { timeout: 12000 });
