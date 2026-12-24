@@ -340,7 +340,7 @@
     const started=performance.now();
     if(panel._progressTimer)clearInterval(panel._progressTimer);
     panel._progressTimer=setInterval(()=>{
-      const p=clamp((performance.now()-started)/1050,0,.94);
+      const p=clamp((performance.now()-started)/1650,0,.94);
       $("loadingPercent").textContent=`${String(Math.floor(p*100)).padStart(2,"0")}%`;
     },45);
   }
@@ -3622,12 +3622,12 @@
     if(storageDoorGroup)storageDoorGroup.object3D.rotation.y=0;if(diningDoorGroup)diningDoorGroup.object3D.rotation.y=0;
     if(deskLampPoint){const l=deskLampPoint.components.light?.light;if(l)l.intensity=0;}
     showScreen("office");
-    setTimeout(hideLoading,1050);
+    setTimeout(hideLoading,1750);
     setTimeout(resizeScene,80);
-    focusView(0,0);updateScene();updateDoorPositions();updateGeneratorVisuals();updateHUD();ensureAudio();stopAssetLoop("menu_theme",.3);startAmbience();setTimeout(()=>{if(state==="playing"||state==="intro")loadAssetsForNight();},2100);
+    focusView(0,0);updateScene();updateDoorPositions();updateGeneratorVisuals();updateHUD();ensureAudio();stopAssetLoop("menu_theme",.3);startAmbience();setTimeout(()=>{if(state==="playing"||state==="intro")loadAssetsForNight();},300);
     const memo=tutorial?"STAFF ORIENTATION · BASIC OFFICE CONTROLS.":customNightActive?"CUSTOM NIGHT · PERSONNEL CONFIGURATION ACTIVE.":nightMemos[night].memo;
     const intro=document.createElement("div");intro.id="shiftTitleCard";intro.className="shift-title-card";intro.innerHTML=`<small>${tutorial?"TUTORIAL / NIGHT 0":customNightActive?"CUSTOM NIGHT / CONFIGURED ROSTER":`NIGHT ${night} / 5`}</small><b>${tutorial?"TUTORIAL":customNightActive?"CUSTOM NIGHT":nightMemos[night].title}</b><span></span><p>${memo}</p>`;$("officeUI").appendChild(intro);
-    setTimeout(()=>{intro.classList.add("dismiss");setTimeout(()=>intro.remove(),420);if(tutorial)beginTutorial();else beginNight();},1550);
+    setTimeout(()=>{intro.classList.add("dismiss");setTimeout(()=>intro.remove(),420);if(tutorial)beginTutorial();else beginNight();},2250);
   }
   function updateGeneratorVisuals(){
     if(generatorStatusLight){
