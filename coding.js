@@ -1757,7 +1757,7 @@
     usher:"Ceremonial attendant · top hat · narrow coat silhouette",
     tallow:"Heavy maintenance mascot · rounded armor · broad stance",
     wicker:"Wood-and-wire figure · crown spikes · fractured mask plating",
-    sleeper:"Low, folded desk-cavity presence · mask, glowing eyes and hooked hands",
+    sleeper:"Chica’s cupcake · pink icing, hinged jaw and staged eye movement",
     eyes:"Five-eye monitor anomaly · opens behind the CRT glass after a static warning",
     attendant:"Former staff mascot · faded uniform shell, brass ID badge, exposed service cabling and a damaged endoskeleton"
   };
@@ -2273,6 +2273,7 @@
     });
   }
   function loadGalleryGLB(key){
+    if(key==="sleeper")return; // The gallery uses the live procedural cupcake, not the retired Sleeper model.
     if(galleryAssetLoads.has(key))return;galleryAssetLoads.add(key);loadCharacterTexturesOnce();
     loadGLBTemplate(key).then(template=>{
       if(!template||!galleryRoot)return;
