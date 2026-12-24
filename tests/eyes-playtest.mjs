@@ -8,15 +8,12 @@ page.on("pageerror", error => errors.push(error.message));
 
 await page.addInitScript(() => {
   window.__nightShiftAudioAudit = [];
-  const proto = window.AudioScheduledSourceNode?.prototype;
-  if (proto?.start) {
+  for (const proto of [window.AudioBufferSourceNode?.prototype, window.OscillatorNode?.prototype]) {
+    if (!proto?.start || proto.__nightShiftAuditPatched) continue;
     const originalStart = proto.start;
+    Object.defineProperty(proto, "__nightShiftAuditPatched", { value: true });
     proto.start = function (...args) {
-      window.__nightShiftAudioAudit.push({
-        type: this.constructor.name,
-        loop: this.loop === true,
-        at: performance.now()
-      });
+      window.__nightShiftAudioAudit.push({ type:this.constructor.name, loop:this.loop===true, at:performance.now() });
       return originalStart.apply(this, args);
     };
   }
