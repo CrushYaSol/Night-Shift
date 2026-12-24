@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#050709">
   <title>Night Shift — 3D Web Edition</title>
-  <link rel="stylesheet" href="styling.css?v=nightshift-20261224-repair3">
+  <link rel="stylesheet" href="styling.css?v=nightshift-menu-v3">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="coding.js?v=nightshift-20261224-repair3" defer></script>
 </head>
@@ -24,41 +24,41 @@
       <div class="loading-grain"></div>
     </div>
 
-    <section id="menu" class="screen menu-screen">
-      <div class="menu-artwork" aria-hidden="true"></div>
-      <div class="menu-grain"></div>
-      <div class="menu-content">
+    <section id="menu" class="screen main-menu-screen">
+      <div class="main-menu-artwork" aria-hidden="true"></div>
+      <div class="main-menu-grain"></div>
+      <div class="main-menu-content">
         <p class="eyebrow">MERIDIAN FAMILY ENTERTAINMENT · STAFF TERMINAL 04</p>
         <h1>NIGHT <span>SHIFT</span></h1>
         <p class="subtitle">The building closes at midnight. Your shift does not.</p>
-        <div class="menu-section-heading"><span>SHIFT ACCESS</span><i></i></div>
-        <div class="shift-options" aria-label="Choose a shift">
-          <button id="clockIn" class="shift-card shift-card-primary" type="button">
+        <div class="main-menu-section-heading"><span>SHIFT ACCESS</span><i></i></div>
+        <div class="main-menu-shift-options" aria-label="Choose a shift">
+          <button id="clockIn" class="main-menu-shift-card main-menu-primary" type="button">
             <span class="shift-card-top"><span class="shift-card-index">01 / STANDARD SHIFT</span><span class="shift-card-mark" aria-hidden="true">▶</span></span>
             <span class="shift-card-title" id="clockInLabel">CLOCK IN</span>
             <span class="shift-card-meta" id="clockInMeta">NIGHT 1 · BEGIN YOUR SHIFT</span>
           </button>
-          <button id="practice" class="shift-card shift-card-tutorial" type="button">
+          <button id="practice" class="main-menu-shift-card main-menu-tutorial" type="button">
             <span class="shift-card-top"><span class="shift-card-index">00 / ORIENTATION</span><span class="shift-card-mark tutorial-mark" aria-hidden="true">⌁</span></span>
             <span class="shift-card-title" id="practiceLabel">TUTORIAL</span>
             <span class="shift-card-meta" id="practiceMeta">NIGHT 0 · LEARN THE SYSTEMS</span>
           </button>
         </div>
         <button id="continueShift" class="secondary-button continue-button" hidden>CONTINUE SHIFT</button>
-        <button id="customNightCard" class="shift-card custom-night-entry" type="button" hidden>
+        <button id="customNightCard" class="main-menu-shift-card main-menu-custom" type="button" hidden>
           <span class="shift-card-top"><span class="shift-card-index">POST-CAMPAIGN / FREE CONFIGURATION</span><span class="shift-card-mark" aria-hidden="true">⚙</span></span>
           <span class="shift-card-title">CUSTOM NIGHT</span>
           <span class="shift-card-meta">CHOOSE THE ROSTER · SET EACH DIFFICULTY</span>
         </button>
-        <div class="menu-section-heading resources-heading"><span>TERMINAL RESOURCES</span><i></i></div>
-        <div class="menu-links" aria-label="Terminal resources">
-          <button id="openManual" class="utility-card" type="button">
-            <span class="utility-icon" aria-hidden="true">▤</span><span class="utility-copy"><b id="openManualLabel">FIELD MANUAL</b><small id="openManualDesc">Controls &amp; procedures</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
+        <div class="main-menu-section-heading main-menu-resources-heading"><span>TERMINAL RESOURCES</span><i></i></div>
+        <div class="main-menu-links" aria-label="Terminal resources">
+          <button id="openManual" class="main-menu-utility" type="button">
+            <span class="main-menu-utility-icon" aria-hidden="true">▤</span><span class="main-menu-utility-copy"><b id="openManualLabel">FIELD MANUAL</b><small id="openManualDesc">Controls &amp; procedures</small></span><span class="main-menu-utility-arrow" aria-hidden="true">↗</span>
           </button>
           <button id="openSettingsMenu" class="utility-card" type="button">
             <span class="utility-icon" aria-hidden="true">⚙</span><span class="utility-copy"><b id="openSettingsLabel">SETTINGS</b><small id="openSettingsDesc">Audio &amp; display</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
           </button>
-          <button id="openArchive" class="utility-card gallery-menu-card" type="button" aria-label="Open entity gallery and recovered archive">
+          <button id="openArchive" class="main-menu-utility main-menu-gallery" type="button" aria-label="Open entity gallery and recovered archive">
             <span class="utility-icon" aria-hidden="true">▣</span><span class="utility-copy"><b id="openArchiveLabel">ENTITY GALLERY</b><small id="openArchiveDesc">Animatronic models · recovered files</small></span><span class="utility-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
@@ -71,7 +71,7 @@
           <div class="panel-head">LESSONS LEARNED</div>
           <div id="lessonEntries"></div>
         </div>
-        <p class="menu-foot">FIVE NIGHTS · ANIMATRONIC SECURITY · ONE SEALED PERSONNEL FILE</p>
+        <p class="main-menu-foot">FIVE NIGHTS · ANIMATRONIC SECURITY · ONE SEALED PERSONNEL FILE</p>
       </div>
     </section>
 
