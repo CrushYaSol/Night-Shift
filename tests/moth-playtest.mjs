@@ -40,6 +40,9 @@ try {
   if (!mothVisible.modelVisible || !mothVisible.flashlight || !mothVisible.view.includes("VENT")) throw new Error("Moth did not appear in the illuminated ceiling vent: " + JSON.stringify(mothVisible));
   await page.screenshot({ path: "night-shift-moth-in-vent.png", animations: "disabled" });
 
+  // The seal is a physical aiming interaction; the flashlight is not a prerequisite.
+  await page.keyboard.press("f");
+  if (await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Flashlight did not switch off before testing a no-torch vent seal");
   await page.keyboard.press("Space");
   await page.waitForFunction(() => document.querySelector("#ventSealIndicator")?.object3D?.visible === true, null, { timeout: 2500 });
   const sealed = await page.evaluate(() => ({
