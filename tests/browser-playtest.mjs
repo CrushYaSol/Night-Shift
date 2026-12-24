@@ -24,6 +24,7 @@ try {
   await page.screenshot({ path: "night-shift-menu-audit.png", animations: "disabled" });
   const menuLayout = await page.evaluate(() => { const c=document.querySelector(".main-menu-content"),a=document.querySelector(".main-menu-artwork"),r=c.getBoundingClientRect(); return {viewport:[innerWidth,innerHeight],content:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],scroll:c.scrollHeight>c.clientHeight,art:getComputedStyle(a).backgroundImage}; });
   console.log("menu visual audit", menuLayout);
+  if (!menuLayout.art.includes("menu_background.svg")) throw new Error("The main-menu dining-room artwork is not visible in the rendered menu background: " + menuLayout.art);
   if (!await page.locator("#clockIn").isVisible() || !await page.locator("#practice").isVisible() || !await page.locator("#openArchive").isVisible()) throw new Error("A primary menu action is missing or hidden");
 
   phase = "settings";
@@ -132,6 +133,9 @@ try {
   phase = "night initialization";
   await page.locator("#clockIn").click();
   await page.waitForSelector("#loadingScreen:not([hidden])", { timeout: 5000 });
+  const loadingState = await page.evaluate(() => ({status:document.querySelector("#loadingStatus")?.textContent,percent:document.querySelector("#loadingPercent")?.textContent,track:document.querySelector(".loading-track i")?.getBoundingClientRect().width}));
+  if (!loadingState.status || !loadingState.percent?.includes("%") || loadingState.track <= 0) throw new Error("Loading screen is missing its status/progress display: " + JSON.stringify(loadingState));
+  await page.screenshot({ path: "night-shift-loading-audit.png", animations: "disabled" });
   await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
   await page.waitForTimeout(2300);
   if (!(await page.locator("#loadingScreen").evaluate(el => el.hidden))) throw new Error("Loading overlay did not clear after shift initialization");
