@@ -7,6 +7,15 @@ const failures = [];
 let phase = "boot";
 page.on("requestfailed", request => failures.push("requestfailed: " + request.url() + " · " + request.failure()?.errorText));
 page.on("pageerror", error => failures.push("pageerror: " + error.message));
+await page.addInitScript(() => {
+  localStorage.setItem("nightShift3D_progress_v1", JSON.stringify({
+    night:5, completedNights:[1,2,3,4,5], discovered:Array.from({length:16},(_,i)=>i),
+    deathLessons:[], rareSightings:3, armedEgg:false, fanClicks:0, clockClicks:0,
+    phoneAnswered:false, intercomClicks:0, radioClicks:0, deskRepels:0,
+    customNightLevels:{hush:1,eyes:0,sleeper:0,moth:0,tallow:0,wicker:0,usher:0,attendant:0},
+    customNightWins:0, customNightBest:0
+  }));
+});
 page.on("console", message => {
   if (message.type() === "error") failures.push("console: " + message.text());
 });
@@ -130,8 +139,12 @@ try {
   await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
-  phase = "night initialization";
-  await page.locator("#clockIn").click();
+  phase = "Custom Night setup and shift initialization";
+  await page.locator("#customNightCard").click();
+  await page.waitForSelector("#customNightPanel:not([hidden])", { timeout: 5000 });
+  const safeRoster = await page.locator("#customNightRoster [data-custom-level]").evaluateAll(nodes => Object.fromEntries(nodes.map(node => [node.dataset.customLevel,Number(node.value)])));
+  if (safeRoster.hush !== 1 || safeRoster.eyes !== 0 || safeRoster.sleeper !== 0 || safeRoster.moth !== 0 || safeRoster.tallow !== 0 || safeRoster.wicker !== 0 || safeRoster.usher !== 0 || safeRoster.attendant !== 0) throw new Error("Safe Custom Night test roster is incorrect: " + JSON.stringify(safeRoster));
+  await page.locator("#startCustomNight").click();
   await page.waitForSelector("#loadingScreen:not([hidden])", { timeout: 5000 });
   await page.waitForTimeout(150);
   const loadingState = await page.evaluate(() => ({status:document.querySelector("#loadingStatus")?.textContent,percent:document.querySelector("#loadingPercent")?.textContent,track:document.querySelector(".loading-track i")?.getBoundingClientRect().width}));
