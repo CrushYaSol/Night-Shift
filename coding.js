@@ -2084,7 +2084,7 @@
   }
   function loadAssetsForNight(){
     // Load the known cast in the background; never block the night transition on a model decode.
-    const roster=customNightActive?CUSTOM_ENTITY_DEFS.filter(def=>customEntityLevel(def.key)>0&&def.key!=="eyes").map(def=>def.key):["hush","moth","usher","tallow","wicker","attendant"];
+    const roster=customNightActive?CUSTOM_ENTITY_DEFS.filter(def=>customEntityLevel(def.key)>0&&def.key!=="eyes"&&def.key!=="sleeper").map(def=>def.key):["hush","moth","usher","tallow","wicker","attendant"];
     loadGameplayAnimatronicAssets(roster);
     loadGLBTemplate("eyes");
   }
