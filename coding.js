@@ -2641,13 +2641,18 @@
     const THREE=window.AFRAME.THREE;
     monitorMapCanvas=document.createElement("canvas");monitorMapCanvas.width=512;monitorMapCanvas.height=960;monitorMapContext=monitorMapCanvas.getContext("2d");
     monitorMapTexture=new THREE.CanvasTexture(monitorMapCanvas);if(THREE.SRGBColorSpace)monitorMapTexture.colorSpace=THREE.SRGBColorSpace;
-    // Desk-mounted CRT: dark olive casing, a short stand and a proper foot on the tabletop.
+    // A deep, heavy CRT cabinet sits directly on the desk; it is not a thin laptop display.
+    box(root,"deskMonitorCabinet","-.285 1.57 -4.66",[1.42,1.13,.42],"#252d28",{metalness:.42,roughness:.62});
+    box(root,"deskMonitorCabinetTop","-.285 2.125 -4.58",[1.38,.055,.34],"#343e37",{metalness:.5});
+    box(root,"deskMonitorCabinetLowerVent","-.285 1.20 -4.438",[.64,.09,.025],"#141a16",{metalness:.38});
+    for(let i=0;i<9;i++)box(root,`deskMonitorVentSlot${i}`,`${-.57+i*.071} 1.20 -4.418`,[.018,.055,.012],"#667166",{metalness:.48});
+        // Desk-mounted CRT: dark olive casing, a short stand and a proper foot on the tabletop.
     box(root,"deskMonitorBezelTop","-.285 2.045 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
     box(root,"deskMonitorBezelBottom","-.285 1.095 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
     box(root,"deskMonitorBezelLeft","-.865 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
     box(root,"deskMonitorBezelRight",".295 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
-    box(root,"deskMonitorStand","-.285 1.00 -4.47",[.14,.22,.16],"#414a42",{metalness:.62});
-    box(root,"deskMonitorFoot","-.285 .925 -4.31",[.52,.065,.34],"#303a34",{metalness:.55});
+    box(root,"deskMonitorStand","-.285 1.015 -4.47",[.34,.18,.22],"#414a42",{metalness:.62});
+    box(root,"deskMonitorFoot","-.285 .925 -4.31",[.78,.075,.48],"#303a34",{metalness:.55});
     box(root,"deskMonitorPowerLed",".22 1.135 -4.415",[.025,.025,.012],"#78927a",{emissive:"#426b4a",emissiveIntensity:.35});
     monitorFeedMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.84),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthTest:false,depthWrite:false}));
     monitorFeedMesh.name="physical-monitor-live-camera-feed";monitorFeedMesh.position.set(-.285,1.57,-4.438);monitorFeedMesh.renderOrder=90;root.object3D.add(monitorFeedMesh);monitorFeedMesh.visible=false;
