@@ -49,7 +49,7 @@
   const CUSTOM_ENTITY_DEFS = [
     {key:"hush",name:"Hush",detail:"Side-hall crawler"},
     {key:"eyes",name:"The Eyes",detail:"Monitor stillness event"},
-    {key:"sleeper",name:"The Sleeper",detail:"Under-desk presence"},
+    {key:"sleeper",name:"Chica's Cupcake",detail:"Under-desk presence"},
     {key:"moth",name:"Moth",detail:"Ceiling-vent intruder"},
     {key:"tallow",name:"Tallow",detail:"Flashlight exposure"},
     {key:"wicker",name:"The Wicker",detail:"Camera-frame threat"},
@@ -72,7 +72,7 @@
     usher: { title:"The Usher found an empty camera.", name:"THE USHER", text:"You lost the shape between feeds. It moved whenever you stopped watching its corridor.", tip:"Watch the camera feeds for a tall, rigid silhouette that changes location. Keep the correct channel selected until it retreats." },
     wicker: { title:"The frame went white.", name:"THE WICKER", text:"It stood perfectly still between camera frames. The flash came too late.", tip:"A dry shutter click means The Wicker is in the building. Find its camera and press F to flash it. It takes two flashes on Night 4 and three on Night 5." },
     eyes: { title:"It saw you move.", name:"THE EYES", text:"The static stopped. Five pupils fixed on the office. A faint mechanical scanning sweep began and continued until the eyes closed.", tip:"The static warning starts at two seconds on Night 1 and gets shorter on later nights. A continuous, softly sweeping mechanical sound means the Eyes are open: do not operate A/D, W, F, the camera keys, or Space. Wait for the scanning sound to stop before resuming. Moving the mouse to look around and inspecting ordinary office props are safe." },
-    underdesk: { title:"Something was waiting below.", name:"THE SLEEPER", text:"The tapping became a scrape. You lowered the monitor, but not quickly enough to see what had been holding the desk from underneath.", tip:"Long camera sessions and extended looks up toward the ceiling vent wake The Sleeper. When you hear tapping beneath the desk, lower the monitor, face forward, aim down below the desk, and tap F to drive it back with the flashlight." },
+    underdesk: { title:"Something was waiting below.", name:"CHICA'S CUPCAKE", text:"The tapping became a scrape. You lowered the monitor, but not quickly enough to see what had been holding the desk from underneath.", tip:"Long camera sessions and extended looks up toward the ceiling vent wake Chica's Cupcake. When you hear tapping beneath the desk, lower the monitor, face forward, aim down below the desk, and tap F to drive it back with the flashlight." },
     attendant: { title:"The chair was not empty.", name:"THE ATTENDANT", text:"The auxiliary generator stopped. The figure in the camera feed crossed the last room without making a sound. When the lights returned, its place was empty and your chair was warm.", tip:"The Attendant advances through camera rooms while the auxiliary generator is offline. Keep the rear generator running; restoring it makes the figure retreat." },
     power: { title:"The building went dark.", name:"POWER FAILURE", text:"The monitor faded, then the desk fan slowed. Something moved in the silence that followed.", tip:"The base load never drops below one unit. Active systems compound on top of it; an illuminated auxiliary-load bar means the generator has stopped." }
   };
@@ -93,7 +93,7 @@
   let phoneRinging = false, phoneAnswered = false, phoneCallAttempted = false, phoneRingUntil = 0, nextPhoneRingAt = 0;
   let drawerGroup = null, drawerNote = null, drawerNoteHit = null, drawerOpen = false, intercomLight = null, intercomClicks = 0, radioDial = null, radioClicks = 0;
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
-  let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], deskExposure=0, deskThreatStage=0, deskThreatCooldownUntil=0, deskRepels=0, deskThreatSoundAt=0;
+  let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], cupcakeJaw=null,cupcakeEyes=[],cupcakeLids=[],deskExposure=0,deskThreatStage=0,deskThreatCooldownUntil=0,deskRepels=0,deskThreatSoundAt=0;
   let galleryTab="models";
   let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0,fHoldTimer=null,fLongPressed=false;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
@@ -1148,19 +1148,34 @@
     box(root,"monitorFoot","0 .99 -4.58",[.45,.28,.38],"#202725");
     box(root,"monitorBase","0 .91 -4.52",[.95,.09,.52],"#252c28");
     const screen=plane(root,"monitorClickable","0 1.57 -4.49",[1.62,1.02],"#05100e","0 0 0",.005);screen.classList.add("clickable");screen.dataset.action="monitor";interactiveEls.monitor=screen;
-    // The Sleeper: a low, folded shape concealed in the desk cavity. It only reveals itself after prolonged neglect.
-    underDeskRoot=aEntity(root,"a-entity",{position:"0 .20 -2.93",visible:"false"},"underDeskSleeper");
-    box(underDeskRoot,"sleeperBack","0 .10 -.18",[.72,.30,.52],"#090d0c",{roughness:1});
-    sphere(underDeskRoot,"sleeperSkull","0 .20 .16",[.34,.22,.27],"#131a17",{roughness:.98});
-    box(underDeskRoot,"sleeperMask","0 .20 .37",[.42,.13,.06],"#252b26",{metalness:.12});
+    // Chica’s cupcake: a small animatronic under the desk with staged jaw and eyelid movement.
+    underDeskRoot=aEntity(root,"a-entity",{position:"0 .20 -2.93",visible:"false"},"underDeskCupcake");
+    const THREE=window.AFRAME.THREE;
+    const cupcake=new THREE.Group();cupcake.name="chicas-cupcake";underDeskRoot.object3D.add(cupcake);
+    const wrapperMat=new THREE.MeshStandardMaterial({color:0xc28c84,roughness:.68,metalness:.08});
+    const wrapperRibMat=new THREE.MeshStandardMaterial({color:0x765b52,roughness:.74,metalness:.12});
+    const frostingMat=new THREE.MeshStandardMaterial({color:0xd5a1ad,roughness:.48,metalness:.04});
+    const icingMat=new THREE.MeshStandardMaterial({color:0xe6bac2,roughness:.42,metalness:.03});
+    const eyeWhiteMat=new THREE.MeshStandardMaterial({color:0xe9e3d5,roughness:.3});
+    const pupilMat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:.18});
+    const mouthMat=new THREE.MeshStandardMaterial({color:0x160d12,roughness:.86});
+    const wrapper=new THREE.Mesh(new THREE.CylinderGeometry(.19,.31,.42,32),wrapperMat);wrapper.position.y=.23;wrapper.castShadow=true;cupcake.add(wrapper);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6,r=.254;const rib=new THREE.Mesh(new THREE.BoxGeometry(.018,.34,.018),wrapperRibMat);rib.position.set(Math.cos(a)*r,.23,Math.sin(a)*r);rib.rotation.y=-a;cupcake.add(rib);}
+    const paperRim=new THREE.Mesh(new THREE.TorusGeometry(.235,.025,8,32),wrapperRibMat);paperRim.rotation.x=Math.PI/2;paperRim.position.y=.445;cupcake.add(paperRim);
+    const cake=new THREE.Mesh(new THREE.SphereGeometry(.29,28,20),frostingMat);cake.scale.set(1,.68,.88);cake.position.set(0,.50,0);cake.castShadow=true;cupcake.add(cake);
+    for(let i=0;i<3;i++){const swirl=new THREE.Mesh(new THREE.SphereGeometry(.145-i*.018,20,14),i===2?icingMat:frostingMat);swirl.scale.set(1,.72,.95);swirl.position.set((i-1)*.105,.66+Math.abs(i-1)*.018,.025);cupcake.add(swirl);}
+    const cherry=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),new THREE.MeshStandardMaterial({color:0x8d3437,roughness:.3,metalness:.04}));cherry.position.set(0,.79,.02);cupcake.add(cherry);
+    const mouthSocket=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mouthMat);mouthSocket.scale.set(.17,.105,.035);mouthSocket.position.set(0,.43,.255);cupcake.add(mouthSocket);
+    cupcakeJaw=new THREE.Group();cupcakeJaw.name="cupcake-lower-jaw";cupcakeJaw.position.set(0,.405,.25);cupcake.add(cupcakeJaw);
+    const jaw=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),frostingMat);jaw.scale.set(.18,.075,.045);jaw.position.set(0,-.045,.015);cupcakeJaw.add(jaw);
+    const teeth=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),eyeWhiteMat);teeth.position.set(0,-.005,.045);cupcakeJaw.add(teeth);
     for(const side of [-1,1]){
-      const eye=sphere(underDeskRoot,`sleeperEye${side}`,`${side*.105} .23 .414`,[.055,.035,.022],"#9d4037",{emissive:"#b33b32",emissiveIntensity:.12,roughness:.2});underDeskEyes.push(eye);
-      const arm=aEntity(underDeskRoot,"a-entity",{position:`${side*.25} .06 .22`,rotation:`0 0 ${side*18}`},`sleeperArm${side}`);
-      cylinder(arm,`sleeperForearm${side}`,`0 0 .16`,.075,.42,"#171e1a","90 0 0",{metalness:.2});
-      for(let f=0;f<3;f++)cylinder(arm,`sleeperFinger${side}_${f}`,`${(f-1)*.075} -.025 .39`,.022,.27,"#6b6252",`${side*12} 0 0`,{metalness:.22});
-      underDeskClaws.push(arm);
+      const eyeGroup=new THREE.Group();eyeGroup.position.set(side*.115,.625,.205);cupcake.add(eyeGroup);cupcakeEyes.push(eyeGroup);
+      const white=new THREE.Mesh(new THREE.SphereGeometry(.073,20,16),eyeWhiteMat);white.scale.set(1,1,.52);eyeGroup.add(white);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.032,16,12),pupilMat);pupil.position.set(0,-.004,.035);eyeGroup.add(pupil);
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(.078,18,12),frostingMat);lid.scale.set(1,.15,.56);lid.position.set(0,.035,.004);eyeGroup.add(lid);cupcakeLids.push(lid);
     }
-    const sleeperHit=box(root,"sleeperInspectHit","0 .18 -2.77",[1.05,.34,.16],"#fff",{opacity:0});sleeperHit.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double");sleeperHit.classList.add("secret-target");sleeperHit.dataset.action="sleeper-inspect";interactiveEls.sleeper=sleeperHit;
+    const cupcakeHit=box(root,"cupcakeInspectHit","0 .62 -2.68",[.78,.78,.42],"#fff",{opacity:0});cupcakeHit.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double");cupcakeHit.classList.add("secret-target");cupcakeHit.dataset.action="sleeper-inspect";interactiveEls.sleeper=cupcakeHit;
     // The actual live camera picture and room map are 3D planes mounted on this physical CRT.
     buildMonitorSystem();
     // Keyboard and paper clutter make the desk feel used rather than staged.
@@ -1711,7 +1726,7 @@
     const ambient=new THREE.HemisphereLight(0xc3d0c2,0x20251f,.95);ambient.position.set(0,4,0);galleryRoot.add(ambient);
     const key=new THREE.SpotLight(0xffe7c2,42,12,Math.PI/4,.55,1.4);key.position.set(-2.2,4.7,3.3);key.target.position.set(0,1.3,0);galleryRoot.add(key,key.target);key.castShadow=true;
     const rim=new THREE.PointLight(0x8c64ad,7,8,2);rim.position.set(2.7,2.5,-1);galleryRoot.add(rim);
-    // The first five are the original mascot models. The Sleeper and Eyes are cloned
+    // The first five are the original mascot models. Chica's Cupcake and Eyes are cloned
     // from their real in-game geometry so the archive shows all seven presences.
     const sources={
       hush:animatronicRigs.hushModel?.model,
@@ -1773,9 +1788,9 @@
       evidence:"It is a camera-based threat rather than an office-door threat. The frame must be flashed; closing a shutter or shining the office flashlight will not repel it."
     },
     sleeper:{
-      behavior:"The Sleeper gathers pressure while the monitor stays raised or while you spend too long looking toward the ceiling vent. Tapping beneath the desk signals that it is close.",
-      response:"Lower the monitor, face forward, look down into the desk cavity and tap F to repel it with the flashlight. Repeated successful repels can recover a low-clearance report.",
-      evidence:"The Low-Clearance Report concerns impacts beneath the security desk and recommends inspecting the cavity with a handheld lamp. The report is unlocked after three successful repels.",recordId:15
+      behavior:"Chica's Cupcake gathers pressure while the monitor stays raised or while you spend too long looking toward the ceiling vent. Tapping beneath the desk signals that it is close.",
+      response:"Face forward, look down beneath the desk and click or tap the cupcake. Each press closes its jaw and eyelids by one stage; close all stages before it fully wakes.",
+      evidence:"The Cupcake Inspection Report concerns impacts beneath the security desk and recommends inspecting the cavity with a handheld lamp. The report is unlocked after three successful repels.",recordId:15
     },
     eyes:{
       behavior:"The Eyes are an office-side anomaly. Their static warning starts at two seconds on Night 1 and shortens on later nights. When they open, a faint mechanical scanning sweep runs continuously; it stops when the Eyes close. Their pupils shift while they watch the office.",
@@ -1791,7 +1806,7 @@
   const galleryUnlockRules={
     hush:{night:1,incident:"hush",name:"HUSH"},
     eyes:{night:1,incident:"eyes",name:"THE EYES"},
-    sleeper:{night:2,incident:"underdesk",name:"THE SLEEPER"},
+    sleeper:{night:2,incident:"underdesk",name:"CHICA'S CUPCAKE"},
     moth:{night:3,incident:"moth",name:"MOTH"},
     tallow:{night:4,incident:"tallow",name:"TALLOW"},
     wicker:{night:4,incident:"wicker",name:"THE WICKER"},
@@ -1864,7 +1879,7 @@
     const behavior=$("galleryBehavior"),counter=$("galleryCountermeasure"),evidence=$("galleryEvidence"),status=$("galleryKnowledgeStatus");
     if(!behavior||!counter||!evidence||!status)return;
     if(key==="all"){
-      behavior.textContent=hasAllLore()?"Eight presences are catalogued: seven known threats and The Attendant, the hidden staff mascot revealed by the complete personnel archive.":"Seven presences are catalogued: five original mascot animatronics, The Sleeper and the Eyes. Recover every personnel record to reveal the hidden eighth animatronic.";
+      behavior.textContent=hasAllLore()?"Eight presences are catalogued: seven known threats and The Attendant, the hidden staff mascot revealed by the complete personnel archive.":"Seven presences are catalogued: five original mascot animatronics, Chica's Cupcake and the Eyes. Recover every personnel record to reveal the hidden eighth animatronic.";
       counter.textContent="Each threat has a different response. Knowledge is added to the archive as shifts are completed or incident reports are recovered.";
       evidence.textContent="Some observations remain classified until you complete the night when that presence first appears or recover its incident report. The recovered-files tab and scare reels have their own unlocks.";
       status.textContent=hasAllLore()?"8 ANIMATRONICS CATALOGUED · FULL LORE RECOVERED":"7 PRESENCES CATALOGUED · INTEL PARTIAL";
@@ -2060,7 +2075,7 @@
     const targets={
       hush:[entityEls.hush,animatronicRigs.hushModel],moth:[entityEls.moth,null],
       usher:[entityEls.usher,animatronicRigs.usherModel],tallow:[entityEls.tallow,animatronicRigs.tallowModel],
-      wicker:[entityEls.wicker,animatronicRigs.wickerModel],sleeper:[underDeskRoot,null],attendant:[entityEls.attendant,animatronicRigs.attendantModel]
+      wicker:[entityEls.wicker,animatronicRigs.wickerModel],attendant:[entityEls.attendant,animatronicRigs.attendantModel]
     };
     keys.forEach((key,index)=>{
       const target=targets[key];if(!target)return;
@@ -2391,7 +2406,6 @@
       if(next==="front")tutorialFlags.front=true;
       if(tutorialFlags.left&&tutorialFlags.right&&tutorialFlags.front)advanceTutorial();
     }
-    if(canRepelUnderDesk())repelUnderDesk();
     const frontFacing=Math.abs(cameraYaw)<35;
   }
   function currentLoad(){return 1+(deskLampOn?1:0)+(cameraOpen?1:0)+(leftDoorClosed?1:0)+(rightDoorClosed?1:0)+(generatorLoadPenalty?1:0);}
@@ -2469,8 +2483,8 @@
       entityEls.hush.setAttribute("rotation",hushSide==="left"?"0 90 0":"0 -90 0");
     }
     if(entityEls.moth){entityEls.moth.setAttribute("visible",mothActive&&view==="vent"&&flashlight&&!cameraOpen);entityEls.moth.setAttribute("position","0 2.78 -2.05");entityEls.moth.setAttribute("rotation","180 0 0");}
-    if(underDeskRoot){const reveal=deskThreatStage>=2&&front&&!cameraOpen&&cameraPitch<-4;underDeskRoot.setAttribute("visible",reveal);}
-    if(underDeskEyes.length){const glow=deskThreatStage>=2&&front&&!cameraOpen&&cameraPitch<-4?1.8:.12;underDeskEyes.forEach(e=>e.setAttribute("material",`color:#b34a3e;emissive:#c74436;emissiveIntensity:${glow}`));}
+    if(underDeskRoot){const reveal=deskThreatStage>=1&&front&&!cameraOpen&&cameraPitch<-4;underDeskRoot.setAttribute("visible",reveal);}
+    const cupcakeHit=interactiveEls.sleeper;if(cupcakeHit)cupcakeHit.object3D.visible=deskThreatStage>=1&&front&&!cameraOpen&&cameraPitch<-4;
     if(entityEls.usher){
       entityEls.usher.setAttribute("visible",usherActive&&(cameraOpen?cameraChannel===usherChannel:view===channelView(usherChannel)));
       const positions={west:"-10.4 0 0",east:"10.4 0 0",storage:"-9.0 0 6.25",dining:"9.0 0 6.25",stage:"0 0 -6.25",kitchen:"14.8 0 5.5",arcade:"14.8 0 -6.0",backstage:"0 0 -14.0",loading:"-14.8 0 5.7"};
@@ -2896,7 +2910,7 @@
     switch(action){
       case"door-left":toggleDoor("left");break;case"door-right":toggleDoor("right");break;
       case"monitor":toggleMonitor();break;case"vent":if(mothActive||(isTutorial&&tutorialStep===5))sealVent();else inspectVent();break;case"fan":toggleFan();break;case"generator":break;
-      case"clock":secretClock();break;case"mascot":secretMascot();break;case"sleeper-inspect":break;
+      case"clock":secretClock();break;case"mascot":secretMascot();break;case"sleeper-inspect":repelUnderDesk();break;
       case"desk-lamp":toggleDeskLamp();break;case"phone":answerPhone();break;case"drawer":toggleDrawer();break;case"drawer-note":readDrawerNote();break;
       case"intercom":pressIntercom();break;case"radio":tuneRadio();break;case"storage-door":toggleSideRoomDoor("storage");break;case"dining-door":toggleSideRoomDoor("dining");break;case"clipboard":readClipboard();break;
       default: if(action.startsWith("camera-"))selectCamera(action.slice(7));break;
@@ -2978,7 +2992,6 @@
     flashlight=!flashlight;
     if(flashlight){tone(320,.075,"square",.045,0,210);noise(.045,.015,0,1750);}
     else{tone(205,.07,"square",.035,0,145);noise(.035,.010,0,1250);}
-    if(canRepelUnderDesk())repelUnderDesk();
     updateScene();updateHUD();
     if(isTutorial&&tutorialStep===3&&flashlight)tutorialFlags.flash=true;else if(isTutorial&&tutorialStep===3&&tutorialFlags.flash)advanceTutorial();
   }
@@ -3279,13 +3292,12 @@
     if(flashExposure>=limit+2)scare("tallow");
   }
 
-  function canRepelUnderDesk(){return deskThreatStage>0&&flashlight&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-7;}
   function repelUnderDesk(){
-    if(!canRepelUnderDesk())return false;
-    deskThreatStage=0;deskExposure=0;deskThreatCooldownUntil=elapsed+15000;deskThreatSoundAt=0;
-    flashlight=false;deskRepels++;
-    tone(920,.055,"square",.055);noise(.18,.055,0,2800);tone(125,.22,"sawtooth",.035,0,58);
-    
+    if(deskThreatStage<=0||cameraOpen||Math.abs(cameraYaw)>=35||cameraPitch>=-4)return false;
+    deskThreatStage=Math.max(0,deskThreatStage-1);
+    deskExposure=deskThreatStage===0?0:Math.max(0,deskExposure-3.2);
+    if(deskThreatStage===0){deskThreatCooldownUntil=elapsed+8500;deskThreatSoundAt=0;}
+    deskRepels++;tone(620,.07,"triangle",.045,0,360);noise(.09,.025,0,1850);
     if(deskRepels>=3)unlockRecord(15,true);
     updateScene();saveProgress();return true;
   }
@@ -3303,12 +3315,12 @@
     const revealAt=warningAt+(customNightActive?3.0:4.0);
     const killAt=warningAt+(customNightActive?7.0:9.2);
     if(deskExposure>=warningAt&&deskThreatStage<1){
-      deskThreatStage=1;loadGameplayAnimatronicAssets(["sleeper"]);noise(.22,.035,0,540);tone(48,.38,"sine",.032,0,36);updateScene();
+      deskThreatStage=1;noise(.22,.035,0,540);tone(48,.38,"sine",.032,0,36);updateScene();
     }
     if(deskExposure>=revealAt&&deskThreatStage<2){
       deskThreatStage=2;noise(.28,.05,0,1050);tone(64,.34,"sawtooth",.026,0,42);updateScene();
     }
-    if(deskThreatStage>=2&&canRepelUnderDesk()){repelUnderDesk();return;}
+    if(deskThreatStage<3&&deskExposure>=revealAt+(killAt-revealAt)*.52){deskThreatStage=3;noise(.12,.028,0,1450);tone(82,.22,"sine",.024,0,54);updateScene();}
     if(deskExposure>=killAt){scare("underdesk");}
   }
   function drainPower(delta){if(isTutorial)return;const base=.12+night*.013,cameraDrain=cameraOpen ? .115 : 0,doorDrain=(leftDoorClosed ? .085 : 0)+(rightDoorClosed ? .085 : 0),deskLampDrain=deskLampOn ? .035 : 0,generatorDrain=generatorLoadPenalty?.105:0;power=Math.max(0,power-(base+cameraDrain+doorDrain+deskLampDrain+generatorDrain)*delta);if(power<=0)scare("power");}
@@ -3469,10 +3481,12 @@
       if(ventSealIndicator&&t-lastVentPulseAt>.075){lastVentPulseAt=t;const pulse=sealAge<1.05?1.0+1.25*(.5+.5*Math.sin(t*10.5)):.26;ventSealIndicator.setAttribute("material",`color:#a8e6a7;emissive:#8bdb91;emissiveIntensity:${pulse}`);ventSealIndicator.object3D.scale.setScalar(sealAge<1.05?1.12+.22*(.5+.5*Math.sin(t*10.5)):1.0);}
     }else if(ventCover){ventCover.object3D.visible=false;if(ventSealIndicator)ventSealIndicator.object3D.scale.setScalar(1);}
     if(underDeskRoot){
-      const awake=deskThreatStage>=1;
-      underDeskRoot.object3D.position.y=.20+(awake?Math.sin(t*9)*.018:0);
-      underDeskRoot.object3D.rotation.z=awake?Math.sin(t*5.8)*.035:0;
-      underDeskClaws.forEach((arm,i)=>{arm.object3D.rotation.z=(i===0?-1:1)*(awake?.10+Math.sin(t*13+i)*.06:0);arm.object3D.position.z=.22+(awake?Math.sin(t*8+i)*.045:0);});
+      const stage=deskThreatStage,awake=stage>=1;
+      underDeskRoot.object3D.position.y=.20+(awake?Math.sin(t*4.6)*.012:0);
+      underDeskRoot.object3D.rotation.z=awake?Math.sin(t*2.8)*.025:0;
+      if(cupcakeJaw){const open=[0,.14,.42,.82][Math.min(3,stage)];cupcakeJaw.rotation.x=-open+(awake?Math.sin(t*5.5)*.018:0);}
+      cupcakeEyes.forEach((eye,i)=>{eye.rotation.y=Math.sin(t*1.8+i*.55)*(.08+stage*.055);eye.rotation.x=Math.sin(t*1.2+i)*.035;});
+      cupcakeLids.forEach(lid=>{const openness=[.13,.42,.76,1][Math.min(3,stage)];lid.scale.y=.15+(1-openness)*.88;lid.position.y=.035+(1-openness)*.018;});
     }
     if(entityEls.moth&&mothActive){
       mothWingPivots.forEach(w=>{const flap=Math.sin(t*17+w.phase)*.62;w.group.rotation.z=w.side*(.12+flap);});
