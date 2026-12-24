@@ -18,6 +18,13 @@ try {
   if (!bootLoading.hidden || bootLoading.display !== "none") throw new Error("Loading overlay obscured the main menu at boot: " + JSON.stringify(bootLoading));
   await page.waitForFunction(async () => { const value=document.querySelector("#menu")?.style.getPropertyValue("--menu-art")||""; const match=value.match(/base64,([^\")]+)/); if(!match)return false; const image=new Image(); image.src="data:image/jpeg;base64,"+match[1]; try{await image.decode();return image.naturalWidth>0&&image.naturalHeight>0;}catch(_){return false;} }, null, { timeout: 12000 });
 
+  // Opening the entity gallery must not clock the player into a night.
+  await page.locator("#openArchive").click();
+  await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
+  if (await page.locator("#shiftTitleCard").count()) throw new Error("Opening the entity gallery unexpectedly started a shift");
+  await page.locator("#closeModelGallery").click();
+  await page.waitForSelector("#menu:not([hidden])", { timeout: 10000 });
+
   // Probe the tutorial skip control, then enter a real shift directly so camera testing
   // is not blocked by an unrelated tutorial-step regression.
   await page.locator("#practice").click();
@@ -66,6 +73,9 @@ try {
   await page.mouse.move(720, 450);
   await page.waitForTimeout(650);
 
+  const helpText = await page.locator("#keyHint").textContent();
+  if (!helpText.includes("SPACE SEAL VENT") || !helpText.includes("HOLD F FULLSCREEN")) throw new Error("Gameplay keybind help is missing the corrected vent/fullscreen instructions: " + helpText);
+
   // Exercise every core office control and all nine camera channels.
   await page.keyboard.press("a");
   await page.keyboard.press("d");
@@ -90,8 +100,9 @@ try {
     })));
   }
   await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
-  await page.keyboard.press("w");
-  await page.waitForTimeout(450);
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
+  await page.waitForFunction(() => Math.abs(document.querySelector("#cameraRig").object3D.position.z) < .08, null, { timeout: 5000 });
   await page.keyboard.down("s");
   await page.waitForTimeout(650);
   const generatorYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
