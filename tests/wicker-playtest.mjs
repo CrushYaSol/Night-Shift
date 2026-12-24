@@ -52,6 +52,8 @@ try {
     await page.locator("#cameraFlash").click();
     await page.waitForTimeout(120);
   }
+  await page.locator('[data-camera="stage"]').click();
+  await page.locator('[data-camera="' + found + '"]').click();
   await page.waitForFunction(() => !document.querySelector("#feedAnimatronic")?.classList.contains("entity-wicker"), null, { timeout: 2000 });
   const afterFlash = Number((await page.locator("#powerValue").textContent()).replace("%",""));
   const cleared = await page.evaluate(() => ({
