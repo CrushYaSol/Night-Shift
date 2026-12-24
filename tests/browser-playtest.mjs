@@ -93,6 +93,13 @@ try {
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
+  const reserveStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (reserveStart < 65) throw new Error("Auxiliary generator reserve should start full, got " + reserveStart);
+  await page.waitForTimeout(1800);
+  const reserveAfter = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
+  if (!(reserveAfter < reserveStart)) throw new Error("Auxiliary reserve bar is not draining toward zero: " + JSON.stringify({reserveStart,reserveAfter}));
+  console.log("auxiliary reserve direction", {reserveStart,reserveAfter});
+
 
   // Verify the default sensitivity can actually reach the full side-hall view range.
   const clearLookPoints = [[1080,180],[1080,720],[360,180],[360,720],[720,180],[720,720],[300,250],[1140,250]];
@@ -119,12 +126,28 @@ try {
   await page.keyboard.press("a");
   await page.keyboard.press("d");
   await page.keyboard.press("f");
+  if (!await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Tap F did not turn on the flashlight");
   await page.keyboard.press("f");
+  if (await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Tap F did not turn off the flashlight");
+  if (await page.evaluate(() => document.fullscreenEnabled)) {
+    await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.up("f"); await page.waitForTimeout(250);
+    const heldFEnteredFullscreen = await page.evaluate(() => !!document.fullscreenElement);
+    console.log("hold F fullscreen", heldFEnteredFullscreen);
+    if (!heldFEnteredFullscreen) throw new Error("Holding F did not enter fullscreen");
+    await page.evaluate(() => document.exitFullscreen?.());
+    await page.waitForTimeout(250);
+  }
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 10000 });
   const cameraPanelLayout = await page.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,visible:getComputedStyle(el).display!=="none"}; });
   if (!cameraPanelLayout.visible || cameraPanelLayout.width < innerWidth*.9 || cameraPanelLayout.height < innerHeight*.9) throw new Error("CCTV monitor is not presented as a fullscreen window: "+JSON.stringify(cameraPanelLayout));
   if (await page.locator("#cameraPanel [data-camera]").count() !== 9) throw new Error("CCTV map controls are missing");
+  const cameraPowerBefore = Number((await page.locator("#powerValue").textContent()).replace("%",""));
+  await page.locator("#cameraFlash").click();
+  const cameraPowerAfter = Number((await page.locator("#powerValue").textContent()).replace("%",""));
+  if (cameraPowerBefore-cameraPowerAfter !== 1) throw new Error("Camera flash should cost exactly 1% main power: " + JSON.stringify({cameraPowerBefore,cameraPowerAfter}));
+  const liveFeedChrome = await page.locator("#cameraFeed").evaluate(el => ({canvas:getComputedStyle(el.querySelector(".camera-fallback-canvas")).display,walls:[...el.querySelectorAll(".feed-wall,.feed-floor,.feed-ceiling,.feed-prop")].map(x=>getComputedStyle(x).display)}));
+  if (liveFeedChrome.walls.some(x=>x!=="none")) throw new Error("CSS room scenery is still covering the live 3D camera render: " + JSON.stringify(liveFeedChrome));
   const mapLayout = await page.locator(".camera-map").evaluate(el => ({display:getComputedStyle(el).display,buttons:[...el.querySelectorAll(".map-node")].map(node=>{const r=node.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y)]})}));
   if (mapLayout.display === "grid" || new Set(mapLayout.buttons.map(p=>p.join(","))).size < 8) throw new Error("CCTV map is still a generic grid: "+JSON.stringify(mapLayout));
   const cameraResults = [];
