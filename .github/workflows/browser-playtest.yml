@@ -23,6 +23,15 @@ jobs:
         run: npm install --no-save playwright@1.55.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Wait for GitHub Pages to publish this commit
+        run: |
+          for attempt in $(seq 1 24); do
+            if curl -fsS https://crushyasol.github.io/night-shift/ | grep -q "nightshift-menu-v3"; then
+              echo "Published build is ready"; exit 0;
+            fi
+            echo "Waiting for Pages deployment ($attempt/24)"; sleep 5;
+          done
+          echo "Timed out waiting for the current Pages build"; exit 1
       - name: Play the published game
         run: node tests/browser-playtest.mjs
         env:
