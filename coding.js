@@ -42,14 +42,14 @@
     { id:12, title:"SERVICE DRAWER", rarity:"RARE", hidden:true, text:"A maintenance slip was folded behind the bottom drawer. It lists a repair to the office intercom, the west shutter, and a camera that does not exist on the floor plan. The technician's initials match the signature on the fan work orders." },
     { id:13, title:"INTERCOM TRACE", rarity:"EPIC", hidden:true, text:"INTERCOM DIAGNOSTIC — Three requests were sent from the office. Three replies were returned from an extension that was never installed. The final reply contains the sound of the office fan, recorded from directly behind the microphone." },
     { id:14, title:"LOCAL BROADCAST LOG", rarity:"UNCOMMON", hidden:true, text:"RADIO SERVICE NOTE — The late-night station was removed from the building's receiver list years ago. It still appears between two empty frequencies. The signal becomes clearer when the office is empty." },
-    { id:15, title:"LOW-CLEARANCE REPORT", rarity:"RARE", hidden:true, text:"MAINTENANCE ADDENDUM — A recurring impact was recorded beneath the security desk whenever the monitor remained raised for extended periods. The technician recommended inspecting the cavity with a handheld lamp. The report was marked 'resolved' despite the inspection being cancelled." }
+    { id:15, title:"CUPCAKE INSPECTION REPORT", rarity:"RARE", hidden:true, text:"MAINTENANCE ADDENDUM — A recurring impact was recorded beneath the security desk whenever the monitor remained raised for extended periods. The technician recommended inspecting the cavity with a handheld lamp. The report was marked 'resolved' despite the inspection being cancelled." }
   ];
   const rarityClass = { COMMON:"common", UNCOMMON:"uncommon", RARE:"rare", EPIC:"epic", LEGENDARY:"legendary" };
   const hiddenRecordIds = [5, 6, 7, 8];
   const CUSTOM_ENTITY_DEFS = [
     {key:"hush",name:"Hush",detail:"Side-hall crawler"},
     {key:"eyes",name:"The Eyes",detail:"Monitor stillness event"},
-    {key:"sleeper",name:"Chica's Cupcake",detail:"Under-desk presence"},
+    {key:"sleeper",name:"Chica's Cupcake",detail:"Staged desk-cavity cupcake animatronic"},
     {key:"moth",name:"Moth",detail:"Ceiling-vent intruder"},
     {key:"tallow",name:"Tallow",detail:"Flashlight exposure"},
     {key:"wicker",name:"The Wicker",detail:"Camera-frame threat"},
@@ -72,7 +72,7 @@
     usher: { title:"The Usher found an empty camera.", name:"THE USHER", text:"You lost the shape between feeds. It moved whenever you stopped watching its corridor.", tip:"Watch the camera feeds for a tall, rigid silhouette that changes location. Keep the correct channel selected until it retreats." },
     wicker: { title:"The frame went white.", name:"THE WICKER", text:"It stood perfectly still between camera frames. The flash came too late.", tip:"A dry shutter click means The Wicker is in the building. Find its camera and press F to flash it. It takes two flashes on Night 4 and three on Night 5." },
     eyes: { title:"It saw you move.", name:"THE EYES", text:"The static stopped. Five pupils fixed on the office. A faint mechanical scanning sweep began and continued until the eyes closed.", tip:"The static warning starts at two seconds on Night 1 and gets shorter on later nights. A continuous, softly sweeping mechanical sound means the Eyes are open: do not operate A/D, W, F, the camera keys, or Space. Wait for the scanning sound to stop before resuming. Moving the mouse to look around and inspecting ordinary office props are safe." },
-    underdesk: { title:"Something was waiting below.", name:"CHICA'S CUPCAKE", text:"The tapping became a scrape. You lowered the monitor, but not quickly enough to see what had been holding the desk from underneath.", tip:"Long camera sessions and extended looks up toward the ceiling vent wake Chica's Cupcake. When you hear tapping beneath the desk, lower the monitor, face forward, aim down below the desk, and tap F to drive it back with the flashlight." },
+    underdesk: { title:"Something was waiting below.", name:"CHICA'S CUPCAKE", text:"The tapping became a scrape. You lowered the monitor, but not quickly enough to see what had been holding the desk from underneath.", tip:"Long camera sessions and extended looks toward the ceiling vent wake Chica's Cupcake. When you hear tapping beneath the desk, lower the monitor, face forward, aim down and click or tap the cupcake to close its jaw and eyes one stage at a time." },
     attendant: { title:"The chair was not empty.", name:"THE ATTENDANT", text:"The auxiliary generator stopped. The figure in the camera feed crossed the last room without making a sound. When the lights returned, its place was empty and your chair was warm.", tip:"The Attendant advances through camera rooms while the auxiliary generator is offline. Keep the rear generator running; restoring it makes the figure retreat." },
     power: { title:"The building went dark.", name:"POWER FAILURE", text:"The monitor faded, then the desk fan slowed. Something moved in the silence that followed.", tip:"The base load never drops below one unit. Active systems compound on top of it; an illuminated auxiliary-load bar means the generator has stopped." }
   };
@@ -1790,7 +1790,7 @@
     sleeper:{
       behavior:"Chica's Cupcake gathers pressure while the monitor stays raised or while you spend too long looking toward the ceiling vent. Tapping beneath the desk signals that it is close.",
       response:"Face forward, look down beneath the desk and click or tap the cupcake. Each press closes its jaw and eyelids by one stage; close all stages before it fully wakes.",
-      evidence:"The Cupcake Inspection Report concerns impacts beneath the security desk and recommends inspecting the cavity with a handheld lamp. The report is unlocked after three successful repels.",recordId:15
+      evidence:"The Cupcake Inspection Report concerns impacts beneath the security desk and recommends inspecting the cavity with a handheld lamp. The report is unlocked after three successful staged closures.",recordId:15
     },
     eyes:{
       behavior:"The Eyes are an office-side anomaly. Their static warning starts at two seconds on Night 1 and shortens on later nights. When they open, a faint mechanical scanning sweep runs continuously; it stops when the Eyes close. Their pupils shift while they watch the office.",
