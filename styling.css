@@ -953,3 +953,24 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 .camera-panel{inset:2vh 2vw!important;left:0!important;top:0!important;bottom:0!important;transform:none!important;width:96vw!important;height:96vh!important;min-width:0!important;min-height:0!important;max-width:none!important;}
 .monitor-shell{grid-template-rows:28px minmax(0,1fr) 166px!important;}
 @media(max-width:760px){.camera-panel{inset:0!important;width:100vw!important;height:100dvh!important;}.monitor-shell{grid-template-rows:clamp(22px,4vh,34px) minmax(0,1fr) clamp(118px,22vh,176px)!important;}}
+
+
+/* Main terminal redesign: let the dining-room artwork carry the screen; remove the red boxed-card treatment. */
+.menu-screen{place-items:center start!important;background:#030605!important;}
+.menu-artwork{background-position:center center!important;filter:brightness(.9) contrast(1.08) saturate(.72)!important;}
+.menu-content{justify-self:start!important;align-self:center!important;margin:0 0 0 clamp(20px,6vw,96px)!important;width:min(570px,48vw)!important;max-height:94dvh!important;overflow-y:auto!important;padding:clamp(12px,2.2vh,24px) clamp(8px,1.4vw,18px)!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;text-align:left!important;}
+.menu-content .eyebrow{color:#b5a47d!important;letter-spacing:.22em!important;}
+.menu-content h1{font-size:clamp(48px,6.4vw,82px)!important;line-height:.9!important;letter-spacing:.11em!important;text-shadow:0 5px 24px #000!important;}
+.menu-content h1 span{color:#c4b080!important;text-shadow:0 0 22px #a98d5130!important;}
+.menu-content .subtitle{max-width:440px!important;color:#c1c8bd!important;font-size:13px!important;line-height:1.6!important;text-align:left!important;}
+.menu-content .menu-foot{text-align:left!important;color:#899386!important;}
+.menu-content .shift-card{background:linear-gradient(145deg,#1b2922ed,#080e0bf2)!important;border-color:#6d806f88!important;box-shadow:0 8px 28px #0008!important;}
+.menu-content .shift-card-primary{background:linear-gradient(145deg,#34483aed,#111d16f5)!important;border-color:#b9c4a1aa!important;}
+.menu-content .utility-card{background:linear-gradient(145deg,#131d18e8,#070b09ed)!important;border-color:#66766a88!important;}
+@media(max-width:760px){
+ .menu-screen{place-items:center!important;}
+ .menu-artwork{background-position:62% center!important;}
+ .menu-content{justify-self:center!important;align-self:center!important;margin:0!important;width:min(560px,94vw)!important;max-height:94dvh!important;padding:12px 10px!important;}
+ .menu-content h1{font-size:clamp(42px,12vw,68px)!important;margin:8px 0!important;}
+ .menu-content .subtitle{font-size:12px!important;margin-bottom:14px!important;}
+}
