@@ -40,6 +40,8 @@ jobs:
         run: node tests/eyes-playtest.mjs
       - name: Playtest Moth vent appearance and sealing
         run: node tests/moth-playtest.mjs
+      - name: Playtest Hush hall approach and shutter defense
+        run: node tests/hush-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Upload browser screenshots
