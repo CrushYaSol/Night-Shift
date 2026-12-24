@@ -35,7 +35,7 @@ try {
   await page.locator("#performanceSetting").selectOption("balanced");
   await page.waitForFunction(() => document.body.dataset.performance === "balanced");
   await page.screenshot({ path: "night-shift-settings-audit.png", animations: "disabled" });
-  await page.locator('#settingsModal [data-close="settingsModal"]').click();
+  await page.locator('#settingsModal .modal-done').click();
   await page.waitForSelector("#settingsModal[hidden]");
 
   phase = "field manual";
@@ -44,7 +44,7 @@ try {
   const manualCopy = await page.locator("#manualModal").innerText();
   if (/SPACE\s+VENT/i.test(manualCopy)) throw new Error("Field manual contains the misleading SPACE VENT instruction");
   await page.screenshot({ path: "night-shift-manual-audit.png", animations: "disabled" });
-  await page.locator('#manualModal [data-close="manualModal"]').click();
+  await page.locator('#manualModal .modal-done').click();
   await page.waitForSelector("#manualModal[hidden]");
 
   // Opening the entity gallery must not clock the player into a night.
@@ -168,6 +168,59 @@ try {
   if (!result.sceneLoaded || !result.canvasCount) throw new Error("3D scene/canvas did not initialize");
   if (result.tutorialVisible) throw new Error("Tutorial remained visible after completing it");
   if (result.endScreenVisible) throw new Error("The first-night play session ended unexpectedly");
+
+  phase = "mobile portrait and touch controls";
+  const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mobileErrors = [];
+  mobilePage.on("pageerror", error => mobileErrors.push(error.message));
+  mobilePage.on("console", message => { if (message.type() === "error") mobileErrors.push(message.text()); });
+  await mobilePage.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await mobilePage.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
+  await mobilePage.waitForSelector("#clockIn:visible", { timeout: 10000 });
+  await mobilePage.screenshot({ path: "night-shift-mobile-menu-audit.png", animations: "disabled" });
+  const mobileMenu = await mobilePage.evaluate(() => ({ viewport:[innerWidth,innerHeight], document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight], content:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON() }));
+  if (mobileMenu.document[0] > mobileMenu.viewport[0] + 2) throw new Error("Portrait menu creates horizontal overflow: " + JSON.stringify(mobileMenu));
+  await mobilePage.locator("#clockIn").click();
+  await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+  await mobilePage.waitForSelector("#shiftTitleCard", { timeout: 10000 });
+  await mobilePage.waitForTimeout(2600);
+  await mobilePage.waitForFunction(() => document.querySelector("#touchControls") && getComputedStyle(document.querySelector("#touchControls")).display !== "none", null, { timeout: 8000 });
+  const mobileControls = await mobilePage.evaluate(() => ({visible:getComputedStyle(document.querySelector("#touchControls")).display!=="none",buttons:[...document.querySelectorAll("[data-touch-action]")].map(x=>x.dataset.touchAction),viewport:[innerWidth,innerHeight],canvas:!!document.querySelector("#world canvas")}));
+  if (!mobileControls.visible || mobileControls.buttons.length < 6 || !mobileControls.canvas) throw new Error("Portrait touch controls or scene canvas are missing: " + JSON.stringify(mobileControls));
+  await mobilePage.screenshot({ path: "night-shift-mobile-office-audit.png", animations: "disabled" });
+  await mobilePage.locator("#world canvas").evaluate(el => {
+    const make=(type,x)=>new PointerEvent(type,{bubbles:true,pointerId:71,pointerType:"touch",clientX:x,clientY:420});
+    el.dispatchEvent(make("pointerdown",145));
+    window.dispatchEvent(make("pointermove",270));
+    el.dispatchEvent(make("pointerup",270));
+  });
+  await mobilePage.waitForTimeout(500);
+  const dragYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  if (Math.abs(dragYaw) < 4) throw new Error("Touch drag did not turn the office camera: " + dragYaw);
+  await mobilePage.locator('[data-touch-action="left"]').click();
+  await mobilePage.locator('[data-touch-action="monitor"]').click();
+  await mobilePage.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  const mobileCamera = await mobilePage.locator("#cameraPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],display:getComputedStyle(el).display}; });
+  if (mobileCamera.width < innerWidth*.95 || mobileCamera.height < innerHeight*.9) throw new Error("Portrait CCTV does not fit the viewport: " + JSON.stringify(mobileCamera));
+  await mobilePage.screenshot({ path: "night-shift-mobile-cctv-audit.png", animations: "disabled" });
+  await mobilePage.locator('[data-touch-action="flashlight"]').click();
+  await mobilePage.locator('[data-touch-action="monitor"]').click();
+  await mobilePage.waitForSelector("#cameraPanel[hidden]", { timeout: 8000 });
+  await mobilePage.locator('[data-touch-action="flashlight"]').click();
+  await mobilePage.waitForFunction(() => document.querySelector("#flashIndicator")?.classList.contains("on"), null, { timeout: 3000 });
+  await mobilePage.locator('[data-touch-action="flashlight"]').click();
+  await mobilePage.locator('[data-touch-action="generator"]').click();
+  await mobilePage.waitForTimeout(750);
+  const mobileGeneratorYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  if (Math.abs(mobileGeneratorYaw) < 145) throw new Error("Portrait BACK control did not turn toward the generator: " + mobileGeneratorYaw);
+  await mobilePage.locator('[data-touch-action="generator"]').click();
+  await mobilePage.waitForTimeout(800);
+  const mobileReturnYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
+  if (Math.abs(mobileReturnYaw) > 18) throw new Error("Portrait BACK control did not return to the desk: " + mobileReturnYaw);
+  if (mobileErrors.length) throw new Error("Mobile browser errors: " + mobileErrors.slice(0,8).join(" | "));
+  console.log("mobile interaction audit", {mobileMenu,mobileControls,dragYaw,mobileCamera,mobileGeneratorYaw,mobileReturnYaw});
+  await mobilePage.close();
+
   if (failures.length) throw new Error(failures.slice(0, 12).join("\n"));
   console.log(JSON.stringify({ status: "passed", url, result, browserErrors: failures }, null, 2));
 } catch (error) {
