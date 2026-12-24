@@ -3692,7 +3692,7 @@
 
   function serviceGenerator(){
     if(state!=="playing"||!eyesActionCheck())return;
-    generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimer=90-(Math.max(1,night)-1)*9;generatorCranking=false;generatorCrankElapsed=0;
+    generatorOn=true;generatorWarning=false;generatorLoadPenalty=false;generatorTimerMax=90-(Math.max(1,night)-1)*9;generatorTimer=generatorTimerMax;generatorCranking=false;generatorCrankElapsed=0;
     if(generatorRotor)generatorRotor.object3D.rotation.set(0,0,0);
     stopAssetLoop("generator_loop",.08);startAssetLoop("generator_loop",{bus:"sfx",gain:.12});
     if(!playAssetOneShot("generator_start",{gain:.72})){tone(145,.12,"triangle",.04,0,210);noise(.10,.025,0,760);}
