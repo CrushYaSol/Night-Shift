@@ -20,11 +20,10 @@
         "usher.glb",
         "tallow.glb",
         "wicker.glb",
-        "sleeper.glb",
         "eyes.glb",
         "attendant.glb"
       ],
-      "purpose": "Saved articulated animatronic mascot rigs and the secret Attendant model for gameplay, jumpscares, Custom Night, and the Entity Archive."
+      "purpose": "Saved articulated mascot rigs for gameplay, jumpscares, Custom Night, and the Entity Archive. Chica's Cupcake is built and animated procedurally in the office."
     },
     "animations": {
       "files": [
@@ -76,7 +75,7 @@
     "audio": "Synthesized fallback cues remain for missing audio assets.",
     "textures": "Original flat material colors remain if texture loading fails."
   },
-  "notes": "Keep the complete assets/ directory beside index.html, styling.css and coding.js. The vent seal requires looking directly at the ceiling grille; flashlight is only needed to inspect the dark interior. The newest animatronic texture pass uses separate costume velvet, chipped enamel, endoskeleton steel and ribbed bellows surfaces. The central caged ceiling lamp now provides a short-range office light pool; corridor fixtures remain intentionally dim so the flashlight is the only useful hall search light.",
+  "notes": "Keep the complete assets/ directory beside index.html, styling.css and coding.js. The vent seal requires looking directly at the ceiling grille; flashlight is only needed to inspect the dark interior. Chica's Cupcake replaces the retired under-desk Sleeper and is procedurally modeled with staged eyelid and jaw animation. The newest animatronic texture pass uses separate costume velvet, chipped enamel, endoskeleton steel and ribbed bellows surfaces. The central caged ceiling lamp now provides a short-range office light pool; corridor fixtures remain intentionally dim so the flashlight is the only useful hall search light.",
   "feedback": {
     "vent_seal": "Mechanical grille snap/rebound animation, pulsing green latch lamp, animated VENT SEALED status banner, and vent_seal.ogg playback."
   },
