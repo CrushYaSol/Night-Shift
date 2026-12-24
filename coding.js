@@ -994,7 +994,7 @@
       const shutter=aEntity(root,"a-entity",{position:`${side*5.78} ${SHUTTER_OPEN_Y} 0`},side===-1?"westShutterAssembly":"eastShutterAssembly");
       box(shutter,side===-1?"westShutterCore":"eastShutterCore","0 1.47 0",[.18,2.94,2.72],"#424b46",{metalness:.48,roughness:.62,shadow:true});
       box(shutter,side===-1?"westShutterInner":"eastShutterInner","0 1.41 .075",[.10,2.80,2.58],"#303a35",{metalness:.38});
-      const shutterFaceX=-side*.078,shutterRibX=-side*.094,shutterRailX=-side*.095;
+      const shutterFaceX=-side*.078,shutterRibX=-side*.094,shutterRailX=side*.095;
       for(let slat=0;slat<14;slat++){
         const y=.11+slat*.205;
         box(shutter,`${side===-1?"west":"east"}ShutterSlat${slat}`,`${shutterFaceX} ${y} .115`,[.028,.048,2.53],slat%2?"#68736c":"#56615a",{metalness:.62,roughness:.48});
@@ -3862,7 +3862,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.svg?v=nightshift-20261223-battery1")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.svg?v=nightshift-20261224-repair2")');}
 
   function boot(){
     window.addEventListener("error",event=>{
