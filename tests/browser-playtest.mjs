@@ -51,6 +51,8 @@ try {
   phase = "entity gallery";
   await page.locator("#openArchive").click();
   await page.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 15000 });
+  const galleryLayout = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight],close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabs:[...el.querySelectorAll("[data-gallery-tab]")].every(x=>x.getBoundingClientRect().width>0)}; });
+  if (galleryLayout.width < innerWidth*.9 || galleryLayout.height < innerHeight*.85 || !galleryLayout.tabs) throw new Error("Entity gallery UI does not fill its screen or expose its tabs: " + JSON.stringify(galleryLayout));
   await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
   await page.locator('[data-gallery-model="sleeper"]').click();
@@ -142,6 +144,11 @@ try {
   await page.mouse.move(720, 450);
   await page.waitForTimeout(650);
 
+  const mutedBefore = await page.evaluate(() => document.body.classList.contains("muted"));
+  await page.keyboard.press("m");
+  if (await page.evaluate(() => document.body.classList.contains("muted")) === mutedBefore) throw new Error("M did not toggle sound");
+  await page.keyboard.press("m");
+  if (await page.evaluate(() => document.body.classList.contains("muted")) !== mutedBefore) throw new Error("M did not restore the previous sound state");
   const helpText = await page.locator("#keyHint").textContent();
   if (!helpText.includes("SPACE SEAL VENT") || !helpText.includes("HOLD F FULLSCREEN")) throw new Error("Gameplay keybind help is missing the corrected vent/fullscreen instructions: " + helpText);
 
