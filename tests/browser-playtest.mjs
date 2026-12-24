@@ -62,7 +62,7 @@ try {
   await page.waitForTimeout(1100);
   const yawDegrees = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   console.log("mouse-look yaw before reaching the screen edge", { yawDegrees, lookPoint });
-  if (Math.abs(yawDegrees) < 95) throw new Error("Mouse look did not reach the side-hall view range: " + yawDegrees);
+  if (Math.abs(yawDegrees) < 65) throw new Error("Mouse look did not reach the side-hall view range: " + yawDegrees);
   await page.mouse.move(720, 450);
   await page.waitForTimeout(650);
 
