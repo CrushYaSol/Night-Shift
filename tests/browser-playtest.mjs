@@ -99,6 +99,8 @@ try {
   await page.waitForFunction(() => document.fullscreenElement === document.querySelector("#game"), null, { timeout: 5000 });
   const galleryFullscreen = await page.locator("#modelGalleryPanel").evaluate(el => { const r=el.getBoundingClientRect(); return {visible:!el.hidden && getComputedStyle(el).display!=="none",close:getComputedStyle(document.querySelector("#closeModelGallery")).display,tabCount:[...el.querySelectorAll("[data-gallery-tab]")].filter(x=>x.getBoundingClientRect().width>0).length,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:[innerWidth,innerHeight]}; });
   if (!galleryFullscreen.visible || galleryFullscreen.close === "none" || galleryFullscreen.tabCount < 2 || galleryFullscreen.rect.x < 0 || galleryFullscreen.rect.y < 0 || galleryFullscreen.rect.x+galleryFullscreen.rect.width > galleryFullscreen.viewport[0]+2 || galleryFullscreen.rect.y+galleryFullscreen.rect.height > galleryFullscreen.viewport[1]+2) throw new Error("Entity archive UI disappeared or clipped in fullscreen: " + JSON.stringify(galleryFullscreen));
+  const galleryModelBounds = await page.locator("#world").evaluate(el => {const THREE=AFRAME.THREE;const names=["gallery-hush","gallery-moth","gallery-usher","gallery-tallow","gallery-wicker","gallery-chicas-cupcake","gallery-eyes"];return names.map(name=>{const model=el.object3D.getObjectByName(name);if(!model||!model.visible)return {name,visible:false};model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());return {name,visible:true,height:+s.y.toFixed(2),width:+s.x.toFixed(2),minY:+b.min.y.toFixed(2)};});});
+  if(galleryModelBounds.some(x=>!x.visible||x.height>2.35||x.width>2.05||x.minY<.2||x.minY>.7))throw new Error("Entity gallery models are not framed on their display stands: "+JSON.stringify(galleryModelBounds));
   await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled", timeout: 15000 });
   await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f");
   await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
@@ -141,10 +143,11 @@ try {
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
   for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
-  await page.mouse.move(720, 100);
-  await page.waitForTimeout(700);
+  await page.mouse.move(720, 220);
+  await page.waitForTimeout(1500);
   const ventViewLabel = await page.locator("#viewName").textContent();
-  if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + ventViewLabel);
+  const ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
+  if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + JSON.stringify({ventViewLabel,ventPitch}));
   await page.keyboard.press("Space");
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "7 / 7", null, { timeout: 5000 });
   const ventSealCue = await page.locator("#ventSealIndicator").evaluate(el => el.object3D.visible);
@@ -385,7 +388,13 @@ try {
   await mobilePage.screenshot({ path: "night-shift-mobile-gallery-audit.png", animations: "disabled" });
   await mobilePage.locator("#closeModelGallery").click();
   await mobilePage.waitForSelector("#menu:not([hidden])", { timeout: 5000 });
+  await mobilePage.setViewportSize({width:844,height:390});
+  await mobilePage.waitForTimeout(250);
+  const mobileLandscape = await mobilePage.evaluate(() => ({viewport:[innerWidth,innerHeight],document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],menu:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON()}));
+  if(mobileLandscape.document[0]>mobileLandscape.viewport[0]+2||mobileLandscape.document[1]>mobileLandscape.viewport[1]+2)throw new Error("Landscape menu overflows the mobile viewport: "+JSON.stringify(mobileLandscape));
+  await mobilePage.screenshot({path:"night-shift-mobile-landscape-menu-audit.png",animations:"disabled"});
   if (await mobilePage.locator("#shiftTitleCard").count()) throw new Error("Mobile entity gallery unexpectedly started a night");
+  await mobilePage.setViewportSize({width:390,height:844});
   await mobilePage.locator("#clockIn").click();
   await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
   await mobilePage.waitForSelector("#shiftTitleCard", { timeout: 10000 });
