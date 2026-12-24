@@ -75,7 +75,7 @@ try {
 
   await page.screenshot({ path: "night-shift-settings-audit.png", animations: "disabled" });
   await page.locator('#settingsModal .modal-done').click();
-  await page.waitForSelector("#settingsModal[hidden]");
+  await page.waitForFunction(() => document.querySelector("#settingsModal")?.hidden === true, null, { timeout: 8000 });
 
   phase = "field manual";
   await page.locator("#openManual").click();
@@ -84,7 +84,7 @@ try {
   if (/SPACE\s+VENT/i.test(manualCopy)) throw new Error("Field manual contains the misleading SPACE VENT instruction");
   await page.screenshot({ path: "night-shift-manual-audit.png", animations: "disabled" });
   await page.locator('#manualModal .modal-done').click();
-  await page.waitForSelector("#manualModal[hidden]");
+  await page.waitForFunction(() => document.querySelector("#manualModal")?.hidden === true, null, { timeout: 8000 });
 
   // Opening the entity gallery must not clock the player into a night.
   phase = "entity gallery";
@@ -308,7 +308,7 @@ try {
   await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
   phase = "CCTV close and generator return";
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.waitForFunction(() => Math.abs(document.querySelector("#cameraRig").object3D.position.z) < .08, null, { timeout: 5000 });
   await page.keyboard.down("s");
   await page.waitForTimeout(180);
@@ -364,7 +364,7 @@ try {
   if (mobileSettings.width > innerWidth || mobileSettings.height > innerHeight) throw new Error("Mobile settings modal exceeds the portrait viewport: " + JSON.stringify(mobileSettings));
   await mobilePage.screenshot({ path: "night-shift-mobile-settings-audit.png", animations: "disabled" });
   await mobilePage.locator("#settingsModal .modal-done").click();
-  await mobilePage.waitForSelector("#settingsModal[hidden]");
+  await mobilePage.waitForFunction(() => document.querySelector("#settingsModal")?.hidden === true, null, { timeout: 8000 });
   await mobilePage.locator("#openArchive").click();
   await mobilePage.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 10000 });
   const mobileGallery = await mobilePage.locator("#modelGalleryPanel").evaluate(el => {const r=el.getBoundingClientRect();return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight]};});
@@ -401,7 +401,7 @@ try {
   await mobilePage.screenshot({ path: "night-shift-mobile-cctv-audit.png", animations: "disabled" });
   await mobilePage.locator('[data-touch-action="flashlight"]').click();
   await mobilePage.locator('[data-touch-action="monitor"]').click();
-  await mobilePage.waitForSelector("#cameraPanel[hidden]", { timeout: 8000 });
+  await mobilePage.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 8000 });
   await mobilePage.locator('[data-touch-action="flashlight"]').click();
   await mobilePage.waitForFunction(() => document.querySelector("#flashIndicator")?.classList.contains("on"), null, { timeout: 3000 });
   await mobilePage.locator('[data-touch-action="flashlight"]').click();

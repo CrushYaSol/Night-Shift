@@ -39,7 +39,7 @@ try {
   await page.screenshot({ path: "night-shift-tallow-warning.png", animations: "disabled" });
 
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.keyboard.press("f");
   await page.waitForFunction(() => !document.querySelector("#flashIndicator")?.classList.contains("on"), null, { timeout: 3000 });
   await page.waitForTimeout(2300);

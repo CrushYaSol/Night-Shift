@@ -23,6 +23,8 @@ try {
   await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
   await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
   await page.waitForTimeout(2600);
+  const initialAuxLoad = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
+  if (initialAuxLoad > 10) throw new Error("Auxiliary load bar should start nearly empty while reserve is full: " + initialAuxLoad);
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
 
@@ -44,6 +46,8 @@ try {
   }
   if (!channelFound) throw new Error("The Attendant never appeared on its camera route: generator=" + await page.locator("#generatorReadout").textContent());
   await page.waitForFunction(() => document.querySelector("#generatorReadout")?.textContent.includes("OFFLINE"), null, { timeout: 65000 });
+  const offlineAuxLoad = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
+  if (offlineAuxLoad < 95) throw new Error("Auxiliary load bar did not fill when the generator went offline: " + offlineAuxLoad);
 
   // Wait for the Attendant to leave Loading Dock and advance to the next camera room.
   const movementDeadline = Date.now() + 5000;
@@ -62,7 +66,7 @@ try {
   await page.screenshot({ path: "night-shift-attendant-advancing.png", animations: "disabled" });
 
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.keyboard.down("s");
   await page.waitForTimeout(650);
   await page.locator("#generatorHitbox").dispatchEvent("mousedown", { button: 0, bubbles: true });
@@ -71,6 +75,8 @@ try {
   await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 })));
   await page.keyboard.up("s");
   await page.waitForFunction(() => !document.querySelector("#generatorReadout")?.textContent.includes("OFFLINE"), null, { timeout: 5000 });
+  const restoredAuxLoad = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
+  if (restoredAuxLoad > 5) throw new Error("Auxiliary load bar did not empty after generator recovery: " + restoredAuxLoad);
   await page.waitForTimeout(8200);
 
   await page.keyboard.press("w");

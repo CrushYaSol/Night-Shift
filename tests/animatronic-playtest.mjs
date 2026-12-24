@@ -53,7 +53,7 @@ try {
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
   await page.waitForTimeout(10700);
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#cameraPanel[hidden]", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.mouse.move(720, 820);
   await page.waitForTimeout(250);
 

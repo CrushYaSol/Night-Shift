@@ -3636,15 +3636,16 @@
     }
     const readout=$("generatorReadout");
     const reserve=generatorOn?clamp(generatorTimer/Math.max(1,generatorTimerMax),0,1):0;
+    const auxiliaryLoad=1-reserve;
     const fill=$("generatorLoadFill");
-    if(fill)fill.style.width=`${reserve*100}%`;
+    if(fill)fill.style.setProperty("width",`${auxiliaryLoad*100}%`,"important");
     if(readout){
       readout.hidden=isTutorial;
       readout.textContent=generatorLoadPenalty?"AUX GENERATOR OFFLINE · MAIN LOAD INCREASED":generatorWarning?`AUX RESERVE LOW · ${Math.ceil(generatorTimer)}s`:`AUX RESERVE · ${Math.ceil(generatorTimer)}s`;
       readout.classList.toggle("warning",generatorWarning||generatorLoadPenalty);
     }
     const bar=$("generatorLoad");
-    if(bar){bar.classList.toggle("warning",generatorWarning);bar.classList.toggle("offline",generatorLoadPenalty);bar.title=generatorLoadPenalty?"Auxiliary generator offline; main power drain increased":"Auxiliary generator reserve; drains toward zero";}
+    if(bar){bar.classList.toggle("warning",generatorWarning);bar.classList.toggle("offline",generatorLoadPenalty);bar.title=generatorLoadPenalty?"Auxiliary load maxed; main power drain increased":"Auxiliary load rises as generator reserve runs down";}
   }
   function faceGenerator(){
     if(state!=="playing"||cameraOpen||generatorFacing||!eyesActionCheck())return;
@@ -3704,9 +3705,14 @@
     updateGeneratorCrank(delta);
     if(isTutorial)return;
     generatorTimer-=delta;
-    if(generatorTimer<=10&&!generatorWarning&&generatorOn){generatorWarning=true;tone(92,.22,"sine",.035);}
+    if(generatorTimer<=10&&!generatorWarning&&generatorOn){generatorWarning=true;tone(92,.22,"sine",.035);updateGeneratorVisuals();}
     if(generatorTimer<=0&&generatorOn){generatorTimer=0;generatorOn=false;generatorWarning=false;generatorLoadPenalty=true;stopAssetLoop("generator_loop",.35);if(!playAssetOneShot("generator_start",{gain:.35}))noise(.25,.055,0,460);tone(54,.42,"sawtooth",.045,0,31);updateGeneratorVisuals();updateHUD();}
-    else if(generatorWarning&&Math.floor(generatorTimer*2)!==Math.floor((generatorTimer+delta)*2))updateGeneratorVisuals();
+    else {
+      const reserve=generatorOn?clamp(generatorTimer/Math.max(1,generatorTimerMax),0,1):0;
+      const fill=$("generatorLoadFill");
+      if(fill)fill.style.setProperty("width",`${(1-reserve)*100}%`,"important");
+      if(Math.floor(generatorTimer)!==Math.floor(generatorTimer+delta))updateGeneratorVisuals();
+    }
   }
   function setFanState(on){fanOn=on;if(fanRotor)fanRotor.dataset.on=on?"true":"false";}
   function updateDoorPositions(){
@@ -3872,7 +3878,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.svg?v=nightshift-audit-v10")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.svg?v=nightshift-audit-v11")');}
 
   function boot(){
     window.addEventListener("error",event=>{
