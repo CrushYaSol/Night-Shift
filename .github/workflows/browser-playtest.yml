@@ -34,6 +34,11 @@ jobs:
           echo "Timed out waiting for the current Pages build"; exit 1
       - name: Play the published game
         run: node tests/browser-playtest.mjs
+      - name: Playtest mobile portrait, landscape, and touch drag
+        if: always()
+        run: node tests/mobile-playtest.mjs
+        env:
+          GAME_URL: https://crushyasol.github.io/night-shift/
       - name: Playtest Chica's Cupcake staged wake and closure
         if: always()
         run: node tests/animatronic-playtest.mjs
