@@ -42,8 +42,8 @@ if (await mobilePage.locator("#shiftTitleCard").count()) throw new Error("Mobile
 await mobilePage.setViewportSize({width:390,height:844});
 await mobilePage.locator("#clockIn").click();
 await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
-await mobilePage.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-await mobilePage.waitForTimeout(2600);
+await mobilePage.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+await mobilePage.waitForTimeout(450);
 await mobilePage.waitForFunction(() => document.querySelector("#touchControls") && getComputedStyle(document.querySelector("#touchControls")).display !== "none", null, { timeout: 8000 });
 const mobileControls = await mobilePage.evaluate(() => ({visible:getComputedStyle(document.querySelector("#touchControls")).display!=="none",buttons:[...document.querySelectorAll("[data-touch-action]")].map(x=>x.dataset.touchAction),viewport:[innerWidth,innerHeight],canvas:!!document.querySelector("#world canvas")}));
 if (!mobileControls.visible || mobileControls.buttons.length < 6 || !mobileControls.canvas) throw new Error("Portrait touch controls or scene canvas are missing: " + JSON.stringify(mobileControls));
