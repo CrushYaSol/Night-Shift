@@ -109,7 +109,7 @@
   let cameraRenderTargets={}, cameraRenderCameras={}, cameraFallbackTextures={}, cameraViewSpecs={}, cameraRenderTested=new Set(), cameraRenderFallback=new Set(), cameraRenderAttempts={}, cameraRenderFallbackAt={}, monitorMapHits=[], monitorZoom=0, monitorZoomTarget=0, monitorFlashUntil=0, monitorSignalGlitchUntil=0, lastCameraRender=0, lastCameraPanelCopy=0, cameraPanelPixelBuffer=null, cameraPanelImageData=null;
   let galleryRoot=null, galleryModels={}, galleryCurrent=null, galleryCurrentKey="hush", galleryDrag=false, galleryLastX=0, galleryLastY=0, galleryBigPedestal=null, galleryRing=null, gallerySmallPedestals=[];
   let galleryReelPlaying=false, galleryReelStart=0, galleryReelDuration=3000, galleryReelModel=null, galleryReelBase=null;
-  let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventSealStartedAt=0, lastVentPulseAt=0;
+  let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventStatusLight=null, ventSealStartedAt=0, lastVentPulseAt=0, ventAnimationFrame=0;
   const hallwayLights = [];
   const cameraRoomMotion={stageCurtains:[],backstageCostumes:[],diningBalloons:[],kitchenPans:[],kitchenSteam:[],arcadeScreens:[],loadingBeacons:[],storageHanging:[]};
   let nextCctvGlitchAt=0,cctvGlitchUntil=0;
@@ -1124,8 +1124,10 @@
     ventCover.classList.add("clickable");ventCover.dataset.action="vent";interactiveEls.vent=ventCover;
     ventCover.object3D.rotation.x=0;ventCover.object3D.visible=false;
     // Flush rectangular indicator beside the vent; no loose ball on the ceiling.
-    ventSealIndicator=box(root,"ventSealIndicator","1.02 3.565 -2.67",[.14,.025,.045],"#473b2b",{emissive:"#8b4d2e",emissiveIntensity:.08});
-    const ventGlow=pointLight(root,"ventEmergency","0 3.38 -2.05","#986d42",0,2.8);ventGlow.dataset.role="vent-glow";
+    box(root,"ventIndicatorHousing","1.02 3.565 -2.67",[.25,.075,.12],"#242b26",{metalness:.52});
+    ventSealIndicator=box(root,"ventSealIndicator","1.02 3.565 -2.595",[.17,.042,.025],"#d49a4c",{emissive:"#d17a2d",emissiveIntensity:.72});
+    ventSealIndicator.dataset.state="open";
+    ventStatusLight=pointLight(root,"ventEmergency","1.02 3.55 -2.48","#d18a42",.28,1.15);ventStatusLight.dataset.role="vent-glow";
     buildStageSet();
     buildBackstageRoom();
     buildKitchenRoom();
@@ -2956,7 +2958,7 @@
   let shutterAnimationFrames={west:0,east:0};
   function animateShutter(shutter,closed){
     if(!shutter)return;
-    const side=shutter===leftShutter?"west":"east",start=shutter.object3D.position.y,target=closed?0:SHUTTER_OPEN_Y,started=performance.now(),duration=230;
+    const side=shutter===leftShutter?"west":"east",start=shutter.object3D.position.y,target=closed?0:SHUTTER_OPEN_Y,started=performance.now(),duration=settings.reduceMotion?1:430;
     if(shutterAnimationFrames[side])cancelAnimationFrame(shutterAnimationFrames[side]);
     const step=now=>{
       const p=clamp((now-started)/duration,0,1),ease=1-Math.pow(1-p,3);
@@ -3141,21 +3143,49 @@
       else {tone(510,.045,"sine",.018);}
     }else{tone(190,.07,"triangle",.025);}
   }
+  function animateVentCover(closed){
+    if(!ventCover)return;
+    if(ventAnimationFrame)cancelAnimationFrame(ventAnimationFrame);
+    const startY=ventCover.object3D.position.y,startX=ventCover.object3D.rotation.x;
+    const targetY=closed?3.98:3.76,targetX=closed?-.34:0;
+    const started=performance.now(),duration=settings.reduceMotion?1:560;
+    if(closed)ventCover.object3D.visible=true;
+    const step=now=>{
+      const p=clamp((now-started)/duration,0,1),ease=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      ventCover.object3D.position.y=startY+(targetY-startY)*ease;
+      ventCover.object3D.rotation.x=startX+(targetX-startX)*ease;
+      ventCover.object3D.rotation.z=closed?.018*ease:.018*(1-ease);
+      if(p<1)ventAnimationFrame=requestAnimationFrame(step);
+      else{ventAnimationFrame=0;if(!closed)ventCover.object3D.visible=false;}
+    };
+    ventAnimationFrame=requestAnimationFrame(step);
+  }
+  function setVentStatus(closed){
+    if(ventSealIndicator){
+      ventSealIndicator.dataset.state=closed?"sealed":"open";
+      ventSealIndicator.setAttribute("material",closed
+        ?"color:#a8e6a7;emissive:#8bdb91;emissiveIntensity:2.35"
+        :"color:#d49a4c;emissive:#d17a2d;emissiveIntensity:.72");
+      ventSealIndicator.object3D.scale.setScalar(closed?1.12:1);
+    }
+    if(ventStatusLight){
+      const light=ventStatusLight.components?.light?.light;
+      if(light){light.color.set(closed?"#83d59a":"#d18a42");light.intensity=closed?.9:.28;}
+    }
+  }
   function sealVent(){
     if(state!=="playing"||!eyesActionCheck())return false;
     if(cameraOpen||!isLookingAtVent()||view!=="vent")return false;
     if(!mothActive&&!isTutorial)return false;
     mothActive=false;ventSealed=true;mothVersion++;mothMovementStep=0;ventSealStartedAt=performance.now()/1000;
-    // The grille visibly drops into its frame; the impact, latch and small physical lamp confirm the seal.
-    if(ventCover){ventCover.object3D.visible=true;ventCover.object3D.position.y=3.98;ventCover.object3D.rotation.x=-.34;ventCover.object3D.rotation.z=.018;}
-    if(ventSealIndicator){ventSealIndicator.object3D.visible=true;ventSealIndicator.object3D.scale.setScalar(1.5);ventSealIndicator.setAttribute("material","color:#a8e6a7;emissive:#8bdb91;emissiveIntensity:2.35");}
+    // The cover travels down into its frame; a permanently visible amber/green status lamp shows open/sealed.
+    animateVentCover(true);setVentStatus(true);
     if(!playAssetOneShot("vent_seal",{gain:.94})){tone(94,.24,"square",.10,0,38);noise(.24,.075,0,620);tone(245,.13,"triangle",.04,0,112);}
     if(isTutorial&&tutorialStep===5){tutorialFlags.vent=true;advanceTutorial();}
     else {
       queueGameEvent(()=>{
         ventSealed=false;
-        if(ventCover){ventCover.object3D.visible=false;ventCover.object3D.position.y=3.98;ventCover.object3D.rotation.x=-.34;ventCover.object3D.rotation.z=.018;}
-        if(ventSealIndicator){ventSealIndicator.setAttribute("material","color:#473b2b;emissive:#8b4d2e;emissiveIntensity:.08");ventSealIndicator.object3D.scale.setScalar(1);}
+        animateVentCover(false);setVentStatus(false);
         if(state==="playing"&&!isTutorial){
           const retryDelay=Math.max(30000,rand(36000,45000)-(night-3)*2800);
           scheduleMoth(retryDelay);
@@ -3914,7 +3944,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v24")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v25")');}
 
   function boot(){
     window.addEventListener("error",event=>{
