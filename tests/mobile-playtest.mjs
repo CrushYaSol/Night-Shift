@@ -10,6 +10,11 @@ mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, devi
 const mobileErrors = [];
 mobilePage.on("pageerror", error => mobileErrors.push(error.message));
 mobilePage.on("console", message => { if (message.type() === "error") mobileErrors.push(message.text()); });
+await mobilePage.addInitScript(() => localStorage.setItem("nightShift3D_progress_v1", JSON.stringify({
+  night:5,completedNights:[1,2,3,4,5],discovered:Array.from({length:16},(_,i)=>i),
+  deathLessons:[],customNightLevels:{hush:0,eyes:0,sleeper:0,moth:0,tallow:0,wicker:0,usher:0,attendant:0},
+  customNightWins:0,customNightBest:0
+})));
 await mobilePage.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
 await mobilePage.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
 await mobilePage.waitForSelector("#clockIn:visible", { timeout: 10000 });
@@ -41,8 +46,9 @@ if(mobileLandscape.document[0]>mobileLandscape.viewport[0]+2||mobileLandscape.do
 await mobilePage.screenshot({path:"night-shift-mobile-landscape-menu-audit.png",animations:"disabled"});
 if (await mobilePage.locator("#shiftTitleCard").count()) throw new Error("Mobile entity gallery unexpectedly started a night");
 await mobilePage.setViewportSize({width:390,height:844});
-await mobilePage.locator("#clockIn").click();
-await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+await mobilePage.locator("#customNightCard").click();
+await mobilePage.waitForSelector("#customNightPanel:not([hidden])", {timeout:8000});
+await mobilePage.locator("#startCustomNight").click();
 await mobilePage.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
 await mobilePage.waitForTimeout(450);
 await mobilePage.waitForFunction(() => document.querySelector("#touchControls") && getComputedStyle(document.querySelector("#touchControls")).display !== "none", null, { timeout: 8000 });
