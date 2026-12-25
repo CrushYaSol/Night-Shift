@@ -2,10 +2,11 @@ import { chromium } from "playwright";
 
 const url = process.env.GAME_URL || "https://crushyasol.github.io/night-shift/";
 const browser = await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader"]});
+let mobilePage = null;
 let phase = "mobile setup";
 try {
 phase = "mobile portrait and touch controls";
-const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const mobileErrors = [];
 mobilePage.on("pageerror", error => mobileErrors.push(error.message));
 mobilePage.on("console", message => { if (message.type() === "error") mobileErrors.push(message.text()); });
@@ -67,6 +68,9 @@ await touchSession.detach();
 await mobilePage.waitForTimeout(500);
 const dragYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
 if (Math.abs(dragYaw) < 2) throw new Error("Touch drag did not turn the office camera: " + dragYaw);
+const postDragControls=await mobilePage.evaluate(()=>{const el=document.querySelector('[data-touch-action="left"]');return {state:document.body.dataset.gameState,body:[...document.body.classList],control:el?.getBoundingClientRect().toJSON(),group:el?.parentElement?.getBoundingClientRect().toJSON(),nav:document.querySelector("#touchControls")?.getBoundingClientRect().toJSON(),styles:el?{display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,parentDisplay:getComputedStyle(el.parentElement).display,navDisplay:getComputedStyle(document.querySelector("#touchControls")).display}:null};});
+console.log("touch controls after camera drag",postDragControls);
+await mobilePage.screenshot({path:"night-shift-mobile-after-drag.png",timeout:5000,animations:"disabled"});
 await tapTouchAction("left");
 await tapTouchAction("monitor");
 await mobilePage.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
@@ -98,7 +102,7 @@ await mobilePage.close();
   console.log("Standalone mobile portrait/landscape and touch-drag audit passed.");
 } catch (error) {
   console.error("MOBILE PLAYTEST FAILED · "+phase,error);
-  await mobilePage.screenshot({path:"night-shift-mobile-failure.png",timeout:5000,animations:"disabled"}).catch(()=>{});
+  if(mobilePage)await mobilePage.screenshot({path:"night-shift-mobile-failure.png",timeout:5000,animations:"disabled"}).catch(()=>{});
   process.exitCode=1;
 } finally {
   await browser.close();
