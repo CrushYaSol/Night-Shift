@@ -1742,7 +1742,6 @@
       usher:animatronicRigs.usherModel?.model,
       tallow:animatronicRigs.tallowModel?.model,
       wicker:animatronicRigs.wickerModel?.model,
-      sleeper:underDeskRoot?.object3D,
       eyes:eyesOpenGroup?.object3D,
       ...(hasAllLore()?{attendant:animatronicRigs.attendantModel?.model}: {})
     };
@@ -1758,6 +1757,7 @@
     }
     selectGalleryModel("all");
     ["hush","moth","usher","tallow","wicker","eyes",...(hasAllLore()?["attendant"]:[])].forEach(loadGalleryGLB);
+    loadGalleryGLB("sleeper");
   }
   const galleryDescriptions={
     hush:"Porcelain-faced hall mascot · long ears · exposed neck actuators",
@@ -3971,7 +3971,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v49")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v50")');}
 
   function boot(){
     window.addEventListener("error",event=>{
