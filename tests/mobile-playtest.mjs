@@ -12,7 +12,7 @@ mobilePage.on("pageerror", error => mobileErrors.push(error.message));
 mobilePage.on("console", message => { if (message.type() === "error") mobileErrors.push(message.text()); });
 await mobilePage.addInitScript(() => localStorage.setItem("nightShift3D_progress_v1", JSON.stringify({
   night:5,completedNights:[1,2,3,4,5],discovered:Array.from({length:16},(_,i)=>i),
-  deathLessons:[],customNightLevels:{hush:0,eyes:0,sleeper:0,moth:0,tallow:0,wicker:0,usher:0,attendant:0},
+  deathLessons:[],customNightLevels:{hush:1,eyes:0,sleeper:0,moth:0,tallow:0,wicker:0,usher:0,attendant:0},
   customNightWins:0,customNightBest:0
 })));
 await mobilePage.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
