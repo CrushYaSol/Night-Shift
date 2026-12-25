@@ -2430,7 +2430,7 @@
         else if(galleryCurrentKey==="all"){Object.values(galleryModels).filter(m=>m.visible).forEach(m=>{m.rotation.y+=dx*.012;m.rotation.x=clamp(m.rotation.x+dy*.008,-.24,.24);});}
         return;
       }
-      if(e.pointerType==="touch"&&touchLookPointerId===e.pointerId&&state==="playing"&&!cameraOpen){
+      if(e.pointerType==="touch"&&touchLookPointerId===e.pointerId&&touchLookIdentifier===null&&state==="playing"&&!cameraOpen){
         const dx=e.clientX-touchLookLastX,dy=e.clientY-touchLookLastY;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
         applyTouchLook(dx,dy);
         e.preventDefault();return;
