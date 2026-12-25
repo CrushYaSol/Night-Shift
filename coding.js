@@ -95,7 +95,7 @@
   let storageDoorGroup = null, diningDoorGroup = null, storageDoorOpen = false, diningDoorOpen = false;
   let underDeskRoot=null, underDeskEyes=[], underDeskClaws=[], cupcakeJaw=null,cupcakeEyes=[],cupcakeLids=[],deskExposure=0,deskThreatStage=0,deskThreatCooldownUntil=0,deskRepels=0,deskThreatSoundAt=0;
   let galleryTab="models",galleryPreviousBackground=null,galleryPreviousCamera=null;
-  let touchLookPointerId=null,touchLookLastX=0,touchLookLastY=0,fKeyDownAt=0,fLongPressed=false;
+  let touchLookPointerId=null,touchLookIdentifier=null,touchLookLastX=0,touchLookLastY=0,fKeyDownAt=0,fLongPressed=false;
   let fanClicks = 0, clockClicks = 0, rareSightings = 0, armedEgg = false, discovered = [], deathLessons = [], completedNights = [];
   let finishedWeek = false, afterAction = "menu", tutorialStep = 0, tutorialChannels = new Set(), tutorialFlags = {left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};
   let customNightLevels={...DEFAULT_CUSTOM_LEVELS},customNightRunLevels={...DEFAULT_CUSTOM_LEVELS},customNightActive=false,customNightWins=0,customNightBest=0;
@@ -1911,7 +1911,7 @@
     const THREE=window.AFRAME.THREE;
     model.updateMatrixWorld(true);
     let bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-    const factor=Math.min(targetHeight/Math.max(.01,size.y),maxWidth/Math.max(.01,size.x),maxDepth/Math.max(.01,size.z),1.0);
+    const factor=Math.min(targetHeight/Math.max(.01,size.y),maxWidth/Math.max(.01,size.x),maxDepth/Math.max(.01,size.z));
     model.scale.multiplyScalar(factor);model.updateMatrixWorld(true);
     bounds=new THREE.Box3().setFromObject(model);
     const center=bounds.getCenter(new THREE.Vector3());
@@ -2380,6 +2380,29 @@
   }
   function bindMouseLook(canvas) {
     if(!canvas||canvas.dataset.mouseBound)return;canvas.dataset.mouseBound="1";
+    canvas.style.touchAction="none";
+    const canTouchLook=()=>state==="playing"&&!cameraOpen&&$("modelGalleryPanel").hidden&&$("settingsModal").hidden&&$("manualModal").hidden;
+    const applyTouchLook=(dx,dy)=>{
+      if(generatorFacing){if(Math.abs(dx)>8&&!generatorCranking){generatorKeyHeld=false;returnFromGenerator();}return;}
+      if(generatorReturning)return;
+      const dragScale=(0.22+settings.sensitivity/100*0.30);
+      parallaxTargetYaw=clamp(parallaxTargetYaw-dx*dragScale,-78,78);
+      parallaxTargetPitch=clamp(parallaxTargetPitch+dy*dragScale,-36,72);
+    };
+    canvas.addEventListener("touchstart",e=>{
+      if(!canTouchLook()||!e.changedTouches.length)return;
+      const touch=e.changedTouches[0];touchLookIdentifier=touch.identifier;touchLookLastX=touch.clientX;touchLookLastY=touch.clientY;
+    },{passive:true});
+    canvas.addEventListener("touchmove",e=>{
+      if(touchLookIdentifier===null||!canTouchLook())return;
+      const touch=[...e.changedTouches].find(item=>item.identifier===touchLookIdentifier);
+      if(!touch)return;
+      const dx=touch.clientX-touchLookLastX,dy=touch.clientY-touchLookLastY;touchLookLastX=touch.clientX;touchLookLastY=touch.clientY;
+      applyTouchLook(dx,dy);e.preventDefault();
+    },{passive:false});
+    const finishTouch=()=>{touchLookIdentifier=null;};
+    canvas.addEventListener("touchend",finishTouch,{passive:true});
+    canvas.addEventListener("touchcancel",finishTouch,{passive:true});
     canvas.addEventListener("pointerdown",e=>{
       if(e.pointerType==="touch"&&state==="playing"&&!cameraOpen&&$("modelGalleryPanel").hidden&&$("settingsModal").hidden&&$("manualModal").hidden){
         touchLookPointerId=e.pointerId;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
@@ -2399,11 +2422,7 @@
       }
       if(e.pointerType==="touch"&&touchLookPointerId===e.pointerId&&state==="playing"&&!cameraOpen){
         const dx=e.clientX-touchLookLastX,dy=e.clientY-touchLookLastY;touchLookLastX=e.clientX;touchLookLastY=e.clientY;
-        if(generatorFacing){if(Math.abs(dx)>8&&!generatorCranking){generatorKeyHeld=false;returnFromGenerator();}return;}
-        if(generatorReturning)return;
-        const dragScale=(0.22+settings.sensitivity/100*0.30);
-        parallaxTargetYaw=clamp(parallaxTargetYaw-dx*dragScale,-78,78);
-        parallaxTargetPitch=clamp(parallaxTargetPitch+dy*dragScale,-36,72);
+        applyTouchLook(dx,dy);
         e.preventDefault();return;
       }
       if(state!=="playing"||cameraOpen)return;
@@ -3943,7 +3962,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v39")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v40")');}
 
   function boot(){
     window.addEventListener("error",event=>{

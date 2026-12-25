@@ -1128,3 +1128,7 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 
 /* The portrait gallery is a scrollable bottom sheet; keep touch controls out of its way. */
 @media (pointer:coarse) and (max-width:900px){body.gallery-mode .touch-controls{display:none!important}}
+
+
+/* Touch browsers must deliver drag gestures to the office look controller rather than page scrolling. */
+@media (pointer:coarse){#world canvas,#world .a-canvas{touch-action:none!important}}
