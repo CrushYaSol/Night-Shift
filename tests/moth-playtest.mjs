@@ -30,6 +30,10 @@ try {
   await page.mouse.move(720, 100);
   await page.keyboard.press("f");
   await page.waitForFunction(() => document.querySelector("#viewName")?.textContent.trim() === "CEILING VENT", null, { timeout: 5000 });
+  const openVentCue=await page.locator("#ventSealIndicator").evaluate(el=>({visible:el.object3D.visible,state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
+  if(!openVentCue.visible||openVentCue.state!=="open"||!(openVentCue.light>0))throw new Error("Open vent is missing its amber indicator: "+JSON.stringify(openVentCue));
+  const ventTapTarget=await page.locator("#ventInteractionHitbox").evaluate(el=>({visible:el.object3D.visible,action:el.dataset.action}));
+  if(!ventTapTarget.visible||ventTapTarget.action!=="vent")throw new Error("Open vent is missing its click/tap target: "+JSON.stringify(ventTapTarget));
   await page.waitForFunction(() => document.querySelector("#mothModel")?.object3D?.visible === true, null, { timeout: 40000 });
   const mothVisible = await page.evaluate(() => ({
     modelVisible: document.querySelector("#mothModel")?.object3D?.visible,
@@ -52,6 +56,14 @@ try {
     endScreen: !document.querySelector("#endScreen")?.hidden
   }));
   if (!sealed.mothHidden || !sealed.latchVisible || !sealed.coverVisible || sealed.endScreen) throw new Error("Vent seal did not visibly repel the Moth: " + JSON.stringify(sealed));
+  await page.waitForTimeout(650);
+  const fullySealed=await page.locator("#ventCover").evaluate(el=>({visible:el.object3D.visible,y:el.object3D.position.y,rotation:el.object3D.rotation.x}));
+  const sealedCue=await page.locator("#ventSealIndicator").evaluate(el=>({state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
+  if(!fullySealed.visible||fullySealed.y<3.9||fullySealed.rotation>-.25||sealedCue.state!=="sealed"||!(sealedCue.light>.5))throw new Error("Vent failed to complete its close animation or show the green sealed state: "+JSON.stringify({fullySealed,sealedCue}));
+  await page.waitForTimeout(4700);
+  const reopened=await page.locator("#ventCover").evaluate(el=>({visible:el.object3D.visible,y:el.object3D.position.y,rotation:el.object3D.rotation.x}));
+  const reopenedCue=await page.locator("#ventSealIndicator").evaluate(el=>({visible:el.object3D.visible,state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
+  if(reopened.visible||reopenedCue.state!=="open"||!(reopenedCue.light>0))throw new Error("Vent failed to animate open again or restore the amber cue: "+JSON.stringify({reopened,reopenedCue}));
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
   await page.screenshot({ path: "night-shift-moth-sealed.png", animations: "disabled" });
   console.log("Moth vent appearance and seal response passed", { mothVisible, sealed });
