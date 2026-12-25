@@ -149,8 +149,9 @@ try {
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
   for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
-  await page.mouse.move(720, 90);
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !document.querySelector("#shiftTitleCard"), null, { timeout: 8000 });
+  await page.mouse.move(720, 1);
+  await page.waitForTimeout(2200);
   const ventViewLabel = await page.locator("#viewName").textContent();
   const ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
   if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + JSON.stringify({ventViewLabel,ventPitch}));
