@@ -150,10 +150,20 @@ try {
   for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
   await page.waitForFunction(() => !document.querySelector("#shiftTitleCard"), null, { timeout: 8000 });
-  await page.mouse.move(720, 1);
-  await page.waitForTimeout(2200);
-  const ventViewLabel = await page.locator("#viewName").textContent();
-  const ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
+  const lookCanvas = page.locator("#world canvas");
+  const lookBounds = await lookCanvas.boundingBox();
+  if (!lookBounds || lookBounds.width < 300 || lookBounds.height < 200) throw new Error("Gameplay canvas is not receiving pointer input: " + JSON.stringify(lookBounds));
+  await page.mouse.move(lookBounds.x + lookBounds.width / 2, lookBounds.y + 2);
+  await page.waitForTimeout(2600);
+  let ventViewLabel = await page.locator("#viewName").textContent();
+  let ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
+  if (ventPitch < 36) {
+    await page.mouse.move(lookBounds.x + lookBounds.width / 2, lookBounds.y + 1);
+    await page.waitForTimeout(1800);
+    ventViewLabel = await page.locator("#viewName").textContent();
+    ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
+  }
+  console.log("ceiling vent aim probe", {lookBounds,ventViewLabel,ventPitch});
   if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + JSON.stringify({ventViewLabel,ventPitch}));
   const ventClickTarget=await page.locator("#ventInteractionHitbox").evaluate(el=>({visible:el.object3D.visible,action:el.dataset.action}));
   if(!ventClickTarget.visible||ventClickTarget.action!=="vent")throw new Error("Open vent has no reachable click/tap interaction target: "+JSON.stringify(ventClickTarget));
