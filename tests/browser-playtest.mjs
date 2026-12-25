@@ -192,6 +192,14 @@ try {
     const el = document.querySelector("#officeUI");
     return el && !el.hidden && !document.querySelector("#shiftTitleCard");
   }, null, { timeout: 10000 });
+  const resetMechanisms=await page.evaluate(()=>({
+    ventState:document.querySelector("#ventSealIndicator")?.dataset.state,
+    ventCue:document.querySelector("#ventSealIndicator")?.object3D.visible,
+    ventCover:document.querySelector("#ventCover")?.object3D.visible,
+    westY:document.querySelector("#westShutterAssembly")?.object3D.position.y,
+    eastY:document.querySelector("#eastShutterAssembly")?.object3D.position.y
+  }));
+  if(resetMechanisms.ventState!=="open"||!resetMechanisms.ventCue||resetMechanisms.ventCover||Math.abs(resetMechanisms.westY-3.12)>.08||Math.abs(resetMechanisms.eastY-3.12)>.08)throw new Error("Night initialization did not restore open vent and raised shutters: "+JSON.stringify(resetMechanisms));
   phase = "office object interactions";
   const clickAction = async action => {
     const target = page.locator('[data-action="' + action + '"]').first();

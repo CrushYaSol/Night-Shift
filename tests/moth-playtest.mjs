@@ -47,8 +47,8 @@ try {
   // The seal is a physical aiming interaction; the flashlight is not a prerequisite.
   await page.keyboard.press("f");
   if (await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Flashlight did not switch off before testing a no-torch vent seal");
-  await page.keyboard.press("Space");
-  await page.waitForFunction(() => document.querySelector("#ventSealIndicator")?.object3D?.visible === true, null, { timeout: 2500 });
+  await page.locator("#ventInteractionHitbox").dispatchEvent("click", { bubbles: true });
+  await page.waitForFunction(() => document.querySelector("#ventSealIndicator")?.dataset.state === "sealed", null, { timeout: 2500 });
   const sealed = await page.evaluate(() => ({
     mothHidden: document.querySelector("#mothModel")?.object3D?.visible === false,
     latchVisible: document.querySelector("#ventSealIndicator")?.object3D?.visible,
