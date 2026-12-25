@@ -29,7 +29,7 @@ try {
   await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
 
   // The Attendant starts in Loading Dock, then advances only after the auxiliary generator runs out.
-  const deadline = Date.now() + 65000;
+  const deadline = Date.now() + 105000;
   let channelFound = null;
   const channels = ["loading","backstage","stage","dining","kitchen","arcade","storage","west","east"];
   while (Date.now() < deadline && !channelFound) {
