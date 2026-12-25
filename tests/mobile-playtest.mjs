@@ -91,6 +91,7 @@ await mobilePage.close();
   console.log("Standalone mobile portrait/landscape and touch-drag audit passed.");
 } catch (error) {
   console.error("MOBILE PLAYTEST FAILED · "+phase,error);
+  await mobilePage.screenshot({path:"night-shift-mobile-failure.png",timeout:5000,animations:"disabled"}).catch(()=>{});
   process.exitCode=1;
 } finally {
   await browser.close();

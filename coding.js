@@ -1912,13 +1912,17 @@
   function fitGalleryModel(model,targetHeight,maxWidth,maxDepth,baseY){
     if(!model)return;
     const THREE=window.AFRAME.THREE;
+    const parent=model.parent;
+    parent?.updateMatrixWorld(true);
     model.updateMatrixWorld(true);
     let bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-    const factor=Math.min(targetHeight/Math.max(.01,size.y),maxWidth/Math.max(.01,size.x),maxDepth/Math.max(.01,size.z));
+    const factor=Math.min(targetHeight/Math.max(.01,size.y),maxWidth/Math.max(.01,size.x),maxDepth/Math.max(.01,size.z),1.0);
     model.scale.multiplyScalar(factor);model.updateMatrixWorld(true);
     bounds=new THREE.Box3().setFromObject(model);
     const center=bounds.getCenter(new THREE.Vector3());
-    model.position.x-=center.x;model.position.z-=center.z;model.position.y+=baseY-bounds.min.y;
+    const localCenter=parent?parent.worldToLocal(center.clone()):center.clone();
+    const localMin=parent?parent.worldToLocal(bounds.min.clone()):bounds.min.clone();
+    model.position.x-=localCenter.x;model.position.z-=localCenter.z;model.position.y+=baseY-localMin.y;
     model.updateMatrixWorld(true);
   }
 
@@ -3966,7 +3970,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v45")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v46")');}
 
   function boot(){
     window.addEventListener("error",event=>{
