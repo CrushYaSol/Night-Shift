@@ -1950,14 +1950,14 @@
         model.visible=true;model.position.set(slots[i],heights[name],0);model.scale.setScalar(scales[name]);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);fitGalleryModel(model,1.42,.82,.92,.345);
       });
       galleryCurrentKey="all";galleryCurrent=null;
-      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,2.35,13.4);cameraEl.object3D.rotation.set(-.105,0,0);cam.fov=64;cam.updateProjectionMatrix();}
+      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(2.35,2.35,13.4);cameraEl.object3D.rotation.set(-.105,0,0);cam.fov=64;cam.updateProjectionMatrix();}
       $("galleryModelName").textContent="ALL KNOWN ENTITIES";$("galleryModelDescription").textContent=hasAllLore()?"Eight animatronics · complete personnel archive · drag to inspect":"Seven known presences · recover every record to reveal the eighth animatronic";
     }else{
       galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(galleryCurrent.userData.galleryScale??1);fitGalleryModel(galleryCurrent,2.12,1.82,1.55,.477);
       if(state==="gallery"){
         const cam=cameraEl.components.camera.camera;
         const large=["moth","sleeper","eyes"].includes(key);
-        cameraRig.object3D.position.set(0,key==="moth"?1.72:key==="sleeper"?1.55:1.62,large?8.35:7.45);
+        cameraRig.object3D.position.set(2.35,key==="moth"?1.72:key==="sleeper"?1.55:1.62,large?8.35:7.45);
         cameraEl.object3D.rotation.set(-.06,0,0);cam.fov=large?56:51;cam.updateProjectionMatrix();
       }
       $("galleryModelName").textContent=key==="usher"?"THE USHER":key==="sleeper"?"CHICA’S CUPCAKE":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
@@ -3973,7 +3973,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v43")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v44")');}
 
   function boot(){
     window.addEventListener("error",event=>{
