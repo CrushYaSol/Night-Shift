@@ -1306,18 +1306,11 @@
     lampEl=aEntity(root,"a-entity",{position:"0 2.98 .12",light:"type: spot; color: #d9b47e; intensity: .92; angle: 42; penumbra: .84; distance: 4.7; decay: 2; target: #pendantAim; castShadow: true"},"ceilingLamp");
     pointLight(root,"posterWash","-3.4 3.1 -5.7","#806b4b",.016,2.8);pointLight(root,"deskGlow","0 2.7 -3.6","#a68b60",.022,2.6);
     for(const side of [-1,1])pointLight(root,`officeSconce${side}`,`${side*5.4} 2.4 -1.0`,side===-1?"#a34c3e":"#687f76",.004,1.25);
-    // Compact rear service alcove with clear architectural boundaries and a practical work light.
-    plane(root,"generatorBayFloor","0 .012 6.55",[5.25,3.25],"#171d1a","-90 0 0");
-    box(root,"generatorBayBackWall","0 1.85 8.12",[5.35,3.7,.18],"#202824",{metalness:.22});
-    box(root,"generatorBayLeftWall","-2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
-    box(root,"generatorBayRightWall","2.62 1.85 6.55",[.16,3.7,3.25],"#252e29",{metalness:.22});
-    box(root,"generatorBayHeader","0 3.55 6.55",[5.35,.18,3.25],"#1b221f",{metalness:.3});
-    box(root,"generatorBayWorkLight","0 3.36 6.32",[1.28,.07,.38],"#55594b",{metalness:.48});
-    box(root,"generatorBayWorkLightLens","0 3.30 6.32",[.94,.025,.22],"#b79a67",{emissive:"#967348",emissiveIntensity:.22});
+    // Keep the warning stripe and service conduit as detail; the enclosed bay below
+    // owns the floor, walls, ceiling and practical work light.
     box(root,"generatorBayWarningStripe","0 .035 5.25",[2.75,.018,.22],"#9a8050",{metalness:.15});
-    for(let i=0;i<7;i++)box(root,`generatorBayFloorMark${i}`,`${-1.16+i*.39} .047 5.25`,[.13,.012,.20],i%2?"#1a201d":"#b59a62");
-    cylinder(root,"generatorBayConduit","-2.25 2.92 6.55",.045,2.75,"#586158","90 0 0",{metalness:.65});
-    for(let x of [-2.28,2.28])box(root,`generatorBayWallRib${x}`,`${x} 1.84 6.55`,[.08,3.55,3.0],"#343d36",{metalness:.48});
+    cylinder(root,"generatorBayConduit","-3.42 2.92 5.55",.045,4.45,"#586158","90 0 0",{metalness:.65});
+    for(let x of [-3.55,3.55])box(root,`generatorBayWallRib${x}`,`${x} 1.84 5.55`,[.08,3.55,5.0],"#343d36",{metalness:.48});
     // Waist-high power unit, sized for the operator rather than dominating the rear wall.
     // A compact, enclosed service bay gives the rear-facing view real depth and landmarks.
     box(root,"generatorBayBackWall","0 1.95 8.15",[7.4,3.9,.22],"#202824",{metalness:.12});
@@ -1337,7 +1330,7 @@
       cylinder(root,`generatorBayPipe${side}`,`${side*3.42} 2.72 5.48`,.045,4.45,"#59645b","90 0 0",{metalness:.62});
     }
     for(let i=0;i<5;i++)box(root,`generatorFloorMark${i}`,`${-1.35+i*.68} .045 6.95`,[.32,.012,.08],i%2?"#665a3d":"#8b7650",{metalness:.24});
-    const generator=aEntity(root,"a-entity",{position:"0 0 4.45"},"rearGenerator");
+    const generator=aEntity(root,"a-entity",{position:"0 0 3.55"},"rearGenerator");
     box(generator,"generatorFooting","0 .12 0",[1.92,.22,1.02],"#1b211e",{metalness:.48});
     for(const x of [-.72,.72])box(generator,`generatorFoot${x}`,`${x} .30 0`,[.16,.30,.72],"#252e29",{metalness:.58});
     box(generator,"generatorBody","0 .98 0",[1.72,1.48,.72],"#303a34",{metalness:.42,roughness:.6});
@@ -3973,7 +3966,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v44")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v45")');}
 
   function boot(){
     window.addEventListener("error",event=>{

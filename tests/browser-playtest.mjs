@@ -283,6 +283,15 @@ try {
   if (doorwayGeometry.westRails.length !== 2 || doorwayGeometry.eastRails.length !== 2 || doorwayGeometry.westRails.some(x=>x>=0) || doorwayGeometry.eastRails.some(x=>x<=0)) throw new Error("Shutter guide rails still project toward the doorway: " + JSON.stringify(doorwayGeometry));
   if (doorwayGeometry.floorBars.length !== 7 || doorwayGeometry.floorBars.some(color=>color>0x444444)) throw new Error("The right-side floor grate still looks like a row of bright lights: " + JSON.stringify(doorwayGeometry));
   console.log("doorway/floor geometry audit", doorwayGeometry);
+  const generatorBayAudit=await page.evaluate(()=>{
+    const nodes=[...document.querySelectorAll("#world [id^='generatorBay']")];
+    const ids=nodes.map(el=>el.id);
+    const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
+    const generator=document.querySelector("#rearGenerator");
+    return {duplicates:[...new Set(duplicates)],generatorZ:generator?.object3D.position.z,backWall:!!document.querySelector("#generatorBayBackWall"),leftWall:!!document.querySelector("#generatorBayLeftWall"),rightWall:!!document.querySelector("#generatorBayRightWall"),ceiling:!!document.querySelector("#generatorBayCeiling"),workLight:!!document.querySelector("#generatorBayLight")};
+  });
+  if(generatorBayAudit.duplicates.length||generatorBayAudit.generatorZ>3.8||!generatorBayAudit.backWall||!generatorBayAudit.leftWall||!generatorBayAudit.rightWall||!generatorBayAudit.ceiling||!generatorBayAudit.workLight)throw new Error("Rear generator bay has duplicate/incorrect geometry or lacks its own lighting: "+JSON.stringify(generatorBayAudit));
+  console.log("generator bay geometry audit",generatorBayAudit);
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
