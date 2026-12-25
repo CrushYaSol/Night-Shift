@@ -27,7 +27,7 @@ jobs:
         run: |
           for attempt in $(seq 1 24); do
             published_html="$(curl -fsS https://crushyasol.github.io/night-shift/)"
-            if printf '%s' "$published_html" | grep -Fq 'styling.css?v=nightshift-audit-v44' && printf '%s' "$published_html" | grep -Fq 'coding.js?v=nightshift-audit-v44'; then
+            if printf '%s' "$published_html" | grep -Fq 'styling.css?v=nightshift-audit-v45' && printf '%s' "$published_html" | grep -Fq 'coding.js?v=nightshift-audit-v45'; then
               echo "Published CSS and JavaScript versions both match"; exit 0;
             fi
             echo "Waiting for Pages deployment ($attempt/24)"; sleep 5;
