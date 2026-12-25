@@ -23,8 +23,8 @@ try {
   if (level !== "20") throw new Error("Moth difficulty was not loaded at 20: " + level);
   await page.locator("#startCustomNight").click();
   await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
-  await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-  await page.waitForTimeout(2600);
+  await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+  await page.waitForTimeout(450);
 
   // Hold the player on the ceiling vent with the flashlight ready before the Moth arrives.
   await page.mouse.move(720, 100);

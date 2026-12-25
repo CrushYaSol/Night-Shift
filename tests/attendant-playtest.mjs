@@ -21,8 +21,8 @@ try {
   await page.waitForSelector("#customNightPanel:not([hidden])", { timeout: 5000 });
   await page.locator("#startCustomNight").click();
   await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
-  await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-  await page.waitForTimeout(2600);
+  await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+  await page.waitForTimeout(450);
   const initialReserve = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
   if (initialAuxLoad > 10) throw new Error("Auxiliary load bar should start nearly empty while reserve is full: " + initialAuxLoad);
   await page.keyboard.press("w");

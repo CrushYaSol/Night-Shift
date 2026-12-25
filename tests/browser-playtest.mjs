@@ -136,8 +136,7 @@ try {
   phase = "tutorial";
   await page.locator("#practice").click();
   await page.waitForFunction(() => {const el=document.querySelector("#loadingScreen");return !!el&&(el.hidden||getComputedStyle(el).display==="none");}, null, { timeout: 30000 });
-  await page.waitForSelector("#shiftTitleCard", { state: "visible", timeout: 15000 });
-  await page.waitForFunction(() => !document.querySelector("#shiftTitleCard"), null, { timeout: 12000 });
+  await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForSelector("#tutorialCard:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector("#officeUI") && !document.querySelector("#officeUI").hidden, null, { timeout: 5000 });
   await page.screenshot({ path: "night-shift-tutorial-audit.png", animations: "disabled" });
@@ -201,12 +200,12 @@ try {
   const loadingState = await page.evaluate(() => ({status:document.querySelector("#loadingStatus")?.textContent,percent:document.querySelector("#loadingPercent")?.textContent,track:document.querySelector(".loading-track i")?.getBoundingClientRect().width}));
   if (!loadingState.status || !loadingState.percent?.includes("%") || loadingState.track <= 0) throw new Error("Loading screen is missing its status/progress display: " + JSON.stringify(loadingState));
   await page.screenshot({ path: "night-shift-loading-audit.png", animations: "disabled" });
-  await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-  await page.waitForTimeout(2300);
+  await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+  await page.waitForTimeout(450);
   if (!(await page.locator("#loadingScreen").evaluate(el => el.hidden))) throw new Error("Loading overlay did not clear after shift initialization");
   await page.waitForFunction(() => {
     const el = document.querySelector("#officeUI");
-    return el && !el.hidden && !document.querySelector("#shiftTitleCard");
+    return el && !el.hidden && document.body.dataset.gameState === "playing";
   }, null, { timeout: 10000 });
   const resetMechanisms=await page.evaluate(()=>({
     ventState:document.querySelector("#ventSealIndicator")?.dataset.state,
@@ -448,8 +447,8 @@ try {
   await mobilePage.setViewportSize({width:390,height:844});
   await mobilePage.locator("#clockIn").click();
   await mobilePage.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
-  await mobilePage.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-  await mobilePage.waitForTimeout(2600);
+  await mobilePage.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+  await mobilePage.waitForTimeout(450);
   await mobilePage.waitForFunction(() => document.querySelector("#touchControls") && getComputedStyle(document.querySelector("#touchControls")).display !== "none", null, { timeout: 8000 });
   const mobileControls = await mobilePage.evaluate(() => ({visible:getComputedStyle(document.querySelector("#touchControls")).display!=="none",buttons:[...document.querySelectorAll("[data-touch-action]")].map(x=>x.dataset.touchAction),viewport:[innerWidth,innerHeight],canvas:!!document.querySelector("#world canvas")}));
   if (!mobileControls.visible || mobileControls.buttons.length < 6 || !mobileControls.canvas) throw new Error("Portrait touch controls or scene canvas are missing: " + JSON.stringify(mobileControls));

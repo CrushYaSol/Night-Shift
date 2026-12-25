@@ -45,8 +45,8 @@ try {
   await page.screenshot({ path: "night-shift-custom-night-roster.png", animations: "disabled" });
   await page.locator("#startCustomNight").click();
   await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
-  await page.waitForSelector("#shiftTitleCard", { timeout: 10000 });
-  await page.waitForTimeout(2700);
+  await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
+  await page.waitForTimeout(450);
 
   // With only the cupcake enabled, sustained CCTV use advances its three-stage wake sequence.
   await page.keyboard.press("w");
