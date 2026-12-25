@@ -109,7 +109,7 @@
   let cameraRenderTargets={}, cameraRenderCameras={}, cameraFallbackTextures={}, cameraViewSpecs={}, cameraRenderTested=new Set(), cameraRenderFallback=new Set(), cameraRenderAttempts={}, cameraRenderFallbackAt={}, monitorMapHits=[], monitorZoom=0, monitorZoomTarget=0, monitorFlashUntil=0, monitorSignalGlitchUntil=0, lastCameraRender=0, lastCameraPanelCopy=0, cameraPanelPixelBuffer=null, cameraPanelImageData=null;
   let galleryRoot=null, galleryModels={}, galleryCurrent=null, galleryCurrentKey="hush", galleryDrag=false, galleryLastX=0, galleryLastY=0, galleryBigPedestal=null, galleryRing=null, gallerySmallPedestals=[];
   let galleryReelPlaying=false, galleryReelStart=0, galleryReelDuration=3000, galleryReelModel=null, galleryReelBase=null;
-  let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventStatusLight=null, ventSealStartedAt=0, lastVentPulseAt=0, ventAnimationFrame=0;
+  let deskLampPoint = null, deskLampGroup = null, phoneGroup = null, drawerHit = null, phoneHit = null, intercomHit = null, radioHit = null, ventSealIndicator=null, ventStatusLight=null, ventHitbox=null, ventSealStartedAt=0, lastVentPulseAt=0, ventAnimationFrame=0;
   const hallwayLights = [];
   const cameraRoomMotion={stageCurtains:[],backstageCostumes:[],diningBalloons:[],kitchenPans:[],kitchenSteam:[],arcadeScreens:[],loadingBeacons:[],storageHanging:[]};
   let nextCctvGlitchAt=0,cctvGlitchUntil=0;
@@ -1121,8 +1121,10 @@
       box(root,`ventCeilingScrew${i}`,`${x} 3.49 -2.69`,[.026,.020,.020],"#b0a58b",{metalness:.78});
     }
     ventCover=box(root,"ventCover","0 3.76 -2.05",[2.18,.075,1.62],"#39443e",{metalness:.62,roughness:.48});
-    ventCover.classList.add("clickable");ventCover.dataset.action="vent";interactiveEls.vent=ventCover;
     ventCover.object3D.rotation.x=0;ventCover.object3D.visible=false;
+    ventHitbox=box(root,"ventInteractionHitbox","0 3.575 -2.05",[1.94,.10,1.38],"#ffffff",{opacity:0});
+    ventHitbox.setAttribute("material","color:#fff;opacity:0;transparent:true;side:double;depthWrite:false");
+    ventHitbox.classList.add("clickable");ventHitbox.dataset.action="vent";interactiveEls.vent=ventHitbox;
     // Flush rectangular indicator beside the vent; no loose ball on the ceiling.
     box(root,"ventIndicatorHousing","1.02 3.565 -2.67",[.25,.075,.12],"#242b26",{metalness:.52});
     ventSealIndicator=box(root,"ventSealIndicator","1.02 3.565 -2.595",[.17,.042,.025],"#d49a4c",{emissive:"#d17a2d",emissiveIntensity:.72});
@@ -3941,7 +3943,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v27")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v28")');}
 
   function boot(){
     window.addEventListener("error",event=>{
