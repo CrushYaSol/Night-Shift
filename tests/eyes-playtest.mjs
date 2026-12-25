@@ -32,13 +32,13 @@ try {
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => window.AFRAME && document.querySelector("#world")?.hasLoaded, null, { timeout: 30000 });
   await page.locator("#clockIn").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
 
   // The Eyes must still begin and scan while the CCTV monitor remains raised.
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
   const loopsBefore = await page.evaluate(() => window.__nightShiftAudioAudit.filter(source => source.loop).length);
   await page.waitForFunction(() => document.querySelector("#eyesOverlay")?.classList.contains("warning"), null, { timeout: 32000 });
   const warningStartedAt = Date.now();

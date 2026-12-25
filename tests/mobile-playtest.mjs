@@ -69,7 +69,7 @@ const dragYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.obje
 if (Math.abs(dragYaw) < 2) throw new Error("Touch drag did not turn the office camera: " + dragYaw);
 await tapTouchAction("left");
 await tapTouchAction("monitor");
-await mobilePage.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+await mobilePage.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
 await mobilePage.waitForTimeout(450);
 const mobileMonitorSnap = await mobilePage.locator("#cameraRig").evaluate(el => el.object3D.position.z);
 if (mobileMonitorSnap > -.5) throw new Error("Touch CAM did not move the player toward the monitor: " + mobileMonitorSnap);

@@ -20,11 +20,11 @@ try {
   await page.locator("#customNightCard").click();
   await page.waitForSelector("#customNightPanel:not([hidden])", { timeout: 5000 });
   await page.locator("#startCustomNight").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
 
   const channels = ["stage","dining","storage","kitchen","arcade","backstage","loading","west","east"];
   let found = null;

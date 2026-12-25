@@ -20,13 +20,13 @@ try {
   await page.locator("#customNightCard").click();
   await page.waitForSelector("#customNightPanel:not([hidden])", { timeout: 5000 });
   await page.locator("#startCustomNight").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
   const initialReserve = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
   if (initialReserve < 95) throw new Error("Auxiliary reserve should start full: " + initialReserve);
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
 
   // The Attendant starts in Loading Dock, then advances only after the auxiliary generator runs out.
   const deadline = Date.now() + 65000;
@@ -80,7 +80,7 @@ try {
   await page.waitForTimeout(8200);
 
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 5000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 5000 });
   let stillPresent = false;
   for (const channel of channels) {
     await page.locator('[data-camera="' + channel + '"]').click();

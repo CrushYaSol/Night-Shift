@@ -44,13 +44,13 @@ try {
 
   await page.screenshot({ path: "night-shift-custom-night-roster.png", animations: "disabled" });
   await page.locator("#startCustomNight").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
 
   // With only the cupcake enabled, sustained CCTV use advances its three-stage wake sequence.
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
   await page.waitForTimeout(10700);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });

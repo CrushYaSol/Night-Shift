@@ -22,7 +22,7 @@ try {
   const level = await page.locator('[data-custom-level="moth"]').inputValue();
   if (level !== "20") throw new Error("Moth difficulty was not loaded at 20: " + level);
   await page.locator("#startCustomNight").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
 

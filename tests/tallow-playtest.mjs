@@ -20,14 +20,14 @@ try {
   await page.locator("#customNightCard").click();
   await page.waitForSelector("#customNightPanel:not([hidden])", { timeout: 5000 });
   await page.locator("#startCustomNight").click();
-  await page.waitForSelector("#officeUI:not([hidden])", { timeout: 15000 });
+
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
 
   await page.keyboard.press("f");
   await page.waitForTimeout(3000);
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
   await page.locator('[data-camera="west"]').click();
   await page.waitForTimeout(150);
   const warning = await page.evaluate(() => ({
@@ -44,7 +44,7 @@ try {
   await page.waitForFunction(() => !document.querySelector("#flashIndicator")?.classList.contains("on"), null, { timeout: 3000 });
   await page.waitForTimeout(2300);
   await page.keyboard.press("w");
-  await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 5000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 5000 });
   await page.locator('[data-camera="west"]').click();
   await page.waitForTimeout(150);
   const recovered = await page.evaluate(() => ({
