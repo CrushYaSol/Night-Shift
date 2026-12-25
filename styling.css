@@ -1124,3 +1124,7 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
   .gallery-knowledge-grid{grid-template-columns:1fr!important}
   .gallery-knowledge-grid article.wide{grid-column:auto!important}
 }
+
+
+/* The portrait gallery is a scrollable bottom sheet; keep touch controls out of its way. */
+@media (pointer:coarse) and (max-width:900px){body.gallery-mode .touch-controls{display:none!important}}

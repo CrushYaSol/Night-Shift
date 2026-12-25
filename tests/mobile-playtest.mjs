@@ -26,7 +26,10 @@ await mobilePage.waitForFunction(() => document.querySelector("#settingsModal")?
 await mobilePage.locator("#openArchive").click();
 await mobilePage.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 10000 });
 const mobileGallery = await mobilePage.locator("#modelGalleryPanel").evaluate(el => {const r=el.getBoundingClientRect();return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight]};});
-if (mobileGallery.width < mobileGallery.viewport[0]*.95 || mobileGallery.height < mobileGallery.viewport[1]*.85) throw new Error("Mobile entity gallery does not fit portrait viewport: " + JSON.stringify(mobileGallery));
+if (mobileGallery.width < mobileGallery.viewport[0]*.95 || mobileGallery.height < mobileGallery.viewport[1]*.40 || mobileGallery.height > mobileGallery.viewport[1]*.55) throw new Error("Mobile entity gallery bottom sheet is incorrectly sized: " + JSON.stringify(mobileGallery));
+const galleryScroll=await mobilePage.locator("#modelGalleryPanel").evaluate(el=>({overflow:getComputedStyle(el).overflowY,scroll:el.scrollHeight>el.clientHeight,bottom:el.getBoundingClientRect().bottom,viewport:innerHeight}));
+if(galleryScroll.overflow!=="auto"&&galleryScroll.overflow!=="scroll")throw new Error("Mobile gallery panel cannot scroll its records: "+JSON.stringify(galleryScroll));
+if(galleryScroll.bottom<galleryScroll.viewport*.97)throw new Error("Mobile gallery bottom sheet is floating above the safe area: "+JSON.stringify(galleryScroll));
 await mobilePage.screenshot({ path: "night-shift-mobile-gallery-audit.png", animations: "disabled" });
 await mobilePage.locator("#closeModelGallery").click();
 await mobilePage.waitForSelector("#menu:not([hidden])", { timeout: 5000 });

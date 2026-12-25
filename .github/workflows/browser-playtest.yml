@@ -26,8 +26,9 @@ jobs:
       - name: Wait for GitHub Pages to publish this commit
         run: |
           for attempt in $(seq 1 24); do
-            if curl -fsS https://crushyasol.github.io/night-shift/ | grep -q "nightshift-audit-v36"; then
-              echo "Published build is ready"; exit 0;
+            published_html="$(curl -fsS https://crushyasol.github.io/night-shift/)"
+            if printf '%s' "$published_html" | grep -Fq 'styling.css?v=nightshift-audit-v37' && printf '%s' "$published_html" | grep -Fq 'coding.js?v=nightshift-audit-v37'; then
+              echo "Published CSS and JavaScript versions both match"; exit 0;
             fi
             echo "Waiting for Pages deployment ($attempt/24)"; sleep 5;
           done
