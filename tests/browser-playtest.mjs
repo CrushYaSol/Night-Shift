@@ -154,11 +154,10 @@ try {
   const ventViewLabel = await page.locator("#viewName").textContent();
   const ventPitch = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.x * 180 / Math.PI);
   if (ventViewLabel.trim() !== "CEILING VENT") throw new Error("Tutorial could not aim at the ceiling vent: " + JSON.stringify({ventViewLabel,ventPitch}));
-  await page.keyboard.press("Space");
-  await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "7 / 7", null, { timeout: 5000 });
   const ventOpenCue = await page.locator("#ventSealIndicator").evaluate(el => ({visible:el.object3D.visible,state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
   if (!ventOpenCue.visible || ventOpenCue.state!=="open" || !(ventOpenCue.light>0)) throw new Error("Unsealed vent is missing its always-visible amber status cue: "+JSON.stringify(ventOpenCue));
   await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "7 / 7", null, { timeout: 5000 });
   const ventClosingMotion=await page.locator("#ventCover").evaluate(el=>({visible:el.object3D.visible,y:el.object3D.position.y,rotation:el.object3D.rotation.x,state:document.querySelector("#ventSealIndicator")?.dataset.state}));
   if(!ventClosingMotion.visible||ventClosingMotion.state!=="sealed")throw new Error("Vent cover did not begin its visible closing animation: "+JSON.stringify(ventClosingMotion));
   await page.waitForTimeout(650);
