@@ -60,8 +60,8 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const cssVersion = html.match(/styling\.css\?v=([^"'&]+)/)?.[1];
           const jsVersion = html.match(/coding\.js\?v=([^"'&]+)/)?.[1];
-          const css = fs.readFileSync('styling.css', 'utf8');
-          const menuVersion = css.match(/menu_background\.webp\?v=([^"'&)]+)/)?.[1];
+          const js = fs.readFileSync('coding.js', 'utf8');
+          const menuVersion = js.match(/menu_background\.webp\?v=([^"'&)]+)/)?.[1];
           if (!cssVersion || cssVersion !== jsVersion || cssVersion !== menuVersion) {
             throw new Error('Cache-busted CSS, JavaScript, and menu artwork versions must match: ' + JSON.stringify({ cssVersion, jsVersion, menuVersion }));
           }
