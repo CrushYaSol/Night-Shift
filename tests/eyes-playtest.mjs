@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+import { chromium } from "playwright";
 
 const url = process.env.GAME_URL || "https://crushyasol.github.io/night-shift/";
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
