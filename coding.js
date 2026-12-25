@@ -77,7 +77,7 @@
     power: { title:"The building went dark.", name:"POWER FAILURE", text:"The monitor faded, then the desk fan slowed. Something moved in the silence that followed.", tip:"The base load never drops below one unit. Active systems compound on top of it; an illuminated auxiliary-load bar means the generator has stopped." }
   };
 
-  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, environment:38, hints:false, reduceMotion:true, accessibility:false, clock:"digital", performanceMode:"balanced" };
+  const defaultSettings = { language:"en", sensitivity:55, volume:65, ambient:24, environment:38, hints:false, reduceMotion:false, accessibility:false, clock:"digital", performanceMode:"balanced" };
   let settings = { ...defaultSettings };
   let state = "menu";
   let night = 1, isTutorial = false, hour = 0, power = 100, elapsed = 0, lastTick = 0;
