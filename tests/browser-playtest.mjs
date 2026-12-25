@@ -258,8 +258,14 @@ try {
   await clickAction("drawer-note");
   await clickAction("drawer");
   await clickAction("intercom"); await clickAction("intercom"); await clickAction("intercom");
-  for (let i=0;i<5;i++) await clickAction("radio");
-  for (let i=0;i<6;i++) await clickAction("fan");
+  await clickAction("fan");
+  const fanAngleStart=await page.locator("#fanRotor").evaluate(el=>el.object3D.rotation.z);
+  await page.waitForTimeout(180);
+  const fanAngleEnd=await page.locator("#fanRotor").evaluate(el=>el.object3D.rotation.z);
+  const fanAngularTravel=Math.abs(fanAngleEnd-fanAngleStart);
+  if(fanAngularTravel<1.8)throw new Error("Desk fan rotor is spinning too slowly: "+fanAngularTravel+" radians in 180ms");
+  await clickAction("fan");
+  for (let i=0;i<4;i++) await clickAction("fan");
   for (let i=0;i<3;i++) await clickAction("clock");
   await clickAction("clipboard");
   const recoveredInteractables = await page.evaluate(() => {

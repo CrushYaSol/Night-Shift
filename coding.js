@@ -3498,7 +3498,7 @@
     if(state==="gallery"&&galleryCurrent&&!galleryReelPlaying){galleryCurrent.rotation.y+=delta*.28;galleryCurrent.rotation.x=Math.sin(performance.now()/1900)*.025;animateAssetModel(galleryCurrent,t,.88);}
     else if(state==="gallery"&&galleryCurrentKey==="all"){Object.values(galleryModels).filter(m=>m.visible).forEach((m,i)=>{m.rotation.y+=delta*.16;m.position.y+=( (m.name.includes("moth")?.78:.34)+Math.sin(t*1.4+i*.8)*.018-m.position.y)*Math.min(1,delta*2);animateAssetModel(m,t,.62);});}
     Object.entries(assetVisuals).forEach(([key,model])=>{if(!model.visible||state!=="playing")return;let mode="idle";if(key==="hush"&&hushSide)mode=hushAtDoor?"threat":"walk";else if(key==="usher"&&usherActive)mode="walk";else if(key==="tallow"&&tallowWarned)mode="threat";else if(key==="moth"&&mothActive)mode="threat";else if(key==="wicker"&&wickerActive)mode="threat";else if(key==="sleeper"&&deskThreatStage>0)mode="threat";else if(key==="attendant"&&attendantActive)mode="walk";animateAssetModel(model,t,1,mode);});
-    if(fanRotor&&fanOn)fanRotor.object3D.rotation.z-=delta*9.2;
+    if(fanRotor&&fanOn)fanRotor.object3D.rotation.z-=delta*11.5;
     if(generatorRotor&&generatorOn)generatorRotor.object3D.rotation.z-=delta*5.2;
     if(generatorCrankWheel&&generatorCranking){generatorCrankWheel.object3D.rotation.z-=delta*6.4;if(generatorHands){const pulse=Math.sin(t*10);generatorHands.object3D.position.y=-.20+Math.abs(pulse)*.035;generatorHands.object3D.rotation.z=pulse*.045;}}
     if(phoneRinging){
@@ -3943,7 +3943,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v35")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v36")');}
 
   function boot(){
     window.addEventListener("error",event=>{
