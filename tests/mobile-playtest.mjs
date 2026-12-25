@@ -48,12 +48,15 @@ await mobilePage.waitForFunction(() => document.querySelector("#touchControls") 
 const mobileControls = await mobilePage.evaluate(() => ({visible:getComputedStyle(document.querySelector("#touchControls")).display!=="none",buttons:[...document.querySelectorAll("[data-touch-action]")].map(x=>x.dataset.touchAction),viewport:[innerWidth,innerHeight],canvas:!!document.querySelector("#world canvas")}));
 if (!mobileControls.visible || mobileControls.buttons.length < 6 || !mobileControls.canvas) throw new Error("Portrait touch controls or scene canvas are missing: " + JSON.stringify(mobileControls));
 await mobilePage.screenshot({ path: "night-shift-mobile-office-audit.png", animations: "disabled" });
-await mobilePage.locator("#world canvas").evaluate(el => {
-  const make=(type,x)=>new PointerEvent(type,{bubbles:true,pointerId:71,pointerType:"touch",clientX:x,clientY:420});
-  el.dispatchEvent(make("pointerdown",145));
-  window.dispatchEvent(make("pointermove",270));
-  el.dispatchEvent(make("pointerup",270));
-});
+const touchBounds=await mobilePage.locator("#world canvas").boundingBox();
+if(!touchBounds)throw new Error("Mobile scene canvas has no touchable bounds.");
+const touchStart={x:touchBounds.x+touchBounds.width*.35,y:touchBounds.y+touchBounds.height*.5};
+const touchEnd={x:Math.min(touchBounds.x+touchBounds.width-8,touchStart.x+120),y:touchStart.y};
+const touchSession=await mobilePage.context().newCDPSession(mobilePage);
+await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{id:71,x:touchStart.x,y:touchStart.y,radiusX:2,radiusY:2,force:1}]});
+await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{id:71,x:touchEnd.x,y:touchEnd.y,radiusX:2,radiusY:2,force:1}]});
+await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+await touchSession.detach();
 await mobilePage.waitForTimeout(500);
 const dragYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
 if (Math.abs(dragYaw) < 4) throw new Error("Touch drag did not turn the office camera: " + dragYaw);
