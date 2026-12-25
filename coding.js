@@ -223,8 +223,8 @@
     settings.performanceMode = ["quality","balanced","performance"].includes(settings.performanceMode) ? settings.performanceMode : "balanced";
   }
   const translations = {
-    en:{clockIn:"CLOCK IN",practice:"TUTORIAL",continue:"CONTINUE SHIFT",manual:"FIELD MANUAL",settings:"SETTINGS",archive:"ENTITY ARCHIVE",clockMeta:"NIGHT 1 · BEGIN YOUR SHIFT",tutorialMeta:"NIGHT 0 · LEARN THE SYSTEMS",manualDesc:"Controls & procedures",settingsDesc:"Audio & display",archiveDesc:"Models & recovered files",subtitle:"The building closes at midnight. Your shift does not."},
-    es:{clockIn:"REGISTRAR ENTRADA",practice:"TUTORIAL",continue:"CONTINUAR TURNO",manual:"MANUAL",settings:"AJUSTES",archive:"ARCHIVO DE ENTIDADES",clockMeta:"NOCHE 1 · INICIAR TURNO",tutorialMeta:"NOCHE 0 · APRENDER LOS SISTEMAS",manualDesc:"Controles y procedimientos",settingsDesc:"Audio y pantalla",archiveDesc:"Modelos y archivos",subtitle:"El edificio cierra a medianoche. Tu turno no."}
+    en:{clockIn:"CLOCK IN",practice:"TUTORIAL",continue:"CONTINUE SHIFT",manual:"FIELD MANUAL",settings:"SETTINGS",archive:"ENTITY GALLERY",clockMeta:"NIGHT 1 · BEGIN YOUR SHIFT",tutorialMeta:"NIGHT 0 · LEARN THE SYSTEMS",manualDesc:"Controls & procedures",settingsDesc:"Audio & display",archiveDesc:"Models & recovered files",subtitle:"The building closes at midnight. Your shift does not."},
+    es:{clockIn:"REGISTRAR ENTRADA",practice:"TUTORIAL",continue:"CONTINUAR TURNO",manual:"MANUAL",settings:"AJUSTES",archive:"GALERÍA DE ENTIDADES",clockMeta:"NOCHE 1 · INICIAR TURNO",tutorialMeta:"NOCHE 0 · APRENDER LOS SISTEMAS",manualDesc:"Controles y procedimientos",settingsDesc:"Audio y pantalla",archiveDesc:"Modelos y archivos",subtitle:"El edificio cierra a medianoche. Tu turno no."}
   };
   function applyLanguage(){
     const t=translations[settings.language]||translations.en;
@@ -3943,7 +3943,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v37")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v38")');}
 
   function boot(){
     window.addEventListener("error",event=>{
