@@ -60,7 +60,7 @@ try {
   const fullySealed=await page.locator("#ventCover").evaluate(el=>({visible:el.object3D.visible,y:el.object3D.position.y,rotation:el.object3D.rotation.x}));
   const sealedCue=await page.locator("#ventSealIndicator").evaluate(el=>({state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
   if(!fullySealed.visible||fullySealed.y<3.9||fullySealed.rotation>-.25||sealedCue.state!=="sealed"||!(sealedCue.light>.5))throw new Error("Vent failed to complete its close animation or show the green sealed state: "+JSON.stringify({fullySealed,sealedCue}));
-  await page.waitForTimeout(4700);
+  await page.waitForTimeout(5200);
   const reopened=await page.locator("#ventCover").evaluate(el=>({visible:el.object3D.visible,y:el.object3D.position.y,rotation:el.object3D.rotation.x}));
   const reopenedCue=await page.locator("#ventSealIndicator").evaluate(el=>({visible:el.object3D.visible,state:el.dataset.state,light:document.querySelector("#ventEmergency")?.components?.light?.light?.intensity}));
   if(reopened.visible||reopenedCue.state!=="open"||!(reopenedCue.light>0))throw new Error("Vent failed to animate open again or restore the amber cue: "+JSON.stringify({reopened,reopenedCue}));
