@@ -330,7 +330,17 @@
     sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pixelCap));
     sceneEl.renderer.setSize(width,height,false);
     const canvas=sceneEl.canvas;if(canvas){canvas.style.width="100%";canvas.style.height="100%";}
-    if(sceneEl.camera){sceneEl.camera.aspect=width/height;sceneEl.camera.updateProjectionMatrix();}
+    if(sceneEl.camera){
+      sceneEl.camera.aspect=width/height;
+      // Portrait phones have a very narrow horizontal field of view at the desktop
+      // vertical FOV. Widen it moderately so the office remains legible without
+      // forcing landscape orientation or stretching the scene.
+      if((state==="playing"||state==="intro")&&!cameraOpen){
+        const aspect=width/height;
+        sceneEl.camera.fov=aspect<.82?clamp(52+(.82-aspect)*58,52,78):52;
+      }
+      sceneEl.camera.updateProjectionMatrix();
+    }
     sceneEl.resize?.();
   }
   function showLoading(message="INITIALIZING SECURITY OFFICE"){
@@ -3962,7 +3972,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v40")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v41")');}
 
   function boot(){
     window.addEventListener("error",event=>{
