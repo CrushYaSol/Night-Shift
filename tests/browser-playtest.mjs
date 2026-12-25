@@ -135,7 +135,11 @@ try {
   // is not blocked by an unrelated tutorial-step regression.
   phase = "tutorial";
   await page.locator("#practice").click();
-  await page.waitForSelector("#tutorialCard:not([hidden])", { timeout: 15000 });
+  await page.waitForFunction(() => {const el=document.querySelector("#loadingScreen");return !!el&&(el.hidden||getComputedStyle(el).display==="none");}, null, { timeout: 30000 });
+  await page.waitForSelector("#shiftTitleCard", { state: "visible", timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector("#shiftTitleCard"), null, { timeout: 12000 });
+  await page.waitForSelector("#tutorialCard:not([hidden])", { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector("#officeUI") && !document.querySelector("#officeUI").hidden, null, { timeout: 5000 });
   await page.screenshot({ path: "night-shift-tutorial-audit.png", animations: "disabled" });
   const tutorialBefore = await page.locator("#tutorialStep").textContent();
   await page.locator("#skipTutorialStep").click({ timeout: 20000 });
@@ -151,7 +155,6 @@ try {
   if (!tutorialSkipWorks) console.warn("Tutorial skip did not advance; continuing with direct night-start test.");
   for (let step = 0; step < 4; step++) await page.locator("#skipTutorialStep").click();
   await page.waitForFunction(() => document.querySelector("#tutorialStep")?.textContent.trim() === "6 / 7", null, { timeout: 5000 });
-  await page.waitForFunction(() => !document.querySelector("#shiftTitleCard"), null, { timeout: 8000 });
   const lookCanvas = page.locator("#world canvas");
   const lookBounds = await lookCanvas.boundingBox();
   if (!lookBounds || lookBounds.width < 300 || lookBounds.height < 200) throw new Error("Gameplay canvas is not receiving pointer input: " + JSON.stringify(lookBounds));
