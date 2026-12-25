@@ -3801,7 +3801,7 @@
     else {
       const reserve=generatorOn?clamp(generatorTimer/Math.max(1,generatorTimerMax),0,1):0;
       const fill=$("generatorLoadFill");
-      if(fill)fill.style.setProperty("width",`${(1-reserve)*100}%`,"important");
+      if(fill)fill.style.setProperty("width",`${reserve*100}%`,"important");
       if(Math.floor(generatorTimer)!==Math.floor(generatorTimer+delta))updateGeneratorVisuals();
     }
   }
@@ -3971,7 +3971,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v51")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v52")');}
 
   function boot(){
     window.addEventListener("error",event=>{
