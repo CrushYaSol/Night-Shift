@@ -11,7 +11,7 @@ permissions:
 jobs:
   browser-playtest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -35,20 +35,28 @@ jobs:
       - name: Play the published game
         run: node tests/browser-playtest.mjs
       - name: Playtest Chica's Cupcake staged wake and closure
+        if: always()
         run: node tests/animatronic-playtest.mjs
       - name: Playtest Eyes while CCTV is open
+        if: always()
         run: node tests/eyes-playtest.mjs
       - name: Playtest Moth vent appearance and sealing
+        if: always()
         run: node tests/moth-playtest.mjs
       - name: Playtest Hush hall approach and shutter defense
+        if: always()
         run: node tests/hush-playtest.mjs
       - name: Playtest Wicker camera tracking and level-20 flash defense
+        if: always()
         run: node tests/wicker-playtest.mjs
       - name: Playtest Tallow flashlight exposure and recovery
+        if: always()
         run: node tests/tallow-playtest.mjs
       - name: Playtest Usher camera identification and tracking
+        if: always()
         run: node tests/usher-playtest.mjs
       - name: Playtest Attendant progression and generator recovery
+        if: always()
         run: node tests/attendant-playtest.mjs
         env:
           GAME_URL: https://crushyasol.github.io/night-shift/
