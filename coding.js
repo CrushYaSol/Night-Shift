@@ -1710,7 +1710,7 @@
   function buildModelGallery(){
     if(galleryRoot)return;
     const THREE=window.AFRAME.THREE;
-    galleryRoot=new THREE.Group();galleryRoot.name="night-shift-entity-archive-gallery";sceneEl.object3D.add(galleryRoot);galleryRoot.visible=false;
+    galleryRoot=new THREE.Group();galleryRoot.name="night-shift-entity-archive-gallery";galleryRoot.position.x=2.35;sceneEl.object3D.add(galleryRoot);galleryRoot.visible=false;
     const floor=new THREE.Mesh(new THREE.BoxGeometry(22,.16,28),new THREE.MeshStandardMaterial({color:0x0b100d,roughness:.88,metalness:.12}));floor.position.set(0,-.08,0);floor.receiveShadow=true;galleryRoot.add(floor);
     galleryRing=new THREE.Mesh(new THREE.TorusGeometry(2.58,.035,10,80),new THREE.MeshStandardMaterial({color:0x9a7952,metalness:.65,roughness:.38}));galleryRing.rotation.x=Math.PI/2;galleryRing.position.y=.01;galleryRoot.add(galleryRing);
     const back=new THREE.Mesh(new THREE.BoxGeometry(22,9,.24),new THREE.MeshStandardMaterial({color:0x101713,roughness:.94}));back.position.set(0,4.5,-13.5);galleryRoot.add(back);
@@ -1940,15 +1940,15 @@
         model.visible=true;model.position.set(slots[i],heights[name],0);model.scale.setScalar(scales[name]);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);fitGalleryModel(model,1.42,.82,.92,.345);
       });
       galleryCurrentKey="all";galleryCurrent=null;
-      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,2.05,10.5);cameraEl.object3D.rotation.set(-.10,0,0);cam.fov=60;cam.updateProjectionMatrix();}
+      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,2.35,13.4);cameraEl.object3D.rotation.set(-.105,0,0);cam.fov=64;cam.updateProjectionMatrix();}
       $("galleryModelName").textContent="ALL KNOWN ENTITIES";$("galleryModelDescription").textContent=hasAllLore()?"Eight animatronics · complete personnel archive · drag to inspect":"Seven known presences · recover every record to reveal the eighth animatronic";
     }else{
       galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(galleryCurrent.userData.galleryScale??1);fitGalleryModel(galleryCurrent,2.12,1.82,1.55,.477);
       if(state==="gallery"){
         const cam=cameraEl.components.camera.camera;
         const large=["moth","sleeper","eyes"].includes(key);
-        cameraRig.object3D.position.set(0,key==="moth"?1.55:key==="sleeper"?1.35:1.42,large?6.45:5.7);
-        cameraEl.object3D.rotation.set(-.06,0,0);cam.fov=large?49:43;cam.updateProjectionMatrix();
+        cameraRig.object3D.position.set(0,key==="moth"?1.72:key==="sleeper"?1.55:1.62,large?8.35:7.45);
+        cameraEl.object3D.rotation.set(-.06,0,0);cam.fov=large?56:51;cam.updateProjectionMatrix();
       }
       $("galleryModelName").textContent=key==="usher"?"THE USHER":key==="sleeper"?"CHICA’S CUPCAKE":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
     }
@@ -3943,7 +3943,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v33")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v34")');}
 
   function boot(){
     window.addEventListener("error",event=>{
