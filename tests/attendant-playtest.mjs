@@ -24,7 +24,7 @@ try {
   await page.waitForFunction(() => document.body.dataset.gameState === "playing", null, { timeout: 15000 });
   await page.waitForTimeout(450);
   const initialReserve = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
-  if (initialAuxLoad > 10) throw new Error("Auxiliary load bar should start nearly empty while reserve is full: " + initialAuxLoad);
+  if (initialReserve < 95) throw new Error("Auxiliary reserve should start full: " + initialReserve);
   await page.keyboard.press("w");
   await page.waitForSelector("#cameraPanel:not([hidden])", { timeout: 8000 });
 
@@ -47,7 +47,7 @@ try {
   if (!channelFound) throw new Error("The Attendant never appeared on its camera route: generator=" + await page.locator("#generatorReadout").textContent());
   await page.waitForFunction(() => document.querySelector("#generatorReadout")?.textContent.includes("OFFLINE"), null, { timeout: 65000 });
   const depletedReserve = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
-  if (offlineAuxLoad < 95) throw new Error("Auxiliary load bar did not fill when the generator went offline: " + offlineAuxLoad);
+  if (depletedReserve > 5) throw new Error("Auxiliary reserve bar did not empty when the generator went offline: " + depletedReserve);
 
   // Wait for the Attendant to leave Loading Dock and advance to the next camera room.
   const movementDeadline = Date.now() + 5000;
@@ -76,7 +76,7 @@ try {
   await page.keyboard.up("s");
   await page.waitForFunction(() => !document.querySelector("#generatorReadout")?.textContent.includes("OFFLINE"), null, { timeout: 5000 });
   const restoredReserve = await page.locator("#generatorLoadFill").evaluate(el => 100 * parseFloat(getComputedStyle(el).width) / el.parentElement.clientWidth);
-  if (restoredAuxLoad > 5) throw new Error("Auxiliary load bar did not empty after generator recovery: " + restoredAuxLoad);
+  if (restoredReserve < 95) throw new Error("Auxiliary reserve did not refill after generator recovery: " + restoredReserve);
   await page.waitForTimeout(8200);
 
   await page.keyboard.press("w");
