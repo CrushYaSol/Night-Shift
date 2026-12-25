@@ -67,7 +67,7 @@
 
   const incidents = {
     hush: { title:"It reached the doorway.", name:"HUSH", text:"The footsteps stopped. Hush was standing at the threshold, waiting for the door to remain open.", tip:"Listen for footsteps and identify the side. Press A to close the west shutter or D to close the east shutter." },
-    moth: { title:"The vent gave way.", name:"MOTH", text:"The ceiling grille buckled above the desk. The scratching had been a warning, not a distraction.", tip:"Look up at the ceiling vent. Use F for a brief flashlight check, then press SPACE or click the grille while still looking at it to seal it. The vent cannot be sealed from another view." },
+    moth: { title:"The vent gave way.", name:"MOTH", text:"The ceiling grille buckled above the desk. The scratching had been a warning, not a distraction.", tip:"Look up at the ceiling vent. Use F for a brief flashlight check, then press SPACE or tap VENT / the grille while still aiming at it to seal it. The vent cannot be sealed from another view." },
     tallow: { title:"Something followed the beam.", name:"TALLOW", text:"The light stayed on for too long. Tallow traced the beam back to your desk.", tip:"Use short flashlight bursts. When the amber warning appears, switch the flashlight off and wait for the exposure to cool." },
     usher: { title:"The Usher found an empty camera.", name:"THE USHER", text:"You lost the shape between feeds. It moved whenever you stopped watching its corridor.", tip:"Watch the camera feeds for a tall, rigid silhouette that changes location. Keep the correct channel selected until it retreats." },
     wicker: { title:"The frame went white.", name:"THE WICKER", text:"It stood perfectly still between camera frames. The flash came too late.", tip:"A dry shutter click means The Wicker is in the building. Find its camera and press F to flash it. It takes two flashes on Night 4 and three on Night 5." },
@@ -1795,7 +1795,7 @@
     tallow:{
       behavior:"Tallow is attracted to prolonged flashlight use. Extended beam exposure builds danger, especially on later nights.",
       response:"Use brief flashlight checks. When the amber warning appears, switch the beam off and let exposure cool before using it again.",
-      evidence:"The flashlight is useful but not free: it increases power load and creates a separate exposure risk. Tallow first becomes an active threat on Night 4."
+      evidence:"The flashlight uses its own rechargeable battery rather than the building supply. Prolonged beam exposure still attracts Tallow, which becomes active on Night 4."
     },
     wicker:{
       behavior:"The Wicker appears in one camera feed. A dry shutter click is its audio tell; it can remain still between frames.",
@@ -2540,7 +2540,7 @@
     monitorMapHits.forEach(hit=>hit.object3D.visible=!!cameraOpen);
     if(monitorFlashMesh)monitorFlashMesh.visible=!!cameraOpen&&performance.now()<monitorFlashUntil;
     $("tutorialCard").hidden=!isTutorial;
-    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const hint=cupcakeVisible?"CLICK / TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE S TO RETURN WHEN NOT CRANKING":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S TURN TO GENERATOR · M SOUND";
+    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const touchDevice=window.matchMedia?.("(pointer:coarse)").matches;const hint=cupcakeVisible?"TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE BACK TO RETURN WHEN NOT CRANKING":touchDevice?"DRAG TO LOOK · LEFT / RIGHT SHUTTERS · CAM · LIGHT / FLASH · VENT · BACK · SOUND":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S TURN TO GENERATOR · M SOUND";
     const keyHint=$("keyHint");if(keyHint)keyHint.textContent=hint;
     if(entityEls.hush){
       const onHall=!!(hushSide&&view===hushSide&&!cameraOpen&&flashlight);
@@ -3515,7 +3515,7 @@
     }
     // Ease the player toward the physical CRT instead of opening a floating camera window.
     if(cameraRig){const desiredZ=-2.05*monitorZoomTarget;cameraRig.object3D.position.z+=(desiredZ-cameraRig.object3D.position.z)*Math.min(1,delta*5.2);monitorZoom=monitorZoomTarget?clamp(-cameraRig.object3D.position.z/2.05,0,1):clamp(-cameraRig.object3D.position.z/2.05,0,1);}
-    if(cameraEl?.components?.camera?.camera){const cam=cameraEl.components.camera.camera;const targetFov=cameraOpen?46:52;cam.fov+=(targetFov-cam.fov)*Math.min(1,delta*5.2);cam.updateProjectionMatrix();}
+    if(cameraEl?.components?.camera?.camera){const cam=cameraEl.components.camera.camera;const aspect=window.innerWidth/Math.max(1,window.innerHeight);const targetFov=cameraOpen?46:aspect<.82?clamp(52+(.82-aspect)*58,52,78):52;cam.fov+=(targetFov-cam.fov)*Math.min(1,delta*5.2);cam.updateProjectionMatrix();}
     if(monitorScanTexture&&monitorScanTexture.offset){monitorScanTexture.offset.y=(performance.now()/1000*.035)%1;}
     if(monitorScanMesh?.material){const glitchLeft=Math.max(monitorSignalGlitchUntil-performance.now(),cctvGlitchUntil-performance.now());monitorScanMesh.material.opacity=glitchLeft>0?.50+Math.sin(t*74)*.14:.28;}
     if(monitorFlashMesh){const left=monitorFlashUntil-performance.now();monitorFlashMesh.material.opacity=left>0?Math.min(.92,left/230):0;monitorFlashMesh.visible=left>0&&cameraOpen;}
@@ -3823,7 +3823,8 @@
     "FLASHLIGHT — Press F to switch the flashlight on, then press F again to switch it off.",
     "CAMERAS — Press W to raise the monitor. Check the feeds with the map or keys 1–9, then press W to lower it.",
     "VENT — Look up at the ceiling grille, then press SPACE to seal it. You do not need the flashlight on.",
-    "GENERATOR — Hold S to face the rear generator. Hold the crank wheel with your mouse or finger until it catches. Release S to return unless you are still cranking."
+    "GENERATOR — Hold S to face the rear generator. Hold the crank wheel with your mouse or finger until it catches. Release S to return unless you are still cranking.",
+    "TOUCH CONTROLS — Drag across the office to look around. Use the on-screen LEFT, RIGHT, CAM, LIGHT, VENT, BACK and SOUND controls; tap or hold the crank wheel when facing the generator."
   ];
   function beginTutorial(){state="playing";document.body.dataset.gameState=state;startSystems();tutorialStep=0;tutorialChannels=new Set();tutorialFlags={left:false,right:false,front:false,westClosed:false,eastClosed:false,flash:false,cameras:false,vent:false};$("tutorialCard").hidden=false;$("skipTutorialStep").hidden=false;updateTutorial();toast("TUTORIAL ONLINE · NO THREATS ACTIVE",2200);}
   function updateTutorial(){$("tutorialText").textContent=tutorialSteps[tutorialStep]||"TUTORIAL COMPLETE";$("tutorialStep").textContent=`${tutorialStep+1} / ${tutorialSteps.length}`;}
@@ -3972,7 +3973,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v41")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v42")');}
 
   function boot(){
     window.addEventListener("error",event=>{
