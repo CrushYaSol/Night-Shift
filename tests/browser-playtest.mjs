@@ -256,6 +256,19 @@ try {
     eastY:document.querySelector("#eastShutterAssembly")?.object3D.position.y
   }));
   if(resetMechanisms.ventState!=="open"||!resetMechanisms.ventCue||resetMechanisms.ventCover||Math.abs(resetMechanisms.westY-3.12)>.08||Math.abs(resetMechanisms.eastY-3.12)>.08)throw new Error("Night initialization did not restore open vent and raised shutters: "+JSON.stringify(resetMechanisms));
+  phase = "office fullscreen HUD";
+  await page.keyboard.down("f");await page.waitForTimeout(800);await page.keyboard.down("f");await page.keyboard.up("f");
+  await page.waitForFunction(()=>document.fullscreenElement===document.querySelector("#game"),null,{timeout:6000});
+  const fullscreenOffice=await page.evaluate(()=>{
+    const visible=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none"&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
+    const game=document.querySelector("#game").getBoundingClientRect();
+    return {viewport:[innerWidth,innerHeight],game:{width:game.width,height:game.height},hud:visible(document.querySelector("#officeUI .hud")),left:visible(document.querySelector("#officeUI .hud-left")),center:visible(document.querySelector("#officeUI .hud-center")),right:visible(document.querySelector("#officeUI .hud-right")),hint:visible(document.querySelector("#officeUI .bottom-hint")),settings:visible(document.querySelector("#settingsButton")),manual:visible(document.querySelector("#manualButton")),cameraHidden:document.querySelector("#cameraPanel").hidden};
+  });
+  if(!fullscreenOffice.hud||!fullscreenOffice.left||!fullscreenOffice.center||!fullscreenOffice.right||!fullscreenOffice.hint||!fullscreenOffice.settings||!fullscreenOffice.manual||!fullscreenOffice.cameraHidden||fullscreenOffice.game.width<fullscreenOffice.viewport[0]-2||fullscreenOffice.game.height<fullscreenOffice.viewport[1]-2)throw new Error("Office HUD or controls disappeared in fullscreen: "+JSON.stringify(fullscreenOffice));
+  await page.screenshot({path:"night-shift-office-fullscreen-audit.png",timeout:15000,animations:"disabled"});
+  await page.keyboard.down("f");await page.waitForTimeout(800);await page.keyboard.down("f");await page.keyboard.up("f");
+  await page.waitForFunction(()=>!document.fullscreenElement,null,{timeout:6000});
+
   phase = "office object interactions";
   const reserveBar = await page.locator("#generatorLoadFill").evaluate(el => ({fill:el.getBoundingClientRect().width,track:el.parentElement.getBoundingClientRect().width,title:el.parentElement.title,readout:document.querySelector("#generatorReadout").textContent}));
   if (reserveBar.fill < reserveBar.track*.94 || !/reserve drains while the generator runs/i.test(reserveBar.title) || !/AUX RESERVE/.test(reserveBar.readout)) throw new Error("Auxiliary reserve should start full and the text should describe remaining reserve: " + JSON.stringify(reserveBar));
