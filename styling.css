@@ -1194,3 +1194,5 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 @media(max-height:520px) and (orientation:landscape){
   #menu .main-menu-content{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 }
+
+@media(max-width:900px){body.gallery-mode #officeUI>.touch-controls{display:none!important}}
