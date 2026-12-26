@@ -309,6 +309,13 @@ try {
   if(generatorBayAudit.duplicates.length||generatorBayAudit.generatorZ>3.8||!generatorBayAudit.backWall||!generatorBayAudit.leftWall||!generatorBayAudit.rightWall||!generatorBayAudit.ceiling||!generatorBayAudit.workLight)throw new Error("Rear generator bay has duplicate/incorrect geometry or lacks its own lighting: "+JSON.stringify(generatorBayAudit));
   console.log("generator bay geometry audit",generatorBayAudit);
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
+  const monitorGeometryAudit=await page.evaluate(()=>{
+    const cabinet=document.querySelector("#deskMonitorCabinet"),stand=document.querySelector("#deskMonitorStand"),foot=document.querySelector("#deskMonitorFoot"),desk=document.querySelector("#deskTop"),screen=document.querySelector("#monitorClickable"),map=document.querySelector("#physical-monitor-camera-map");
+    const dims=el=>el?.components?.geometry?.data;
+    return {cabinet:cabinet?.object3D.position.toArray(),cabinetSize:dims(cabinet),stand:stand?.object3D.position.toArray(),foot:foot?.object3D.position.toArray(),desk:desk?.object3D.position.toArray(),deskSize:dims(desk),screen:screen?.object3D.position.toArray(),map:map?.position.toArray(),legacyDuplicates:["monitorBody","monitorFoot","monitorBase"].filter(id=>document.querySelector("#"+id))};
+  });
+  if(!monitorGeometryAudit.cabinet||Math.abs(monitorGeometryAudit.cabinet[0]+.045)>.02||monitorGeometryAudit.cabinetSize?.width<1.7||!monitorGeometryAudit.stand||!monitorGeometryAudit.foot||Math.abs(monitorGeometryAudit.foot[0]-monitorGeometryAudit.cabinet[0])>.02||!monitorGeometryAudit.desk||monitorGeometryAudit.legacyDuplicates.length||Math.abs(monitorGeometryAudit.screen[0]-monitorGeometryAudit.cabinet[0])>.02)throw new Error("Desk CRT is duplicated, off-center, or not sitting on its desk: "+JSON.stringify(monitorGeometryAudit));
+  console.log("physical CRT geometry audit",monitorGeometryAudit);
   console.log("office render audit", renderAudit);
   await page.screenshot({ path: "night-shift-office-playtest.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("office screenshot failed", error.message));
   const reserveStart = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
