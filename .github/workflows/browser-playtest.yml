@@ -1,5 +1,9 @@
 name: Night Shift browser playtest
 
+concurrency:
+  group: night-shift-browser-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
