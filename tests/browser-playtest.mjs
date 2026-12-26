@@ -359,6 +359,10 @@ try {
   if (mainPowerBeforeTorch-mainPowerAfterTorch > 1) throw new Error("Flashlight is incorrectly draining the main night power: " + JSON.stringify({mainPowerBeforeTorch,mainPowerAfterTorch}));
   await page.keyboard.press("f");
   if (await page.locator("#flashIndicator").evaluate(el => el.classList.contains("on"))) throw new Error("Tap F did not turn off the flashlight");
+  const batteryBeforeRecharge=Number((await page.locator("#flashBatteryValue").textContent()).replace("%",""));
+  await page.waitForTimeout(2200);
+  const batteryAfterRecharge=Number((await page.locator("#flashBatteryValue").textContent()).replace("%",""));
+  if(batteryAfterRecharge<=batteryBeforeRecharge)throw new Error("Torch battery did not recharge while switched off: "+JSON.stringify({batteryBeforeRecharge,batteryAfterRecharge}));
   if (await page.evaluate(() => document.fullscreenEnabled)) {
     await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f"); await page.waitForTimeout(250);
     const heldFEnteredFullscreen = await page.evaluate(() => !!document.fullscreenElement);
@@ -493,6 +497,7 @@ try {
   await mobilePage.waitForFunction(() => document.querySelector("#touchControls") && getComputedStyle(document.querySelector("#touchControls")).display !== "none", null, { timeout: 8000 });
   const mobileControls = await mobilePage.evaluate(() => ({visible:getComputedStyle(document.querySelector("#touchControls")).display!=="none",buttons:[...document.querySelectorAll("[data-touch-action]")].map(x=>x.dataset.touchAction),viewport:[innerWidth,innerHeight],canvas:!!document.querySelector("#world canvas")}));
   if (!mobileControls.visible || mobileControls.buttons.length < 6 || !mobileControls.canvas) throw new Error("Portrait touch controls or scene canvas are missing: " + JSON.stringify(mobileControls));
+  if(!((await mobilePage.locator("#keyHint").textContent()).includes("DRAG TO LOOK")))throw new Error("Touch devices are still being shown desktop keyboard-look instructions");
   await mobilePage.screenshot({ path: "night-shift-mobile-office-audit.png", animations: "disabled" });
   await mobilePage.locator("#world canvas").evaluate(el => {
     const make=(type,x)=>new PointerEvent(type,{bubbles:true,pointerId:71,pointerType:"touch",clientX:x,clientY:420});
