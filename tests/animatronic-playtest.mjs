@@ -55,7 +55,10 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.mouse.move(720, 820);
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => {
+    const root=document.querySelector("#underDeskCupcake"),camera=document.querySelector("#playerCamera");
+    return root?.object3D?.visible===true && camera?.object3D?.rotation?.x < -0.07;
+  }, null, {timeout:5000});
 
   const cupcakeState = await page.evaluate(() => {
     const root = document.querySelector("#underDeskCupcake");
@@ -66,6 +69,8 @@ try {
       visible: root?.object3D?.visible,
       hitVisible: hit?.object3D?.visible,
       jaw,
+      pitch:document.querySelector("#playerCamera")?.object3D?.rotation?.x,
+      hitAction:hit?.dataset?.action,
       hint: document.querySelector("#keyHint")?.textContent,
       view: document.querySelector("#viewName")?.textContent
     };
