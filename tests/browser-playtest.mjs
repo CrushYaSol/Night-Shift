@@ -111,9 +111,18 @@ try {
   await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled", timeout: 15000 });
   await page.keyboard.down("f"); await page.waitForTimeout(800); await page.keyboard.down("f"); await page.keyboard.up("f");
   await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
-  await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled" });
+  await page.waitForFunction(() => {
+    const panel=document.querySelector("#modelGalleryPanel"),scene=document.querySelector("#world");
+    return panel&&!panel.hidden&&getComputedStyle(panel).display!=="none"&&scene?.isPlaying&&!!scene.canvas;
+  }, null, {timeout:8000});
+  const postFullscreenGallery=await page.evaluate(()=>{
+    const button=document.querySelector('[data-gallery-model="sleeper"]'),r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {state:document.body.dataset.gameState,panelHidden:document.querySelector("#modelGalleryPanel").hidden,scenePlaying:document.querySelector("#world").isPlaying,buttonHit:hit===button||button.contains(hit),hitTag:hit?.tagName,hitId:hit?.id,buttonRect:r.toJSON()};
+  });
+  if(postFullscreenGallery.state!=="gallery"||postFullscreenGallery.panelHidden||!postFullscreenGallery.scenePlaying||!postFullscreenGallery.buttonHit)throw new Error("Gallery did not survive fullscreen exit or its controls are covered: "+JSON.stringify(postFullscreenGallery));
+  await page.screenshot({ path: "night-shift-gallery-audit.png", animations: "disabled", timeout:15000 });
   if (await page.locator("[data-gallery-model]").count() < 8) throw new Error("Entity gallery is missing a roster entry");
-  await page.locator('[data-gallery-model="sleeper"]').click();
+  await page.locator('[data-gallery-model="sleeper"]').click({timeout:8000});
   if ((await page.locator("#galleryModelName").textContent()).trim() !== "CHICA’S CUPCAKE") throw new Error("Cupcake gallery heading is not using its actual character name");
   const galleryCupcake = await page.locator("#world").evaluate(el => { let found=false,meshes=0; el.object3D.traverse(node=>{if(node.name==="gallery-chicas-cupcake"){found=true;node.traverse(child=>{if(child.isMesh)meshes++;});}}); return {found,meshes}; });
   if (!galleryCupcake.found || galleryCupcake.meshes < 10) throw new Error("The cupcake gallery entry has no visible procedural 3D model: " + JSON.stringify(galleryCupcake));
