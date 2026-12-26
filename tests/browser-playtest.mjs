@@ -111,6 +111,15 @@ try {
   if(galleryModelBounds.some(x=>!x.visible||x.height>2.35||x.width>2.05||x.minY<.2||x.minY>.7))throw new Error("Entity gallery models are not framed on their display stands: "+JSON.stringify(galleryModelBounds));
   const galleryCameraPitch=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.x*180/Math.PI);
   if(galleryCameraPitch>=0)throw new Error("Gallery camera is aimed upward instead of down at the display floor: "+galleryCameraPitch);
+  const desktopSpecimenProjection=await page.locator("#world").evaluate(el=>{
+    const THREE=AFRAME.THREE,root=el.object3D.getObjectByName("night-shift-entity-archive-gallery"),camera=document.querySelector("#playerCamera").components.camera.camera;
+    root.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    return root.children.filter(node=>node.visible&&node.name.startsWith("gallery-")).map(node=>{
+      const bounds=new THREE.Box3().setFromObject(node),center=bounds.getCenter(new THREE.Vector3()).project(camera);
+      return {name:node.name,x:(center.x+1)/2,y:(1-center.y)/2};
+    });
+  });
+  if(desktopSpecimenProjection.length<7||desktopSpecimenProjection.some(p=>p.x<.42||p.x>.98||p.y<.04||p.y>.96))throw new Error("Desktop gallery specimens are hidden behind the catalog or outside the camera frame: "+JSON.stringify(desktopSpecimenProjection));
   const galleryPanelRect=await page.locator("#modelGalleryPanel").evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,viewport:[innerWidth,innerHeight]};});
   if(galleryPanelRect.x>galleryPanelRect.viewport[0]*.08||galleryPanelRect.width>galleryPanelRect.viewport[0]*.48||galleryPanelRect.height<galleryPanelRect.viewport[1]*.85)throw new Error("Gallery catalog is covering the 3D specimen stage instead of occupying its side rail: "+JSON.stringify(galleryPanelRect));
   await page.screenshot({ path: "night-shift-gallery-fullscreen-audit.png", animations: "disabled", timeout: 15000 });
