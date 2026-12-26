@@ -360,9 +360,9 @@ try {
   if(!renderAudit.canvas||renderAudit.canvasSize[0]<800||renderAudit.canvasSize[1]<600||renderAudit.sceneObjects<40||!renderAudit.rootVisible||renderAudit.sceneError)throw new Error("The office 3D environment did not fully initialize: "+JSON.stringify(renderAudit));
   const interactionRegistry=await page.evaluate(()=>{
     const actions=["door-left","door-right","monitor","vent","fan","generator","clock","mascot","sleeper-inspect","desk-lamp","phone","drawer","drawer-note","intercom","radio","storage-door","dining-door","clipboard"];
-    return actions.map(action=>{const elements=[...document.querySelectorAll('[data-action="'+action+'"]')];return {action,count:elements.length,hasObject:elements.some(el=>!!el.object3D),hasMesh:elements.some(el=>{let found=false;el.object3D?.traverse(node=>{if(node.isMesh)found=true;});return found;})};});
+    return actions.map(action=>{const elements=[...document.querySelectorAll('[data-action="'+action+'"]')];return {action,count:elements.length,bound:elements.some(el=>el.classList.contains("clickable")||el.classList.contains("secret-target")),hasObject:elements.some(el=>!!el.object3D),hasMesh:elements.some(el=>{let found=false;el.object3D?.traverse(node=>{if(node.isMesh)found=true;});return found;})};});
   });
-  if(interactionRegistry.some(item=>!item.count||!item.hasObject||!item.hasMesh))throw new Error("One or more world interactions are missing their 3D hit target: "+JSON.stringify(interactionRegistry));
+  if(interactionRegistry.some(item=>!item.count||!item.bound||!item.hasObject||!item.hasMesh))throw new Error("One or more world interactions are missing their 3D hit target: "+JSON.stringify(interactionRegistry));
   console.log("world interaction registry",interactionRegistry);
   const monitorGeometryAudit=await page.evaluate(()=>{
     const cabinet=document.querySelector("#deskMonitorCabinet"),stand=document.querySelector("#deskMonitorStand"),foot=document.querySelector("#deskMonitorFoot"),desk=document.querySelector("#deskTop"),screen=document.querySelector("#monitorClickable"),map=document.querySelector("#physical-monitor-camera-map");
