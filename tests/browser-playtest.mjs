@@ -492,9 +492,14 @@ try {
   await mobilePage.waitForSelector("#menu:not([hidden])", { timeout: 5000 });
   await mobilePage.setViewportSize({width:844,height:390});
   await mobilePage.waitForTimeout(250);
-  const mobileLandscape = await mobilePage.evaluate(() => ({viewport:[innerWidth,innerHeight],document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],menu:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON()}));
-  if(mobileLandscape.document[0]>mobileLandscape.viewport[0]+2||mobileLandscape.document[1]>mobileLandscape.viewport[1]+2)throw new Error("Landscape menu overflows the mobile viewport: "+JSON.stringify(mobileLandscape));
+  const mobileLandscape = await mobilePage.evaluate(() => {const menu=document.querySelector("#menu");return {viewport:[innerWidth,innerHeight],document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],menuClient:menu.clientHeight,menuScroll:menu.scrollHeight,overflow:getComputedStyle(menu).overflowY,content:document.querySelector(".main-menu-content")?.getBoundingClientRect().toJSON()};});
+  if(mobileLandscape.document[0]>mobileLandscape.viewport[0]+2)throw new Error("Landscape menu creates horizontal overflow: "+JSON.stringify(mobileLandscape));
+  if(mobileLandscape.menuScroll>mobileLandscape.menuClient+2&&!["auto","scroll"].includes(mobileLandscape.overflow))throw new Error("Short landscape menu clips content instead of allowing vertical scrolling: "+JSON.stringify(mobileLandscape));
   await mobilePage.screenshot({path:"night-shift-mobile-landscape-menu-audit.png",animations:"disabled"});
+  await mobilePage.locator(".main-menu-foot").scrollIntoViewIfNeeded();
+  const landscapeFooter=await mobilePage.locator(".main-menu-foot").evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,viewport:innerHeight,visible:getComputedStyle(el).visibility!=="hidden"};});
+  if(!landscapeFooter.visible||landscapeFooter.top<0||landscapeFooter.bottom>landscapeFooter.viewport+2)throw new Error("Landscape menu footer cannot be reached by scrolling: "+JSON.stringify({mobileLandscape,landscapeFooter}));
+  await mobilePage.screenshot({path:"night-shift-mobile-landscape-menu-bottom-audit.png",animations:"disabled"});
   if (await mobilePage.locator("#shiftTitleCard").count()) throw new Error("Mobile entity gallery unexpectedly started a night");
   await mobilePage.setViewportSize({width:390,height:844});
   await mobilePage.locator("#clockIn").click();
