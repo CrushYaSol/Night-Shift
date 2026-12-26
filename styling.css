@@ -1158,3 +1158,19 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
   #menu .main-menu-utility{min-height:50px;padding:8px}
   #menu .main-menu-foot{margin:12px 0 0}
 }
+
+
+/* The landscape override must outrank the desktop panel's !important sizing rules. */
+@media(max-height:520px) and (orientation:landscape){
+  #menu .main-menu-artwork,#menu .main-menu-grain{position:fixed!important;inset:0!important}
+  #menu .main-menu-content{width:min(100%,980px)!important;max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:12px clamp(20px,4vw,44px) 18px!important}
+  #menu .main-menu-content h1{font:normal clamp(2.7rem,6vw,3.7rem)/.86 Georgia,"Times New Roman",serif!important;margin:4px 0!important}
+  #menu .main-menu-content .subtitle{font:italic 1rem/1.4 Georgia,serif!important;margin:4px 0 10px!important}
+  #menu .main-menu-section-heading{margin:8px 0 6px!important}
+  #menu .main-menu-shift-card{min-height:76px!important;gap:6px!important;padding:10px 12px!important}
+  #menu .continue-button{min-height:46px!important;padding:8px 12px!important;margin-top:7px!important}
+  #menu .main-menu-custom{min-height:68px!important;margin-top:7px!important}
+  #menu .main-menu-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  #menu .main-menu-utility{min-height:46px!important;padding:8px!important}
+  #menu .main-menu-foot{margin:10px 0 0!important}
+}
