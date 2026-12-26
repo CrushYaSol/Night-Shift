@@ -21,6 +21,22 @@ page.on("console", message => {
 });
 
 try {
+  phase = "loading screen";
+  const loadingPage=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
+  await loadingPage.route("**/coding.js**",async route=>{await new Promise(resolve=>setTimeout(resolve,3200));await route.continue();});
+  const loadingNavigation=loadingPage.goto(url,{waitUntil:"commit",timeout:60000});
+  await loadingPage.waitForSelector("#loadingScreen:not([hidden])",{timeout:15000});
+  const loadingInitial=await loadingPage.locator("#loadingScreen").evaluate(el=>({visible:!el.hidden&&getComputedStyle(el).display!=="none",status:document.querySelector("#loadingStatus")?.textContent}));
+  if(!loadingInitial.visible)throw new Error("The loading screen is not visible before the game script starts: "+JSON.stringify(loadingInitial));
+  await loadingPage.screenshot({path:"night-shift-loading-audit.png",timeout:15000,animations:"disabled"});
+  await loadingPage.waitForTimeout(1700);
+  const loadingHeld=await loadingPage.locator("#loadingScreen").evaluate(el=>!el.hidden&&getComputedStyle(el).display!=="none");
+  if(!loadingHeld)throw new Error("The loading screen disappeared while the game script was still delayed");
+  await loadingNavigation;
+  await loadingPage.waitForFunction(()=>document.querySelector("#loadingScreen")?.hidden===true,{},{timeout:30000});
+  await loadingPage.close();
+
+  phase = "boot";
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error(`Game returned HTTP ${response?.status()}`);
   await page.waitForSelector("#clockIn", { state: "visible", timeout: 30000 });
