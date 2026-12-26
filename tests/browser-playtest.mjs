@@ -231,7 +231,7 @@ try {
   if(resetMechanisms.ventState!=="open"||!resetMechanisms.ventCue||resetMechanisms.ventCover||Math.abs(resetMechanisms.westY-3.12)>.08||Math.abs(resetMechanisms.eastY-3.12)>.08)throw new Error("Night initialization did not restore open vent and raised shutters: "+JSON.stringify(resetMechanisms));
   phase = "office object interactions";
   const reserveBar = await page.locator("#generatorLoadFill").evaluate(el => ({fill:el.getBoundingClientRect().width,track:el.parentElement.getBoundingClientRect().width,title:el.parentElement.title,readout:document.querySelector("#generatorReadout").textContent}));
-  if (reserveBar.fill < reserveBar.track*.94 || !/empties as reserve runs down/i.test(reserveBar.title)) throw new Error("Auxiliary reserve should start full and drain as the generator runs: " + JSON.stringify(reserveBar));
+  if (reserveBar.fill < reserveBar.track*.94 || !/reserve drains while the generator runs/i.test(reserveBar.title) || !/AUX RESERVE/.test(reserveBar.readout)) throw new Error("Auxiliary reserve should start full and the text should describe remaining reserve: " + JSON.stringify(reserveBar));
   const clickAction = async action => {
     const target = page.locator('[data-action="' + action + '"]').first();
     if (await target.count() !== 1) throw new Error("Missing clickable office interaction: " + action);
