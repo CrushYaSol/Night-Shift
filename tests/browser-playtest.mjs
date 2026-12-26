@@ -462,7 +462,10 @@ try {
   const returnedYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
   const restoredReserve = await page.locator("#generatorLoadFill").evaluate(el => el.getBoundingClientRect().width);
   if (restoredReserve < 65) throw new Error("Holding the generator crank did not restore auxiliary reserve: " + restoredReserve);
-  console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
+  await page.waitForTimeout(2600);
+  const reserveWhileRunning=await page.locator("#generatorLoadFill").evaluate(el=>el.getBoundingClientRect().width);
+  if(reserveWhileRunning>=restoredReserve-1)throw new Error("Auxiliary reserve did not drain while the generator was running: "+JSON.stringify({restoredReserve,reserveWhileRunning}));
+  console.log("S key turn, crank recovery, and reserve drain", {generatorYaw,returnedYaw,restoredReserve,reserveWhileRunning});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
   const yawBeforePostGeneratorLook=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.y*180/Math.PI);
   await page.mouse.move(lookPoint[0],lookPoint[1]);
