@@ -1132,3 +1132,13 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
 
 /* Touch browsers must deliver drag gestures to the office look controller rather than page scrolling. */
 @media (pointer:coarse){#world canvas,#world .a-canvas{touch-action:none!important}}
+
+
+/* Keep the entity catalog above the A-Frame canvas in normal and fullscreen layouts. */
+#officeUI>.model-gallery-panel:not([hidden]){position:fixed!important;z-index:9999!important;isolation:isolate!important;pointer-events:auto!important}
+#officeUI>.model-gallery-panel:not([hidden]) button{position:relative!important;z-index:1!important;pointer-events:auto!important}
+
+/* Narrow screens receive touch controls by viewport size, not a fragile pointer media query. */
+@media(max-width:900px){#officeUI>.touch-controls{display:flex!important;position:absolute!important;z-index:9200!important;pointer-events:none!important}}
+@media(max-width:900px){#officeUI>.touch-controls button{pointer-events:auto!important}}
+@media(max-width:650px){body.gallery-mode #officeUI>.touch-controls{display:none!important}}
