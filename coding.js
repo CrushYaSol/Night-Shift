@@ -1938,25 +1938,31 @@
     const all=key==="all";
     if(galleryBigPedestal)galleryBigPedestal.visible=!all;
     if(galleryRing)galleryRing.visible=!all;
-    const slots=[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5];
-    gallerySmallPedestals.forEach((stand,i)=>{stand.visible=all;stand.position.x=slots[i];});
+    const compactGallery=window.innerWidth<=650;
+    const slots=compactGallery?[-1.5,-.5,.5,1.5,-1.5,-.5,.5,1.5]:[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5];
+    const depths=compactGallery?[.7,.7,.7,.7,-1.7,-1.7,-1.7,-1.7]:[0,0,0,0,0,0,0,0];
+    gallerySmallPedestals.forEach((stand,i)=>{stand.visible=all;stand.position.set(slots[i],0,depths[i]);});
     if(all){
       const scales={hush:.76,moth:.58,usher:.76,tallow:.76,wicker:.76,sleeper:.82,eyes:.82,attendant:.76};
       const heights={hush:.39,moth:.63,usher:.39,tallow:.39,wicker:.39,sleeper:.39,eyes:.72,attendant:.39};
       keys.forEach((name,i)=>{
         const model=galleryModels[name];if(!model)return;
-        model.visible=true;model.position.set(slots[i],heights[name],0);model.scale.setScalar(scales[name]);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);fitGalleryModel(model,1.42,.82,.92,.345);
+        model.visible=true;model.position.set(slots[i],heights[name],depths[i]);model.scale.setScalar(scales[name]);model.rotation.set(0,model.userData.assetNormalized?0:Math.PI,0);fitGalleryModel(model,compactGallery?1.08:1.42,compactGallery?.78:.82,compactGallery?.88:.92,.345);
       });
       galleryCurrentKey="all";galleryCurrent=null;
-      if(state==="gallery"){const cam=cameraEl.components.camera.camera;cameraRig.object3D.position.set(0,2.35,13.4);cameraEl.object3D.rotation.set(-.105,0,0);cam.fov=64;cam.updateProjectionMatrix();}
+      if(state==="gallery"){const cam=cameraEl.components.camera.camera;const compactGallery=window.innerWidth<=650;
+        cameraRig.object3D.position.set(compactGallery?2.35:0,compactGallery?2.4:2.35,compactGallery?10.5:13.4);
+        cameraEl.object3D.rotation.set(compactGallery?-.22:-.105,0,0);
+        cam.fov=compactGallery?46:64;cam.updateProjectionMatrix();}
       $("galleryModelName").textContent="ALL KNOWN ENTITIES";$("galleryModelDescription").textContent=hasAllLore()?"Eight animatronics · complete personnel archive · drag to inspect":"Seven known presences · recover every record to reveal the eighth animatronic";
     }else{
       galleryCurrentKey=key;galleryCurrent=galleryModels[key];galleryCurrent.visible=true;if(galleryCurrent.userData.assetNormalized)galleryCurrent.scale.setScalar(galleryCurrent.userData.galleryScale??1);fitGalleryModel(galleryCurrent,2.12,1.55,1.55,.477);
       if(state==="gallery"){
         const cam=cameraEl.components.camera.camera;
         const large=["moth","sleeper","eyes"].includes(key);
-        cameraRig.object3D.position.set(0,key==="moth"?1.72:key==="sleeper"?1.55:1.62,large?8.35:7.45);
-        cameraEl.object3D.rotation.set(-.06,0,0);cam.fov=large?56:51;cam.updateProjectionMatrix();
+        const compactGallery=window.innerWidth<=650;
+        cameraRig.object3D.position.set(compactGallery?2.35:0,compactGallery?1.75:key==="moth"?1.72:key==="sleeper"?1.55:1.62,compactGallery?6.5:large?8.35:7.45);
+        cameraEl.object3D.rotation.set(compactGallery?-.035:-.06,0,0);cam.fov=compactGallery?43:large?56:51;cam.updateProjectionMatrix();
       }
       $("galleryModelName").textContent=key==="usher"?"THE USHER":key==="sleeper"?"CHICA’S CUPCAKE":key.toUpperCase();$("galleryModelDescription").textContent=galleryDescriptions[key]||"Original procedural 3D character";
     }
@@ -1976,7 +1982,7 @@
     galleryPreviousBackground=sceneEl.hasAttribute("background")?sceneEl.getAttribute("background"):null;sceneEl.setAttribute("background","color: #030605");
     galleryPreviousCamera={position:cameraRig.object3D.position.clone(),rotation:cameraEl.object3D.rotation.clone(),fov:cameraEl.components.camera.camera.fov};
     state="gallery";showScreen("gallery");root.object3D.visible=false;galleryRoot.visible=true;
-    cameraRig.object3D.position.set(0,2.05,10.5);cameraEl.object3D.rotation.set(.08,0,0);
+    cameraRig.object3D.position.set(window.innerWidth<=650?2.35:0,2.35,window.innerWidth<=650?10.5:10.5);cameraEl.object3D.rotation.set(-.12,0,0);
     const galleryCamera=cameraEl.components.camera.camera;galleryCamera.fov=60;galleryCamera.updateProjectionMatrix();
     resizeScene();
     document.body.classList.add("gallery-mode");$("modelGalleryPanel").hidden=false;$("cameraPanel").hidden=true;
@@ -3971,7 +3977,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v52")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v53")');}
 
   function boot(){
     window.addEventListener("error",event=>{
