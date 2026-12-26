@@ -57,6 +57,38 @@ jobs:
           for (const key of Object.keys(modelManifest.models)) exists(path.join('assets/models', key + '.glb'));
           for (const key of Object.keys(audioManifest.files)) exists(path.join('assets/audio', key + '.ogg'));
 
+          // Validate actual binary containers, not just file existence.
+          for (const key of Object.keys(modelManifest.models)) {
+            const file = path.join('assets/models', key + '.glb');
+            const bytes = fs.readFileSync(file);
+            if (bytes.length < 20 || bytes.toString('ascii', 0, 4) !== 'glTF') throw new Error('Invalid GLB header: ' + file);
+            if (bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length) throw new Error('Invalid GLB version/length: ' + file);
+            const jsonLength = bytes.readUInt32LE(12), jsonType = bytes.readUInt32LE(16);
+            if (jsonType !== 0x4e4f534a || jsonLength < 2 || 20 + jsonLength > bytes.length) throw new Error('Invalid GLB JSON chunk: ' + file);
+            const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength).trim());
+            if (gltf.asset?.version !== '2.0' || !Array.isArray(gltf.nodes) || !gltf.nodes.length) throw new Error('GLB has no valid glTF 2.0 scene nodes: ' + file);
+            const binOffset = 20 + jsonLength;
+            let binLength = 0;
+            if (binOffset + 8 <= bytes.length) {
+              binLength = bytes.readUInt32LE(binOffset);
+              if (bytes.readUInt32LE(binOffset + 4) !== 0x004e4942 || binOffset + 8 + binLength > bytes.length) throw new Error('Invalid GLB binary chunk: ' + file);
+            }
+            if (gltf.buffers?.[0]?.byteLength > binLength) throw new Error('GLB buffer exceeds its binary chunk: ' + file);
+            for (const view of gltf.bufferViews || []) {
+              if ((view.byteOffset || 0) + view.byteLength > (gltf.buffers?.[view.buffer || 0]?.byteLength || 0)) throw new Error('GLB bufferView exceeds its buffer: ' + file);
+            }
+          }
+          for (const key of Object.keys(audioManifest.files)) {
+            const file = path.join('assets/audio', key + '.ogg');
+            if (fs.readFileSync(file).toString('ascii', 0, 4) !== 'OggS') throw new Error('Invalid Ogg audio header: ' + file);
+          }
+          for (const file of assetManifest.directories.images.files) {
+            const full = path.join('assets/images', file);
+            const bytes = fs.readFileSync(full);
+            if (file.endsWith('.webp') && (bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WEBP')) throw new Error('Invalid WebP image: ' + full);
+            if (file.endsWith('.png') && bytes.toString('hex',0,8)!=='89504e470d0a1a0a') throw new Error('Invalid PNG image: ' + full);
+          }
+
           const html = fs.readFileSync('index.html', 'utf8');
           const cssVersion = html.match(/styling\.css\?v=([^"'&]+)/)?.[1];
           const jsVersion = html.match(/coding\.js\?v=([^"'&]+)/)?.[1];
