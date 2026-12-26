@@ -462,9 +462,9 @@ try {
       canvasHeight: document.querySelector("#cameraFallbackCanvas")?.height,
       pixelAudit:(()=>{const canvas=document.querySelector("#cameraFallbackCanvas"),ctx=canvas?.getContext("2d");if(!ctx)return null;const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;let count=0,sum=0,sumSq=0,max=0,lit=0;for(let i=0;i<data.length;i+=64){const value=(data[i]+data[i+1]+data[i+2])/3;count++;sum+=value;sumSq+=value*value;max=Math.max(max,value);if(value>14)lit++;}const mean=sum/count;return {variance:sumSq/count-mean*mean,max,litRatio:lit/count};})()
     }));
-    if(!cameraResult.live3d||cameraResult.canvasWidth<320||cameraResult.canvasHeight<180||!cameraResult.pixelAudit||cameraResult.pixelAudit.variance<1.2||cameraResult.pixelAudit.max<18||cameraResult.pixelAudit.litRatio<.002)throw new Error("CCTV channel "+channel+" produced a blank or incorrectly sized live render: "+JSON.stringify(cameraResult));
     cameraResults.push(cameraResult);
     await page.screenshot({path:"night-shift-camera-"+String(channel).padStart(2,"0")+".png",timeout:15000,animations:"disabled"}).catch(error=>console.log("camera screenshot failed",channel,error.message));
+    if(!cameraResult.live3d||cameraResult.canvasWidth<320||cameraResult.canvasHeight<180||!cameraResult.pixelAudit||cameraResult.pixelAudit.variance<1.2||cameraResult.pixelAudit.max<18||cameraResult.pixelAudit.litRatio<.002)throw new Error("CCTV channel "+channel+" produced a blank or incorrectly sized live render: "+JSON.stringify(cameraResult));
   }
   await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
   phase = "CCTV close and generator return";
