@@ -318,6 +318,14 @@ try {
   });
   if(generatorBayAudit.duplicates.length||generatorBayAudit.generatorZ>3.8||!generatorBayAudit.backWall||!generatorBayAudit.leftWall||!generatorBayAudit.rightWall||!generatorBayAudit.ceiling||!generatorBayAudit.workLight)throw new Error("Rear generator bay has duplicate/incorrect geometry or lacks its own lighting: "+JSON.stringify(generatorBayAudit));
   console.log("generator bay geometry audit",generatorBayAudit);
+  const lightingAudit=await page.evaluate(()=>{
+    const light=id=>document.querySelector("#"+id)?.components?.light?.data;
+    const pos=id=>document.querySelector("#"+id)?.object3D?.position?.toArray();
+    const dims=id=>document.querySelector("#"+id)?.components?.geometry?.data;
+    return {centralSpot:light("ceilingLamp"),centralPosition:pos("ceilingLamp"),ambient:light("officeAmbientLight")?.intensity,fill:light("officeFillLight")?.intensity,generator:light("generatorBayLight")?.intensity,pendantHousing:dims("pendantHousing"),pendantDiffuser:dims("pendantDiffuser"),legacyHangingObjects:["officeHangingCable","officeCableTrayDrop","pendantBall"].filter(id=>document.querySelector("#"+id))};
+  });
+  if(!lightingAudit.centralSpot||Math.abs(lightingAudit.centralPosition[0])>.05||lightingAudit.centralSpot.distance>5.2||lightingAudit.centralSpot.intensity<.7||lightingAudit.ambient>.04||lightingAudit.fill>.02||lightingAudit.generator<1||lightingAudit.legacyHangingObjects.length)throw new Error("Office practical lighting is not centered/short-falloff or the generator bay lacks its own light: "+JSON.stringify(lightingAudit));
+  console.log("office and generator lighting audit",lightingAudit);
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
   const interactionRegistry=await page.evaluate(()=>{
     const actions=["door-left","door-right","monitor","vent","fan","generator","clock","mascot","sleeper-inspect","desk-lamp","phone","drawer","drawer-note","intercom","radio","storage-door","dining-door","clipboard"];
