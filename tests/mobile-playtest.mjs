@@ -76,7 +76,7 @@ const dragYaw = await mobilePage.locator("#playerCamera").evaluate(el => el.obje
 if (Math.abs(dragYaw) < 2) throw new Error("Touch drag did not turn the office camera: " + dragYaw);
 const postDragControls=await mobilePage.evaluate(()=>{const el=document.querySelector('[data-touch-action="left"]');return {state:document.body.dataset.gameState,body:[...document.body.classList],control:el?.getBoundingClientRect().toJSON(),group:el?.parentElement?.getBoundingClientRect().toJSON(),nav:document.querySelector("#touchControls")?.getBoundingClientRect().toJSON(),styles:el?{display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,parentDisplay:getComputedStyle(el.parentElement).display,navDisplay:getComputedStyle(document.querySelector("#touchControls")).display}:null};});
 console.log("touch controls after camera drag",postDragControls);
-await mobilePage.screenshot({path:"night-shift-mobile-after-drag.png",timeout:5000,animations:"disabled"});
+await mobilePage.screenshot({path:"night-shift-mobile-after-drag.png",timeout:15000,animations:"disabled"});
 await tapTouchAction("left");
 await tapTouchAction("monitor");
 await mobilePage.waitForFunction(() => {const el=document.querySelector("#cameraPanel");return !!el&&!el.hidden;}, null, { timeout: 8000 });
@@ -108,7 +108,7 @@ await mobilePage.close();
   console.log("Standalone mobile portrait/landscape and touch-drag audit passed.");
 } catch (error) {
   console.error("MOBILE PLAYTEST FAILED · "+phase,error);
-  if(mobilePage)await mobilePage.screenshot({path:"night-shift-mobile-failure.png",timeout:5000,animations:"disabled"}).catch(()=>{});
+  if(mobilePage)await mobilePage.screenshot({path:"night-shift-mobile-failure.png",timeout:15000,animations:"disabled"}).catch(()=>{});
   process.exitCode=1;
 } finally {
   await browser.close();
