@@ -319,6 +319,12 @@ try {
   if(generatorBayAudit.duplicates.length||generatorBayAudit.generatorZ>3.8||!generatorBayAudit.backWall||!generatorBayAudit.leftWall||!generatorBayAudit.rightWall||!generatorBayAudit.ceiling||!generatorBayAudit.workLight)throw new Error("Rear generator bay has duplicate/incorrect geometry or lacks its own lighting: "+JSON.stringify(generatorBayAudit));
   console.log("generator bay geometry audit",generatorBayAudit);
   const renderAudit = await page.evaluate(() => ({canvas:!!document.querySelector("#world canvas"),canvasSize:[document.querySelector("#world canvas")?.width,document.querySelector("#world canvas")?.height],sceneObjects:document.querySelector("#worldRoot")?.object3D?.children?.length,rootVisible:document.querySelector("#worldRoot")?.object3D?.visible,sceneError:document.querySelector("#bootError")?.textContent}));
+  const interactionRegistry=await page.evaluate(()=>{
+    const actions=["door-left","door-right","monitor","vent","fan","generator","clock","mascot","sleeper-inspect","desk-lamp","phone","drawer","drawer-note","intercom","radio","storage-door","dining-door","clipboard"];
+    return actions.map(action=>{const elements=[...document.querySelectorAll('[data-action="'+action+'"]')];return {action,count:elements.length,hasObject:elements.some(el=>!!el.object3D),hasMesh:elements.some(el=>{let found=false;el.object3D?.traverse(node=>{if(node.isMesh)found=true;});return found;})};});
+  });
+  if(interactionRegistry.some(item=>!item.count||!item.hasObject||!item.hasMesh))throw new Error("One or more world interactions are missing their 3D hit target: "+JSON.stringify(interactionRegistry));
+  console.log("world interaction registry",interactionRegistry);
   const monitorGeometryAudit=await page.evaluate(()=>{
     const cabinet=document.querySelector("#deskMonitorCabinet"),stand=document.querySelector("#deskMonitorStand"),foot=document.querySelector("#deskMonitorFoot"),desk=document.querySelector("#deskTop"),screen=document.querySelector("#monitorClickable"),map=document.querySelector("#physical-monitor-camera-map");
     const dims=el=>el?.components?.geometry?.data;
