@@ -1,5 +1,9 @@
 name: Night Shift validation
 
+concurrency:
+  group: night-shift-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
