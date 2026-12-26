@@ -1174,3 +1174,23 @@ body[data-performance="performance"] .scare-screen.active-3d{animation:none}
   #menu .main-menu-utility{min-height:46px!important;padding:8px!important}
   #menu .main-menu-foot{margin:10px 0 0!important}
 }
+
+
+/* Cinematic menu pass: let the dining room lead; remove the oversized terminal card. */
+.main-menu-content{background:transparent!important;border:0!important;border-left:0!important;box-shadow:none!important;backdrop-filter:none!important;padding-left:0!important;padding-right:0!important}
+.main-menu-shift-card{background:linear-gradient(90deg,rgba(13,20,15,.82),rgba(7,11,8,.44))!important;border:0!important;border-left:2px solid rgba(145,143,112,.72)!important;box-shadow:none!important}
+.main-menu-shift-card::after{display:none!important}
+.main-menu-primary{border-left-color:#d0b27a!important;background:linear-gradient(90deg,rgba(48,48,34,.84),rgba(8,12,9,.44))!important}
+.main-menu-tutorial{border-left-color:#82927f!important;background:linear-gradient(90deg,rgba(24,37,29,.82),rgba(7,11,8,.40))!important}
+.main-menu-shift-card:hover,.main-menu-shift-card:focus-visible{transform:translateX(4px)!important;border-left-color:#e0c991!important;background:linear-gradient(90deg,rgba(55,61,43,.90),rgba(10,15,11,.58))!important}
+.main-menu-utility{background:rgba(5,10,7,.32)!important;border:0!important;border-bottom:1px solid rgba(145,157,137,.38)!important;box-shadow:none!important}
+.main-menu-utility-icon{border:0!important;background:transparent!important}
+.main-menu-utility:hover{background:rgba(25,35,27,.66)!important;border-bottom-color:#b7a477!important}
+@media(max-width:760px){
+  .main-menu-content{background:linear-gradient(180deg,rgba(3,7,5,.10),rgba(3,7,5,.42))!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+  .main-menu-shift-card{background:linear-gradient(90deg,rgba(8,14,10,.88),rgba(8,14,10,.58))!important}
+  .main-menu-utility{background:rgba(5,10,7,.52)!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #menu .main-menu-content{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+}
