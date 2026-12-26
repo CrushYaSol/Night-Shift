@@ -2469,6 +2469,12 @@
     return !cameraOpen&&Math.abs(cameraYaw)<=28&&cameraPitch>=36&&cameraPitch<=68;
   }
   function updateViewState(){
+    const deskReveal=deskThreatStage>=1&&Math.abs(cameraYaw)<35&&!cameraOpen&&cameraPitch<-4;
+    if(underDeskRoot&&underDeskRoot.object3D.visible!==deskReveal){
+      underDeskRoot.setAttribute("visible",deskReveal);
+      if(interactiveEls.sleeper)interactiveEls.sleeper.object3D.visible=deskReveal;
+      updateScene();
+    }
     const leftThreshold=view==="left"?40:47;
     const rightThreshold=view==="right"?-40:-47;
     const next=(generatorFacing||(generatorReturning&&cameraYaw>90))?"generator":isLookingAtVent()?"vent":cameraYaw>leftThreshold?"left":cameraYaw<rightThreshold?"right":"front";
@@ -3977,7 +3983,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v53")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v54")');}
 
   function boot(){
     window.addEventListener("error",event=>{
