@@ -1157,11 +1157,8 @@
     // Desk, monitor, paperwork and small physical props.
     box(root,"deskTop","0 .82 -3.75",[5.4,.18,1.95],"#30271d",{roughness:.65,shadow:true});
     for(const x of [-2.35,2.35])for(const z of [-4.45,-3.05])box(root,`deskLeg${x}_${z}`,`${x} .39 ${z}`,[.16,.78,.16],"#171b19",{shadow:true});
-    box(root,"monitorBody","0 1.54 -4.66",[1.92,1.35,.28],"#171d1c",{metalness:.18});
-    plane(root,"monitorGlass","0 1.57 -4.505",[1.65,1.05],"#030808","0 0 0");
-    box(root,"monitorFoot","0 .99 -4.58",[.45,.28,.38],"#202725");
-    box(root,"monitorBase","0 .91 -4.52",[.95,.09,.52],"#252c28");
-    const screen=plane(root,"monitorClickable","0 1.57 -4.49",[1.62,1.02],"#05100e","0 0 0",.005);screen.classList.add("clickable");screen.dataset.action="monitor";interactiveEls.monitor=screen;
+    plane(root,"monitorGlass","-.045 1.57 -4.505",[1.56,.84],"#030808","0 0 0");
+    const screen=plane(root,"monitorClickable","-.045 1.57 -4.49",[1.56,.84],"#05100e","0 0 0",.005);screen.classList.add("clickable");screen.dataset.action="monitor";interactiveEls.monitor=screen;
     // Chica’s cupcake: a small animatronic under the desk with staged jaw and eyelid movement.
     underDeskRoot=aEntity(root,"a-entity",{position:"0 .20 -2.93",visible:"false"},"underDeskCupcake");
     const THREE=window.AFRAME.THREE;
@@ -2736,18 +2733,18 @@
     monitorMapCanvas=document.createElement("canvas");monitorMapCanvas.width=512;monitorMapCanvas.height=960;monitorMapContext=monitorMapCanvas.getContext("2d");
     monitorMapTexture=new THREE.CanvasTexture(monitorMapCanvas);if(THREE.SRGBColorSpace)monitorMapTexture.colorSpace=THREE.SRGBColorSpace;
     // A deep, heavy CRT cabinet sits directly on the desk; it is not a thin laptop display.
-    box(root,"deskMonitorCabinet","-.285 1.57 -4.66",[1.42,1.13,.42],"#252d28",{metalness:.42,roughness:.62});
-    box(root,"deskMonitorCabinetTop","-.285 2.125 -4.58",[1.38,.055,.34],"#343e37",{metalness:.5});
-    box(root,"deskMonitorCabinetLowerVent","-.285 1.20 -4.438",[.64,.09,.025],"#141a16",{metalness:.38});
-    for(let i=0;i<9;i++)box(root,`deskMonitorVentSlot${i}`,`${-.57+i*.071} 1.20 -4.418`,[.018,.055,.012],"#667166",{metalness:.48});
+    box(root,"deskMonitorCabinet","-.045 1.57 -4.66",[1.82,1.13,.42],"#252d28",{metalness:.42,roughness:.62});
+    box(root,"deskMonitorCabinetTop","-.045 2.125 -4.58",[1.78,.055,.34],"#343e37",{metalness:.5});
+    box(root,"deskMonitorCabinetLowerVent","-.045 1.20 -4.438",[.64,.09,.025],"#141a16",{metalness:.38});
+    for(let i=0;i<9;i++)box(root,`deskMonitorVentSlot${i}`,`${-.33+i*.071} 1.20 -4.418`,[.018,.055,.012],"#667166",{metalness:.48});
         // Desk-mounted CRT: dark olive casing, a short stand and a proper foot on the tabletop.
-    box(root,"deskMonitorBezelTop","-.285 2.045 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
-    box(root,"deskMonitorBezelBottom","-.285 1.095 -4.49",[1.22,.075,.13],"#303a34",{metalness:.55,roughness:.42});
-    box(root,"deskMonitorBezelLeft","-.865 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
-    box(root,"deskMonitorBezelRight",".295 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
-    box(root,"deskMonitorStand","-.285 1.015 -4.47",[.34,.18,.22],"#414a42",{metalness:.62});
-    box(root,"deskMonitorFoot","-.285 .925 -4.31",[.78,.075,.48],"#303a34",{metalness:.55});
-    box(root,"deskMonitorPowerLed",".22 1.135 -4.415",[.025,.025,.012],"#78927a",{emissive:"#426b4a",emissiveIntensity:.35});
+    box(root,"deskMonitorBezelTop","-.045 2.045 -4.49",[1.72,.075,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelBottom","-.045 1.095 -4.49",[1.72,.075,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelLeft","-.905 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorBezelRight",".815 1.57 -4.49",[.075,.88,.13],"#303a34",{metalness:.55,roughness:.42});
+    box(root,"deskMonitorStand","-.045 1.015 -4.47",[.34,.18,.22],"#414a42",{metalness:.62});
+    box(root,"deskMonitorFoot","-.045 .925 -4.31",[.78,.075,.48],"#303a34",{metalness:.55});
+    box(root,"deskMonitorPowerLed",".79 1.135 -4.415",[.025,.025,.012],"#78927a",{emissive:"#426b4a",emissiveIntensity:.35});
     monitorFeedMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.84),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthTest:false,depthWrite:false}));
     monitorFeedMesh.name="physical-monitor-live-camera-feed";monitorFeedMesh.position.set(-.285,1.57,-4.438);monitorFeedMesh.renderOrder=90;root.object3D.add(monitorFeedMesh);monitorFeedMesh.visible=false;
     const scanCanvas=document.createElement("canvas");scanCanvas.width=512;scanCanvas.height=512;const scanCtx=scanCanvas.getContext("2d");
@@ -2760,7 +2757,7 @@
     monitorMapMesh=new THREE.Mesh(new THREE.PlaneGeometry(.44,.84),new THREE.MeshBasicMaterial({map:monitorMapTexture,side:THREE.DoubleSide,toneMapped:false}));
     monitorMapMesh.name="physical-monitor-camera-map";monitorMapMesh.position.set(.515,1.57,-4.47);monitorMapMesh.renderOrder=7;root.object3D.add(monitorMapMesh);monitorMapMesh.visible=false;
     const flashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
-    monitorFlashMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.53,.84),flashMat);monitorFlashMesh.position.set(-.005,1.57,-4.449);monitorFlashMesh.renderOrder=12;root.object3D.add(monitorFlashMesh);monitorFlashMesh.visible=false;
+    monitorFlashMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.84),flashMat);monitorFlashMesh.position.set(-.045,1.57,-4.449);monitorFlashMesh.renderOrder=12;root.object3D.add(monitorFlashMesh);monitorFlashMesh.visible=false;
     for(const [channel,[px,py]] of Object.entries(cameraMapPoints)){
       const x=.515+(px/512-.5)*.44,y=1.57+(.5-py/960)*.84;
       const hit=box(root,`monitorMapHit_${channel}`,`${x} ${y} -4.435`,[.086,.060,.035],"#fff",{opacity:0});
@@ -3983,7 +3980,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v55")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v56")');}
 
   function boot(){
     window.addEventListener("error",event=>{
