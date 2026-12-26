@@ -2550,7 +2550,7 @@
     monitorMapHits.forEach(hit=>hit.object3D.visible=!!cameraOpen);
     if(monitorFlashMesh)monitorFlashMesh.visible=!!cameraOpen&&performance.now()<monitorFlashUntil;
     $("tutorialCard").hidden=!isTutorial;
-    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const touchDevice=window.matchMedia?.("(pointer:coarse)").matches;const hint=cupcakeVisible?"TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE BACK TO RETURN WHEN NOT CRANKING":touchDevice?"DRAG TO LOOK · LEFT / RIGHT SHUTTERS · CAM · LIGHT / FLASH · VENT · BACK · SOUND":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S TURN TO GENERATOR · M SOUND";
+    const cupcakeVisible=deskThreatStage>0&&!cameraOpen&&Math.abs(cameraYaw)<35&&cameraPitch<-4;const touchDevice=window.matchMedia?.("(pointer:coarse)").matches||navigator.maxTouchPoints>0||window.innerWidth<=900;const hint=cupcakeVisible?"TAP CHICA’S CUPCAKE TO CLOSE ITS JAW AND EYES":generatorFacing||generatorReturning?"HOLD THE CRANK WHEEL TO RESTORE POWER · RELEASE BACK TO RETURN WHEN NOT CRANKING":touchDevice?"DRAG TO LOOK · LEFT / RIGHT SHUTTERS · CAM · LIGHT / FLASH · VENT · BACK · SOUND":"A / D SHUTTERS · W MONITOR · TAP F LIGHT / FLASH · HOLD F FULLSCREEN · SPACE SEAL VENT · HOLD S TURN TO GENERATOR · M SOUND";
     const keyHint=$("keyHint");if(keyHint)keyHint.textContent=hint;
     if(entityEls.hush){
       const onHall=!!(hushSide&&view===hushSide&&!cameraOpen&&flashlight);
@@ -3435,7 +3435,7 @@
   function updateFlashlightBattery(delta){
     if(isTutorial){flashlightBattery=100;return;}
     const before=flashlightBattery;
-    flashlightBattery=clamp(flashlightBattery+(flashlight?-1.15:.42)*delta,0,100);
+    flashlightBattery=clamp(flashlightBattery+(flashlight?-1.7:.55)*delta,0,100);
     if(before>0&&flashlightBattery<=0&&flashlight){
       flashlight=false;
       tone(125,.18,"square",.045,0,55);noise(.12,.025,0,520);
@@ -3983,7 +3983,7 @@
     window.addEventListener("keyup",onKeyUp,true);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing"){state="paused";sceneEl?.pause?.();}else if(!document.hidden&&state==="paused"&&$("manualModal").hidden&&$("settingsModal").hidden){state="playing";sceneEl?.play?.();requestAnimationFrame(resizeScene);}});
   }
-  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v54")');}
+  function loadMenuArtwork(){const menu=$("menu");if(menu)menu.style.setProperty("--menu-art",'url("assets/images/menu_background.webp?v=nightshift-audit-v55")');}
 
   function boot(){
     window.addEventListener("error",event=>{
