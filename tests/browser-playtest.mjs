@@ -416,6 +416,13 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.querySelector("#cameraPanel")?.hidden === true, null, { timeout: 5000 });
   await page.waitForFunction(() => Math.abs(document.querySelector("#cameraRig").object3D.position.z) < .08, null, { timeout: 5000 });
+  const yawAfterMonitorClose=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.y*180/Math.PI);
+  await page.mouse.move(lookPoint[0],lookPoint[1]);
+  await page.waitForTimeout(650);
+  const yawAfterMonitorLook=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.y*180/Math.PI);
+  if(Math.abs(yawAfterMonitorLook-yawAfterMonitorClose)<4)throw new Error("Mouse look remained locked after closing CCTV: "+JSON.stringify({yawAfterMonitorClose,yawAfterMonitorLook,lookPoint}));
+  await page.mouse.move(720,450);
+  await page.waitForTimeout(350);
   await page.keyboard.down("s");
   await page.waitForTimeout(180);
   const generatorIntermediateYaw = await page.locator("#playerCamera").evaluate(el => el.object3D.rotation.y * 180 / Math.PI);
@@ -434,6 +441,13 @@ try {
   if (restoredReserve < 65) throw new Error("Holding the generator crank did not restore auxiliary reserve: " + restoredReserve);
   console.log("S key turn and snap-back", {generatorYaw,returnedYaw});
   if (Math.abs(generatorYaw) < 145 || Math.abs(returnedYaw) > 12) throw new Error("S did not smoothly snap the view back: "+JSON.stringify({generatorYaw,returnedYaw}));
+  const yawBeforePostGeneratorLook=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.y*180/Math.PI);
+  await page.mouse.move(lookPoint[0],lookPoint[1]);
+  await page.waitForTimeout(650);
+  const yawAfterPostGeneratorLook=await page.locator("#playerCamera").evaluate(el=>el.object3D.rotation.y*180/Math.PI);
+  if(Math.abs(yawAfterPostGeneratorLook-yawBeforePostGeneratorLook)<4)throw new Error("Mouse look remained locked after returning from the generator: "+JSON.stringify({yawBeforePostGeneratorLook,yawAfterPostGeneratorLook,lookPoint}));
+  await page.mouse.move(720,450);
+  await page.waitForTimeout(350);
   if (cameraResults.length !== 9 || cameraResults.some(result => !result.live3d)) {
     throw new Error("One or more CCTV channels did not produce a live 3D render: " + JSON.stringify(cameraResults));
   }
