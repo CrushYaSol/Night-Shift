@@ -49,8 +49,12 @@ try {
   if (await page.locator("#performanceSetting option").count() !== 3) throw new Error("Performance presets are missing");
   await page.locator("#performanceSetting").selectOption("performance");
   await page.waitForFunction(() => document.body.dataset.performance === "performance");
+  const performancePixelRatio=await page.locator("#world").evaluate(el=>el.renderer.getPixelRatio());
+  if(performancePixelRatio>.75)throw new Error("Performance mode did not reduce the 3D render pixel ratio: "+performancePixelRatio);
   await page.locator("#performanceSetting").selectOption("balanced");
   await page.waitForFunction(() => document.body.dataset.performance === "balanced");
+  const balancedPixelRatio=await page.locator("#world").evaluate(el=>el.renderer.getPixelRatio());
+  if(balancedPixelRatio<=performancePixelRatio)throw new Error("Balanced mode did not restore higher 3D render quality: "+JSON.stringify({performancePixelRatio,balancedPixelRatio}));
   await page.locator("#languageSetting").selectOption("es");
   if ((await page.locator("#clockInLabel").textContent()).trim() !== "REGISTRAR ENTRADA") throw new Error("Spanish menu labels did not update");
   await page.locator("#languageSetting").selectOption("en");
@@ -385,12 +389,15 @@ try {
   for (let channel = 1; channel <= 9; channel++) {
     await page.keyboard.press(String(channel));
     await page.waitForTimeout(420);
-    cameraResults.push(await page.evaluate(() => ({
+    const cameraResult=await page.evaluate(() => ({
       name: document.querySelector("#cameraName")?.textContent,
       live3d: document.querySelector("#cameraFallbackCanvas")?.dataset.live3d === "true",
       canvasWidth: document.querySelector("#cameraFallbackCanvas")?.width,
       canvasHeight: document.querySelector("#cameraFallbackCanvas")?.height
-    })));
+    }));
+    if(!cameraResult.live3d||cameraResult.canvasWidth<320||cameraResult.canvasHeight<180)throw new Error("CCTV channel "+channel+" did not produce a correctly sized live render: "+JSON.stringify(cameraResult));
+    cameraResults.push(cameraResult);
+    await page.screenshot({path:"night-shift-camera-"+String(channel).padStart(2,"0")+".png",timeout:15000,animations:"disabled"}).catch(error=>console.log("camera screenshot failed",channel,error.message));
   }
   await page.screenshot({ path: "night-shift-cctv-map.png", timeout: 5000, animations: "disabled" }).catch(error => console.log("CCTV screenshot failed", error.message));
   phase = "CCTV close and generator return";
@@ -454,8 +461,21 @@ try {
   await mobilePage.waitForFunction(() => document.querySelector("#settingsModal")?.hidden === true, null, { timeout: 8000 });
   await mobilePage.locator("#openArchive").click();
   await mobilePage.waitForSelector("#modelGalleryPanel:not([hidden])", { timeout: 10000 });
+  await mobilePage.waitForFunction(() => {
+    const root=document.querySelector("#world")?.object3D?.getObjectByName("night-shift-entity-archive-gallery");
+    return !!root&&["hush","moth","usher","tallow","wicker","sleeper","eyes"].every(key=>root.children.some(node=>node.name.startsWith("gallery-"+(key==="sleeper"?"chicas-cupcake":key))&&node.visible));
+  }, null, {timeout:25000});
   const mobileGallery = await mobilePage.locator("#modelGalleryPanel").evaluate(el => {const r=el.getBoundingClientRect();return {width:r.width,height:r.height,viewport:[innerWidth,innerHeight]};});
   if (mobileGallery.width < mobileGallery.viewport[0]*.95 || mobileGallery.height < mobileGallery.viewport[1]*.40 || mobileGallery.height > mobileGallery.viewport[1]*.55) throw new Error("Mobile entity gallery bottom sheet is incorrectly sized: " + JSON.stringify(mobileGallery));
+  const mobileSpecimenProjection=await mobilePage.locator("#world").evaluate(el=>{
+    const THREE=AFRAME.THREE,root=el.object3D.getObjectByName("night-shift-entity-archive-gallery"),camera=document.querySelector("#playerCamera").components.camera.camera;
+    root.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+    return root.children.filter(node=>node.visible&&node.name.startsWith("gallery-")).map(node=>{
+      const bounds=new THREE.Box3().setFromObject(node),center=bounds.getCenter(new THREE.Vector3()).project(camera);
+      return {name:node.name,x:(center.x+1)/2,y:(1-center.y)/2};
+    });
+  });
+  if(mobileSpecimenProjection.length<7||mobileSpecimenProjection.some(p=>p.x<.04||p.x>.96||p.y<.02||p.y>.51))throw new Error("Portrait gallery specimens are clipped or hidden behind the bottom sheet: "+JSON.stringify(mobileSpecimenProjection));
   await mobilePage.screenshot({ path: "night-shift-mobile-gallery-audit.png", animations: "disabled" });
   await mobilePage.locator("#closeModelGallery").click();
   await mobilePage.waitForSelector("#menu:not([hidden])", { timeout: 5000 });
